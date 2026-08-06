@@ -1,0 +1,19 @@
+# Competition data (redownloadable via kaggle competitions download)
+kaggriculture-data/
+
+# Hyperresearch index: rebuildable from research/notes via `hyperresearch sync`
+.hyperresearch/hyperresearch.db
+
+# Fetched raw source PDFs and screenshots (large, refetchable)
+research/raw/
+research/assets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local episode output
+replay.json
+replays/
+logs/
