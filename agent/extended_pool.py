@@ -82,7 +82,10 @@ def _build_ours(spec):
         mod = load_module(AGENT_DIR / "main.py", "ours_main")
         return mod.agent
     if t == "route":
-        return RouteAgent(spec["tape"], impact=spec.get("impact", True), **spec.get("config", {}))
+        config = dict(spec.get("config", {}))
+        if config.get("preempt") and config.get("hazard") is None:
+            config["hazard"] = json.loads((AGENT_DIR / "routes" / "gold_hazard.json").read_text())
+        return RouteAgent(spec["tape"], impact=spec.get("impact", True), **config)
     raise ValueError(t)
 
 
@@ -162,11 +165,9 @@ def main():
 
     ours_spec = {"type": "main"}
     if args.config:
-        ours_spec = {"type": "route", "tape": json.loads(
-            (AGENT_DIR / "routes" / "v22_route.json").read_text())["tape"],
-            "impact": True, "config": json.loads(args.config)}
+        tape = json.loads((AGENT_DIR / "routes" / "v22_route.json").read_text())
+        ours_spec = {"type": "route", "tape": tape, "config": json.loads(args.config)}
     ours_spec.setdefault("config", {})
-    ours_spec.setdefault("impact", True)
 
     opponents = all_descriptors(include_cf=not args.no_cf)
     live_n = sum(1 for d in opponents if d["mode"] == "live")

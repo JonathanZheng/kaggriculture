@@ -266,6 +266,55 @@ def _terminal_liquidate(obs, action):
 
 
 # ---------------------------------------------------------------------------
+# Premium-SELL hazard preemption (boatlee's v13-r3 mechanism, reimplemented)
+# ---------------------------------------------------------------------------
+PREMIUM = ("STRAWBERRY", "MELON", "MILK", "WOOL")
+
+
+def _public_signature(farm):
+    counts = {key: 0 for key in (
+        "WHEAT", "CARROT", "TOMATO", "STRAWBERRY", "MELON",
+        "COW", "SHEEP", "GOOSE", "PASTURE", "COOP", "WEED",
+    )}
+    for row in (_get(farm, "tiles", []) or []):
+        for tile in row if isinstance(row, list) else [row]:
+            if not isinstance(tile, dict):
+                continue
+            for field in ("crop", "animal", "kind"):
+                value = str(tile.get(field, "")).upper()
+                if value in counts:
+                    counts[value] += 1
+                    break
+    return (
+        len(_get(farm, "hands", []) or []),
+        len(_get(farm, "unlocked_quadrants", []) or []),
+        tuple(counts[key] for key in sorted(counts)),
+    )
+
+
+def _clone_distance(obs):
+    farms = list(_get(obs, "farms", []) or [])
+    if len(farms) < 2:
+        return 10 ** 9
+    left, right = _public_signature(farms[0]), _public_signature(farms[1])
+    return (
+        abs(left[0] - right[0])
+        + 3 * abs(left[1] - right[1])
+        + sum(abs(a - b) for a, b in zip(left[2], right[2]))
+    )
+
+
+def _preempt_defaults():
+    return {
+        "preempt": False, "hazard": None,
+        "preempt_threshold": 0.5, "preempt_fraction": 2.0,
+        "preempt_max_batch": 30, "preempt_cooldown": 1,
+        "preempt_start": 120, "preempt_stop": 680,
+        "preempt_max_clone_distance": 6,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Route agent factory
 # ---------------------------------------------------------------------------
 class RouteAgent:
@@ -280,15 +329,33 @@ class RouteAgent:
     """
 
     def __init__(self, tape, impact=True, terminal=True, retry_buys=False,
-                 safe_market=True, weed_sweep=True):
+                 safe_market=True, weed_sweep=True, water_repair=True,
+                 feed_repair=True, feed_insurance=True, preempt=False,
+                 hazard=None, preempt_threshold=0.5, preempt_fraction=2.0,
+                 preempt_max_batch=30, preempt_cooldown=1, preempt_start=120,
+                 preempt_stop=680, preempt_max_clone_distance=6):
         self.tape = tape
         self.impact = impact
         self.terminal = terminal
         self.retry_buys = retry_buys
         self.safe_market = safe_market
         self.weed_sweep = weed_sweep
+        self.water_repair = water_repair
+        self.feed_repair = feed_repair
+        self.feed_insurance = feed_insurance
+        self.preempt = preempt
+        self.hazard = hazard or {}
+        self.preempt_threshold = preempt_threshold
+        self.preempt_fraction = preempt_fraction
+        self.preempt_max_batch = preempt_max_batch
+        self.preempt_cooldown = preempt_cooldown
+        self.preempt_start = preempt_start
+        self.preempt_stop = preempt_stop
+        self.preempt_max_clone_distance = preempt_max_clone_distance
         self._weed = {0: {"last": -1, "active": {}}, 1: {"last": -1, "active": {}}}
         self._pending = {0: {}, 1: {}}  # seat -> {item: qty}
+        self._shift = {0: {"due_step": -1, "due": {}, "last_preempt": -10 ** 9},
+                       1: {"due_step": -1, "due": {}, "last_preempt": -10 ** 9}}
         self._name = "route"
 
     def _trace(self, step, actor):
@@ -334,15 +401,56 @@ class RouteAgent:
                     active[actor] = {"start": step, "intended": list(intended)}
                     unit_actions[index] = ["DIG"]
                     continue
-            # zero-movement weed sweep: PASS on a weed tile becomes DIG
-            if intended[0] == "PASS" and self.weed_sweep:
+            # zero-movement idle-slot repair: WATER > FEED > DIG (priority order)
+            if intended[0] == "PASS":
                 tile = _tile_at(farm, position)
-                if isinstance(tile, dict) and tile.get("kind") == "WEED":
-                    unit_actions[index] = ["DIG"]
+                if isinstance(tile, dict):
+                    if self.water_repair and tile.get("kind") == "PLANT" and not tile.get("watered_today"):
+                        unit_actions[index] = ["WATER"]
+                        continue
+                    if self.feed_repair and tile.get("animal") and not tile.get("fed_today"):
+                        unit_actions[index] = ["FEED"]
+                        continue
+                    if self.weed_sweep and tile.get("kind") == "WEED":
+                        unit_actions[index] = ["DIG"]
+                        continue
 
         action["farmer"] = unit_actions[0] if unit_actions else ["PASS"]
         action["hands"] = unit_actions[1:]
         return _align_hands(action, obs)
+
+    def _feed_insurance(self, obs, action, step):
+        """Market-side insurance: if any animal is going hungry and wheat is
+        short, buy feed now (bounded, respects the 10-order cap and money)."""
+        if not self.feed_insurance:
+            return action
+        _seat, farm = _farm(obs)
+        money = int(_get(farm, "money", 0) or 0)
+        tiles = list(_get(farm, "tiles", []) or [])
+        hungry = 0
+        for row in tiles:
+            for tile in row if isinstance(row, list) else [row]:
+                if isinstance(tile, dict) and tile.get("animal") and int(tile.get("consecutive_unfed") or 0) >= 1:
+                    hungry += 1
+        if hungry <= 0:
+            return action
+        private = _get(obs, "private", {}) or {}
+        shed_wheat = int(_get(_get(private, "shed", {}) or {}, "WHEAT", 0) or 0)
+        inv_wheat = 0
+        for inv in (_get(private, "inventories", []) or []):
+            inv_wheat += int(_get(inv or {}, "WHEAT", 0) or 0)
+        shortage = max(0, hungry - shed_wheat - inv_wheat)
+        if shortage <= 0:
+            return action
+        cost = shortage * MARKET_PARAMS["WHEAT"]["base"]
+        if money < cost:
+            return action
+        market = list(action.get("market") or [])
+        if len(market) >= 10:
+            return action
+        market.append(["BUY_PRODUCT", "WHEAT", shortage])
+        action["market"] = market[:10]
+        return action
 
     def _retry_buys(self, obs, action, step):
         """Re-issue failed scheduled buys when cash allows."""
@@ -380,19 +488,146 @@ class RouteAgent:
         action["market"] = market
         return action
 
+    def _shift_state(self, obs, step):
+        seat = 1 if int(_get(obs, "player", 0) or 0) == 1 else 0
+        state = self._shift[seat]
+        if step == 0 or step < int(state.get("last_step", -1)):
+            state = {"last_step": step, "due_step": -1, "due": {},
+                     "last_preempt": -10 ** 9}
+            self._shift[seat] = state
+        state["last_step"] = step
+        return state
+
+    def _future_base_sells(self, step):
+        if step + 1 >= len(self.tape):
+            return {}
+        result = {}
+        for raw in (self.tape[step + 1].get("market") or []):
+            if len(raw) >= 3 and raw[0] == "SELL" and raw[1] in PREMIUM:
+                result[raw[1]] = result.get(raw[1], 0) + max(0, int(raw[2]))
+        return result
+
+    def _repay_shift(self, obs, action, step):
+        """Remove quantities sold one turn early from the scheduled SELL tape."""
+        state = self._shift_state(obs, step)
+        if int(state.get("due_step", -1)) != step:
+            if int(state.get("due_step", -1)) < step:
+                state["due_step"], state["due"] = -1, {}
+            return action
+        due = {item: max(0, int(q)) for item, q in dict(state.get("due") or {}).items()}
+        market = []
+        for raw in action.get("market", []) or []:
+            order = list(raw)
+            if len(order) >= 3 and order[0] == "SELL" and due.get(order[1], 0) > 0:
+                item = order[1]
+                try:
+                    requested = max(0, int(order[2]))
+                except (TypeError, ValueError):
+                    requested = 0
+                reduction = min(requested, due[item])
+                requested -= reduction
+                due[item] -= reduction
+                if requested <= 0:
+                    continue
+                order[2] = requested
+            market.append(order)
+        action["market"] = market
+        state["due_step"], state["due"] = -1, {}
+        return action
+
+    def _remaining_shed(self, obs, action):
+        remaining = _projected_shed(obs, action)
+        for raw in action.get("market", []) or []:
+            if len(raw) >= 3 and raw[0] == "SELL":
+                item = raw[1]
+                try:
+                    qty = max(0, int(raw[2]))
+                except (TypeError, ValueError):
+                    qty = 0
+                remaining[item] = max(0, int(remaining.get(item, 0) or 0) - qty)
+        return remaining
+
+    def _preempt_shift(self, obs, action, step):
+        """Shift a bounded part of the next scheduled premium SELL one turn
+        earlier, when the hazard table predicts an opponent premium dump at
+        step+1 and the farms look clone-like (same production basin)."""
+        if not self.preempt:
+            return action
+        if not (self.preempt_start <= step < self.preempt_stop):
+            return action
+        state = self._shift_state(obs, step)
+        if state.get("due") or step - int(state.get("last_preempt", -10 ** 9)) < self.preempt_cooldown:
+            return action
+        if _clone_distance(obs) > self.preempt_max_clone_distance:
+            return action
+        future_base = self._future_base_sells(step)
+        if not future_base:
+            return action
+        hazards = {
+            row[0]: row for row in (self.hazard.get(str(step + 1), []) or [])
+            if row[0] in PREMIUM and float(row[1]) >= self.preempt_threshold
+        }
+        if not hazards:
+            return action
+
+        action = _safe_market(obs, action)
+        market = list(action.get("market") or [])
+        remaining = self._remaining_shed(obs, action)
+        shifted = {}
+        for item in PREMIUM:
+            row = hazards.get(item)
+            if row is None:
+                continue
+            target = min(
+                max(0, int(remaining.get(item, 0) or 0)),
+                max(0, int(future_base.get(item, 0) or 0)),
+                self.preempt_max_batch,
+                max(1, int(round(float(row[2]) * self.preempt_fraction))),
+            )
+            if target <= 0:
+                continue
+            existing_index = next(
+                (index for index, order in enumerate(market)
+                 if len(order) >= 3 and order[0] == "SELL" and order[1] == item),
+                None,
+            )
+            if existing_index is not None:
+                market[existing_index][2] = int(market[existing_index][2]) + target
+            elif len(market) < 10:
+                # target is an opponent SELL on the *next* turn: appending keeps
+                # the tape's same-turn SELL priority (prepending could let the
+                # opponent beat an existing high-value order even when totals
+                # are unchanged).
+                market.append(["SELL", item, target])
+            else:
+                continue
+            remaining[item] = max(0, int(remaining.get(item, 0) or 0) - target)
+            shifted[item] = target
+        if shifted:
+            action["market"] = market[:10]
+            state["due_step"] = step + 1
+            state["due"] = shifted
+            state["last_preempt"] = step
+        return action
+
     def __call__(self, obs):
         try:
             step = _step(obs)
             t = min(max(0, step), len(self.tape) - 1)
             action = copy.deepcopy(self.tape[t])
             action = self._weed_repair(obs, action, step)
+            action = self._feed_insurance(obs, action, step)
             if self.safe_market:
                 action = _safe_market(obs, action)
             action = self._retry_buys(obs, action, step)
+            action = self._repay_shift(obs, action, step)
             if self.impact:
                 action = _impact_rank(obs, action)
                 if self.safe_market:
                     action = _safe_market(obs, action)
+            action = self._preempt_shift(obs, action, step)
+            if self.safe_market:
+                action = _safe_market(obs, action)
             if self.terminal and step >= len(self.tape) - 1:
                 action = _terminal_liquidate(obs, action)
             return _align_hands(action, obs)
