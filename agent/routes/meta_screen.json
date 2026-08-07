@@ -1,0 +1,122 @@
+[
+  {
+    "name": "THUNDER",
+    "episode_id": 90389027,
+    "rating": 2704.488417587281,
+    "mean_bank_vs_pass": 20977.666666666668,
+    "robust": false,
+    "banks": [
+      21174.0,
+      20074.0,
+      21685.0
+    ]
+  },
+  {
+    "name": "THUNDER",
+    "episode_id": 90400324,
+    "rating": 2695.85709807013,
+    "mean_bank_vs_pass": 20825.666666666668,
+    "robust": false,
+    "banks": [
+      21021.0,
+      19921.0,
+      21535.0
+    ]
+  },
+  {
+    "name": "Seb",
+    "episode_id": 90289073,
+    "rating": 2931.456695584605,
+    "mean_bank_vs_pass": 5392.0,
+    "robust": false,
+    "banks": [
+      5465.0,
+      5053.0,
+      5658.0
+    ]
+  },
+  {
+    "name": "Seb",
+    "episode_id": 90293309,
+    "rating": 2940.069894360675,
+    "mean_bank_vs_pass": 2862.3333333333335,
+    "robust": false,
+    "banks": [
+      4890.0,
+      658.0,
+      3039.0
+    ]
+  },
+  {
+    "name": "WufangHong",
+    "episode_id": 90294786,
+    "rating": 2839.215160715117,
+    "mean_bank_vs_pass": 2061.0,
+    "robust": false,
+    "banks": [
+      2101.0,
+      2032.0,
+      2050.0
+    ]
+  },
+  {
+    "name": "WufangHong",
+    "episode_id": 90288997,
+    "rating": 2842.422132812099,
+    "mean_bank_vs_pass": 2061.0,
+    "robust": false,
+    "banks": [
+      2101.0,
+      2032.0,
+      2050.0
+    ]
+  },
+  {
+    "name": "Keito",
+    "episode_id": 90364571,
+    "rating": 2855.3469354915005,
+    "mean_bank_vs_pass": 1585.6666666666667,
+    "robust": false,
+    "banks": [
+      1586.0,
+      1585.0,
+      1586.0
+    ]
+  },
+  {
+    "name": "Keito",
+    "episode_id": 90355618,
+    "rating": 2789.718389305813,
+    "mean_bank_vs_pass": 1585.6666666666667,
+    "robust": false,
+    "banks": [
+      1586.0,
+      1585.0,
+      1586.0
+    ]
+  },
+  {
+    "name": "sleepyai",
+    "episode_id": 90289709,
+    "rating": 2745.160509792852,
+    "mean_bank_vs_pass": 1348.0,
+    "robust": false,
+    "banks": [
+      1609.0,
+      1879.0,
+      556.0
+    ]
+  },
+  {
+    "name": "sleepyai",
+    "episode_id": 90308033,
+    "rating": 2775.5126572135755,
+    "mean_bank_vs_pass": 1038.6666666666667,
+    "robust": false,
+    "banks": [
+      1668.0,
+      892.0,
+      556.0
+    ]
+  }
+]

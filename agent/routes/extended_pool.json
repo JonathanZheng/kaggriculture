@@ -1,0 +1,175 @@
+{
+ "ours": {
+  "type": "main",
+  "config": {},
+  "impact": true
+ },
+ "summary": [
+  {
+   "name": "live:44",
+   "mode": "live",
+   "games": 20,
+   "wins": 0,
+   "losses": 20,
+   "win_rate": 0.0,
+   "mean_margin": -45.3,
+   "mean_our_bank": 114796.95,
+   "errors": 0
+  },
+  {
+   "name": "live:boatlee",
+   "mode": "live",
+   "games": 20,
+   "wins": 20,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 7462.25,
+   "mean_our_bank": 118338.95,
+   "errors": 0
+  },
+  {
+   "name": "live:flexonafft",
+   "mode": "live",
+   "games": 20,
+   "wins": 20,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 7736.7,
+   "mean_our_bank": 118481.55,
+   "errors": 0
+  },
+  {
+   "name": "live:rahuljiwane",
+   "mode": "live",
+   "games": 20,
+   "wins": 20,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 12449.9,
+   "mean_our_bank": 118434.75,
+   "errors": 0
+  },
+  {
+   "name": "live:romanrozen",
+   "mode": "live",
+   "games": 20,
+   "wins": 0,
+   "losses": 20,
+   "win_rate": 0.0,
+   "mean_margin": -45.3,
+   "mean_our_bank": 114796.95,
+   "errors": 0
+  },
+  {
+   "name": "cf:Keito_90355618",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 187563.0,
+   "mean_our_bank": 188900.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:Keito_90364571",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 207221.0,
+   "mean_our_bank": 208528.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:Seb_90289073",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 180741.0,
+   "mean_our_bank": 183049.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:Seb_90293309",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 207343.0,
+   "mean_our_bank": 208818.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:THUNDER_90389027",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 168005.0,
+   "mean_our_bank": 192330.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:THUNDER_90400324",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 190757.0,
+   "mean_our_bank": 203899.5,
+   "errors": 0
+  },
+  {
+   "name": "cf:WufangHong_90288997",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 211602.0,
+   "mean_our_bank": 212338.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:WufangHong_90294786",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 204693.5,
+   "mean_our_bank": 206636.5,
+   "errors": 0
+  },
+  {
+   "name": "cf:sleepyai_90289709",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 176813.0,
+   "mean_our_bank": 177429.0,
+   "errors": 0
+  },
+  {
+   "name": "cf:sleepyai_90308033",
+   "mode": "cf",
+   "games": 2,
+   "wins": 2,
+   "losses": 0,
+   "win_rate": 1.0,
+   "mean_margin": 202337.0,
+   "mean_our_bank": 203267.0,
+   "errors": 0
+  }
+ ],
+ "wall_seconds": 83
+}
