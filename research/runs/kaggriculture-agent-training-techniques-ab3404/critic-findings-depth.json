@@ -1,0 +1,84 @@
+{
+  "findings": [
+    {
+      "id": "depth-01",
+      "severity": "major",
+      "draft_quote": "At the measured Mac rate, 15B steps is ~400+ days of pure simulation; the real budget is 10M–100M steps, two to three orders short of where those wins were established",
+      "problem": "Magnitude error against the interim note's own budget arithmetic. interim-rl-feasibility-vs-heuristics-on-mac-3 measures and tabulates: 1B steps ≈ 14 days single-process / ~4.7 days at 8-process multiprocessing. Linear scaling gives 15B steps ≈ ~210 days single-process (~70 days at 8-process) — not \"~400+ days\". The \"400+\" figure appears in the evidence digest but in no interim note, and it is ~2x over even the slowest single-process estimate and ~6x over the 8-process figure. The direction of the argument (two to three orders out of reach) survives, but the draft asserts a measured quantity that contradicts its own cited source.",
+      "source": ["interim-rl-feasibility-vs-heuristics-on-mac-3"],
+      "suggested_edit": "Replace \"15B steps is ~400+ days of pure simulation\" with \"15B steps is ~200 days of pure simulation single-process (~70 days with 8-process multiprocessing, per the interim's own budget table)\" — or, if the slower derated throughput is intended, state the assumption explicitly (e.g., \"~400+ days at the raw 774 steps/s floor with learning overhead\"). Keep the two-to-three-orders conclusion, which is correct."
+    },
+    {
+      "id": "depth-02",
+      "severity": "major",
+      "draft_quote": "the market slice is solved exactly as a per-resource DP against the known price function with opponent-sales scenarios, re-optimized each turn at microsecond cost",
+      "problem": "The market DP is stack item 3's load-bearing component, but the draft presents it as a black box and omits the operational content that makes it concrete in interim-search-under-one-second: the per-resource marginal price-impact shapes (wheat's above-I0 curve is log with target 0.20 ≈ flat → its sell schedule collapses to greedy sell-all; melon above-I0 is sq/3.60, strawberry linear/1.60, milk/wool ≥1.60 → flood carefully into demand windows), and the shop-unlock schedule (town shops unlock every 3 days — random across episodes but revealed and reproducible in-episode, which is what makes the DP re-optimizable mid-episode). Without this, an implementer cannot tell which resources degenerate to greedy sell-all vs. demand-window management — the exact distinction the coupling measurements say premium-crop money is made or lost on.",
+      "source": ["interim-search-under-one-second"],
+      "suggested_edit": "In the rollout-planning paragraph (Section 2) and/or stack item 3, append one sentence: \"The DP's per-resource shape functions are known from MARKET_PARAMS — wheat's above-I0 curve is ≈flat (log, target 0.20) so its sell schedule reduces to greedy sell-all, while melon (sq/3.60), strawberry (linear/1.60), and milk/wool (≥1.60) must be flooded carefully into demand windows; shops unlock every 3 days (random per episode but revealed and reproducible in-episode), so the DP is re-optimized each turn at microsecond cost.\""
+    },
+    {
+      "id": "depth-03",
+      "severity": "major",
+      "draft_quote": "drop validation-type episodes, keep a recent window filtered to one engine configuration, require both seats above roughly the 75th-percentile rating with a rating-gap cap, oversample winner moves 2–6×, dedupe by submission, and hold out whole recent episodes so evaluation never leaks into training",
+      "problem": "The draft calls this \"a concrete protocol\" but strips the numbers that make it concrete. interim-imitation-warmstart-value's 7-step protocol includes specifics the draft omits: the rating-gap cap value (|Δrating| ≤ 150, so demonstrators play near-own-level opponents rather than farming weak bots), optional win-margin weighting (by final bank difference) instead of binary winner oversampling, per-agent sample caps so a few dominant submissions don't monopolize the data, the engine-config fingerprint mechanism (replay header `configuration` field), and the final sanity-check step (distinct-submission count, rating distribution, per-turn action-type distribution — fraction of PASS turns, market-order counts; healthy set ≈ tens of thousands of games / millions of turns, Orbit Wars analog 21k games / 10M states). Phase 2 repeats the same stripped checklist. These values are the deliverable the query asks for.",
+      "source": ["interim-imitation-warmstart-value"],
+      "suggested_edit": "Extend the protocol sentence with the missing values: \"...with a rating-gap cap (|Δrating| ≤ 150), winner-weighted 2–6× (optionally weighted by final bank margin), deduped by submission with per-agent sample caps, engine config fingerprinted from the replay header, and a final sanity check (distinct-submission count, PASS-turn fraction, market-order counts; target tens of thousands of games / millions of turns).\""
+    },
+    {
+      "id": "depth-04",
+      "severity": "major",
+      "draft_quote": "## 8. What Evidence Would Change the Recommendation ... Each of these would move it, roughly in order of how fast it could arrive:",
+      "problem": "Section 8 is the falsification apparatus, but it omits at least four committed mind-changers from the interim notes: (1) interim-search-under-one-second #3 — a trained reactive policy (BC/PPO, tiny net, <10 ms/turn) beating rollout-evaluated candidates in ladder-style evaluation → the learned head replaces search at execution (distinct from falsifier 2, which is the full-branch promotion head-to-head; this one is a cheaper, earlier test); (2) interim-rl-feasibility-vs-heuristics-on-mac-3 #3 — evidence market dynamics are dominated by fast high-frequency town-demand noise, where reactive pattern-matching beats forward planning → flips the value of the learned component; (3) interim-evaluation-protocol-under-noise #2 — evidence the ladder rating responds to bank margin rather than win/loss → switch the decision statistic to the margin-weighted mapping (z = Δ²/(Δ²+2δ²)); (4) interim-imitation-warmstart-value #ii — measurement that the filtered replay pool is tiny (<~5k games) or ladder top bots are already at winner level. Also absent: interim-blackbox-optimizer-and-fitness #2 (noise floor at k=16 exceeding ~10% of between-candidate spread → raise k toward 64–100) and interim-self-play #3 (a tuned heuristic holding ≥55% vs every behavioral opponent with one fixed mix → demotes opponent-pool design). The draft's 10-item list covers the search/optimizer falsifiers well but under-represents the learned-branch and evaluation-channel ones.",
+      "source": ["interim-search-under-one-second", "interim-rl-feasibility-vs-heuristics-on-mac-3", "interim-evaluation-protocol-under-noise", "interim-imitation-warmstart-value", "interim-blackbox-optimizer-and-fitness", "interim-self-play-value-under-market-coupling"],
+      "suggested_edit": "Add two new numbered items after falsifier 2: (a) \"A reactive learned head (<10 ms/turn) beating rollout-evaluated candidates in ladder-style evaluation → the learned head replaces search at execution, not just the whole branch (the cheap version of falsifier 2)\"; (b) \"Evidence town-demand dynamics are high-frequency enough that reactive pattern-matching beats forward planning → flips the learned component's value\". Fold the ladder-margin-response datum into falsifier 9's neighborhood as a decision-statistic falsifier, and mention the k=16 noise-floor and replay-pool-size checks as protocol-level falsifiers or delete them explicitly with reasons."
+    },
+    {
+      "id": "depth-05",
+      "severity": "minor",
+      "draft_quote": "60% of wall time to CMA-ES search at k=8–16 on a frozen pool; 25% to evaluation gates (a full promotion round costs ~90 minutes overnight); 15% to validation sweeps on fresh pools plus the ladder-facing workflow",
+      "problem": "The 60/25/15 split appears in no interim note (verified by search) — it is the orchestrator's synthesis, and its anchors don't line up with the interim cost model. interim-evaluation-protocol-under-noise's committed figure for a full evaluation day (screening ~10 candidates + 1 promotion round) is \"well under 3 hours of wall clock\"; the ~90-minute figure the draft parenthesizes covers only the 88-min round-robin. 25% of a 24-h day is 6 h — roughly 2x the measured ~3-h evaluation day — and the draft's own Section 7 calls the round-robin \"run overnight,\" which contradicts the 90-minute claim. The split's search share (60% ≈ 14.4 h) is broadly consistent with the 15k–30k evals/day figure, so only the gate parenthetical needs correcting.",
+      "source": ["interim-evaluation-protocol-under-noise", "interim-blackbox-optimizer-and-fitness"],
+      "suggested_edit": "Replace the parenthetical with the interim's anchor: \"25% to evaluation gates — screening ~10 candidates plus one promotion round ≈ under 3 hours per the interim's cost model, with the 88-min round-robin as the overnight chunk\" — and state that the split is a planning rule of thumb derived from those measured costs, not a measured quantity."
+    },
+    {
+      "id": "depth-06",
+      "severity": "minor",
+      "draft_quote": "8-process multiprocessing gives ~2.5× (~9M steps/hr) ... 774–982 environment steps/s single-process on the Mac (~2.8–3.2M steps/hour; ~9M/hour with 8 processes)",
+      "problem": "Two small throughput-arithmetic drifts against the interim notes. (1) interim-rl-feasibility-vs-heuristics-on-mac-3 measures 8-process multiprocessing at 2,500 steps/s and states \"~2.8x over single\"; the draft's \"~2.5×\" rounds low. (2) The 774–982 steps/s range fuses two distinct benches (774–892 from the RL-feasibility note, 982 from the evaluation-protocol note's trivial-agent bench), but the paired \"~2.8–3.2M steps/hour\" only matches the 774–892 subset — 982 steps/s implies ~3.5M steps/hour. The 982 outlier has no hours conversion anywhere.",
+      "source": ["interim-rl-feasibility-vs-heuristics-on-mac-3", "interim-evaluation-protocol-under-noise"],
+      "suggested_edit": "Change \"~2.5×\" to \"~2.8×\"; either split the range as \"774–892 steps/s single-process (up to 982 on the lighter evaluation bench), ~2.8–3.2M steps/hour\" or extend the hours range to \"~2.8–3.5M steps/hour\"."
+    },
+    {
+      "id": "depth-07",
+      "severity": "minor",
+      "draft_quote": "seed noise alone can fabricate a treatment effect — Henderson et al. showed that splitting five identical-seed runs produced learning curves distinguishable by a two-sample t-test (t=-9.09, p=0.0016) ... A protocol that decides on fewer than ~40 seeds is making noise-driven decisions.",
+      "problem": "Provenance fusion. interim-evaluation-protocol-under-noise makes two distinct claims: Henderson's fabrication demo is at n≈5 (\"a protocol that decides on <5 seeds per comparison is making noise-driven decisions\"), and separately the protocol's operational floor is \"Never average fewer than ~40 seeds for any report.\" The draft merges them so the ~40 rule reads as Henderson-derived; the actual chain is Henderson ⇒ n≈5 fabrication, then a protocol-design rule of thumb ⇒ ≥40 seeds per report. A reader auditing the inference (and the deep-inference provenance discipline) cannot recover which number is measured and which is policy.",
+      "source": ["interim-evaluation-protocol-under-noise"],
+      "suggested_edit": "Rephrase: \"...distinguishable by a two-sample t-test (t=-9.09, p=0.0016) at just five seeds — the protocol accordingly fixes the reporting floor at ~40 seeds per comparison (the interim's 'never average fewer than ~40 seeds' rule), well above the Henderson fabrication threshold.\""
+    },
+    {
+      "id": "depth-08",
+      "severity": "minor",
+      "draft_quote": "Town demand alone drains wheat at 1.7T, strawberry at 5.5T, and melon at only 0.47T per season (T = one 5×5 field's season production)",
+      "problem": "The draft samples 3 of the interim's 8 measured town drains and stops at the extremes, omitting milk (3.51T) and wool (3.73T) — the premium crash crops with the second- and third-highest drains, which the same paragraph names as crash-to-$1 crops. The full measured table (interim-self-play-value-under-market-coupling: carrot 1.07T, tomato 2.05T, egg 0.80T, milk 3.51T, wool 3.73T, with town-only final prices $51/$42/$109/$318/$293/$66/$340/$251) supports the paragraph's coupling claim across the whole crop space; the milk/wool numbers are the ones that show the premium-crash regime is not strawberry-only. The draft's \"weak-exogenous for staples, brutal for premium\" synthesis is correct but its evidentiary base is a 3-of-8 sample.",
+      "source": ["interim-self-play-value-under-market-coupling"],
+      "suggested_edit": "Extend the sentence: \"Town demand alone drains wheat at 1.7T, strawberry at 5.5T, milk at 3.5T, wool at 3.7T, and melon at only 0.47T per season (carrot 1.07T, tomato 2.05T, egg 0.80T)\" — two clauses, keeps the range while covering the premium set the next sentence hinges on."
+    },
+    {
+      "id": "depth-09",
+      "severity": "minor",
+      "draft_quote": "the training league (self-play + frozen checkpoints + hand-built crop-mix opponents spanning wheat-only, carrot-heavy, strawberry-flood, melon-only, balanced, passive) exists only to generate training signal for the learned branch",
+      "problem": "The league's composition is right, but the draft omits the only measured league recipe in the corpus. interim-self-play-value-under-market-coupling documents yijieyuan's league (the transferable recipe for Phase 4): 80% self-play / 20% frozen-checkpoint pool, PFSP-weighted sampling, an admission gate of 70% win-rate over ≥1024 games, pool capped at ≤30 members, champion chosen by round-robin across a ~36-checkpoint pool. The admission gate and pool cap are exactly the anti-cycling machinery the draft elsewhere calls load-bearing for the learned branch (anti-collapse kit), and they are the kind of concrete numbers Phase 4 needs.",
+      "source": ["interim-self-play-value-under-market-coupling"],
+      "suggested_edit": "Append to the league sentence in Section 6: \"— configured per the corpus's one measured recipe (80% self-play / 20% frozen checkpoints, PFSP-weighted sampling, admission gate ≥70% win rate over ≥1024 games, pool ≤30 members, champion by round-robin over the checkpoint pool).\""
+    },
+    {
+      "id": "depth-10",
+      "severity": "minor",
+      "draft_quote": "A lean simulator ≥5–10× faster, validated exact on 1,000+ episodes. Then full beam search (B≥30) with multi-day lookahead becomes primary ... If a JAX/MLX rewrite pilot (priced at a fixed number of days, parity-checked on 1,000+ random episodes) shows ≥5–10×, adopt it and scale the budget",
+      "problem": "The committed mind-changer threshold in interim-search-under-one-second is \"≥5× faster than stock env, validated exact against the env on 1,000+ random episodes\"; the draft widens it to \"≥5–10×\" in two places without a source for the 10×. The 10× is real but belongs to a different claim (Craftax's ~250× JAX speedup, RLX's >1M steps/s on MLX — both about vectorized rewrites, not the lean-sim beam threshold). Folding it into the falsifier changes the committed trigger: at ≥5× the beam-search upgrade is already primary per the interim, so \"≥5–10×\" reads as if 5× alone is not enough.",
+      "source": ["interim-search-under-one-second"],
+      "suggested_edit": "Restore the committed threshold in both places: \"A lean simulator ≥5× faster, validated exact on 1,000+ episodes\" — and keep the 10×-class vectorized-rewrite numbers for the separate Phase 4 JAX/MLX pilot sentence, where they belong as evidence about the ceiling of the rewrite, not about the beam-search trigger."
+    }
+  ]
+}

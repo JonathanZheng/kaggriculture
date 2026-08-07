@@ -1,0 +1,25 @@
+{"at": "2026-08-06T16:34:14.417303+00:00", "type": "step", "step": "1", "status": "running", "chapter": null}
+{"at": "2026-08-06T16:36:39.616628+00:00", "type": "levers", "register": "analyze", "inference_depth": "deep"}
+{"at": "2026-08-06T16:36:58.205124+00:00", "type": "step", "step": "1", "status": "done", "chapter": null}
+{"at": "2026-08-06T16:36:58.369474+00:00", "type": "step", "step": "2", "status": "running", "chapter": null}
+{"at": "2026-08-06T17:24:58.580316+00:00", "type": "step", "step": "2", "status": "done", "chapter": null}
+{"at": "2026-08-06T17:26:33.452030+00:00", "type": "step", "step": "3", "status": "done", "chapter": null}
+{"at": "2026-08-06T17:32:53.501569+00:00", "type": "step", "step": "4", "status": "done", "chapter": null}
+{"at": "2026-08-06T17:43:39.864638+00:00", "type": "step", "step": "5", "status": "done", "chapter": null}
+{"at": "2026-08-06T17:44:29.326270+00:00", "type": "step", "step": "6", "status": "done", "chapter": null}
+{"at": "2026-08-06T17:50:44.675791+00:00", "type": "step", "step": "7", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:03:17.940543+00:00", "type": "step", "step": "8", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:04:22.261055+00:00", "type": "step", "step": "9", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:28:12.863238+00:00", "type": "step", "step": "10", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:49:32.355120+00:00", "type": "step", "step": "11", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:57:30.389695+00:00", "type": "step", "step": "12", "status": "done", "chapter": null}
+{"at": "2026-08-06T18:57:46.854753+00:00", "type": "step", "step": "13", "status": "done", "chapter": null}
+{"at": "2026-08-06T19:10:16.062262+00:00", "type": "step", "step": "14", "status": "done", "chapter": null}
+{"at": "2026-08-06T19:26:24.067406+00:00", "type": "step", "step": "14.5", "status": "done", "chapter": null}
+{"at": "2026-08-06T19:33:34.663373+00:00", "type": "step", "step": "15", "status": "done", "chapter": null}
+{"at": "2026-08-06T19:40:47.218049+00:00", "type": "step", "step": "16", "status": "done", "chapter": null}
+{"at": "2026-08-06T19:42:22.694631+00:00", "type": "finish", "passed": false, "failed_checks": ["quote-integrity"]}
+{"at": "2026-08-06T19:42:26.455256+00:00", "type": "finish", "passed": false, "failed_checks": ["quote-integrity"]}
+{"at": "2026-08-06T19:42:30.599002+00:00", "type": "finish", "passed": false, "failed_checks": ["quote-integrity"]}
+{"at": "2026-08-06T19:42:33.963421+00:00", "type": "finish", "passed": false, "failed_checks": ["quote-integrity"]}
+{"at": "2026-08-06T19:42:54.819535+00:00", "type": "finish", "passed": true, "failed_checks": []}

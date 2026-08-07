@@ -1,0 +1,3711 @@
+{
+  "report": "/Users/jonathan/kaggriculture/research/notes/final_report_kaggriculture-agent-training-techniques-ab3404.md",
+  "summary": {
+    "total": 296,
+    "supported_mechanical": 0,
+    "dangling": 0,
+    "needs_llm": 296
+  },
+  "sampled_for_llm": [
+    {
+      "sentence": "Kaggriculture is a two-player, general-sum (total bank is not conserved) economic simulation: 30 days of 24 turns, 720 turns total, deterministic given an episode seed, with reward equal to final money held [[kaggriculturepy]].",
+      "note_id": "kaggriculturepy",
+      "numbers": [
+        "30",
+        "24",
+        "720"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Illegal actions are silent no-ops, and the PLANT rule atomically drops plant requests for crops whose seeds run out mid-turn [[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Unsold shed inventory is worth nothing at season end [[github-kenkenkengo0421kaggriculture-github]].",
+      "note_id": "github-kenkenkengo0421kaggriculture-github",
+      "numbers": [
+        "0421"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The perfect forward model is real, cheap, and mid-episode reproducible.** Identical seeds produce identical final banks — verified to the cent ($3483.00 on two runs of the same seed) — and a mid-episode `deepcopy(env)` reproduces the exact future, internal RNG included [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-search-under-one-second]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3483.00",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The perfect forward model is real, cheap, and mid-episode reproducible.** Identical seeds produce identical final banks — verified to the cent ($3483.00 on two runs of the same seed) — and a mid-episode `deepcopy(env)` reproduces the exact future, internal RNG included [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "3483.00",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A raw environment step costs 0.54–0.63 ms; a full 24-step rest-of-day rollout costs about 13 ms; a full-season rollout costs 0.4–0.6 s [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "0.54",
+        "0.63",
+        "24",
+        "13",
+        "0.4",
+        "0.6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "In the RL learner loop the per-step cost rises to ~1.1 ms once observation encoding and action decoding are included [[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the figure used in the deep-RL section; raw lighter steps run at 0.54–0.63 ms, mid-game busy steps at ~1.1 ms.",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "1.1",
+        "3",
+        "0.54",
+        "0.63",
+        "1.1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The contrast case is AIBIRDS, where agents had a physics engine yet planning stayed unreliable — continuous actions and unknown object parameters — evidence that a simulator alone does not make search decisive; Kaggriculture's model is exact, discrete, and cheap, which is what changes the arithmetic [[180305156-the-2017-aibirds-competition-2]].",
+      "note_id": "180305156-the-2017-aibirds-competition-2",
+      "numbers": [
+        "180305156",
+        "2017",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The opponent channel is indirect, public, and concentrated where the money is.** All coupling flows through the cumulative market inventory, which is public observation, with price a known deterministic monotone function of inventory [[kaggriculturepy]].",
+      "note_id": "kaggriculturepy",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Town demand alone drains wheat at 1.7T, strawberry at 5.5T, milk at 3.5T, wool at 3.7T, and melon at only 0.47T per season (carrot 1.07T, tomato 2.05T, egg 0.80T; T = one 5×5 field's season production) [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "1.7",
+        "5.5",
+        "3.5",
+        "3.7",
+        "0.47",
+        "1.07",
+        "2.05",
+        "0.80",
+        "5",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Measured: ~100 units of one player's strawberry supply moved a $318 price by ~2% ($318 → $311); two weak farmers' ~200 units moved it ~10% ($318 → $287) [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "100",
+        "318",
+        "2%",
+        "318",
+        "311",
+        "200",
+        "10%",
+        "318",
+        "287"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The day, not the turn, is the natural decision horizon.** Hands are hired per day and vanish at day end; end-of-day inventory drops to a shed capped at 100 units; the morning market basket — hires, seeds, land, buildings, sell schedule — is where strategy lives [[interim-search-under-one-second]][[kaggriculturepy]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The day, not the turn, is the natural decision horizon.** Hands are hired per day and vanish at day end; end-of-day inventory drops to a shed capped at 100 units; the morning market basket — hires, seeds, land, buildings, sell schedule — is where strategy lives [[interim-search-under-one-second]][[kaggriculturepy]].",
+      "note_id": "kaggriculturepy",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Synthesis: Kaggriculture is a deterministic, finite-horizon, terminal-reward, general-sum POMDP whose only hidden state is strategically near-irrelevant (excepting the full-shed dump scenario), with a compound structured action space, a moderate per-turn branching factor (measured ~10–100, not StarCraft's 10^50), and a perfect simulator [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "10",
+        "100,",
+        "10",
+        "50",
+        "210304931",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Synthesis: Kaggriculture is a deterministic, finite-horizon, terminal-reward, general-sum POMDP whose only hidden state is strategically near-irrelevant (excepting the full-shed dump scenario), with a compound structured action space, a moderate per-turn branching factor (measured ~10–100, not StarCraft's 10^50), and a perfect simulator [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]].",
+      "note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2",
+      "numbers": [
+        "10",
+        "100,",
+        "10",
+        "50",
+        "210304931",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Each family is scored against the envelope as it is being established: 774–982 environment steps/s single-process on the Mac (~2.8–3.5M steps/hour; ~9M/hour with 8 processes) [[interim-rl-feasibility-vs-heuristics-on-mac-3]]; a 1-second turn buying ~1,200–1,600 forward steps locally, derated ~2× to ~600–800 on the submission box; a depth-24 rollout costing ~13 ms (~30–50 day-rollouts per turn after derating); per-turn branching of ~10–100 [[interim-search-under-one-second]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "774",
+        "982",
+        "2.8",
+        "3.5",
+        "9",
+        "8",
+        "3",
+        "1",
+        "1,200",
+        "1,600",
+        "2",
+        "600",
+        "800",
+        "24",
+        "13",
+        "30",
+        "50",
+        "10",
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Each family is scored against the envelope as it is being established: 774–982 environment steps/s single-process on the Mac (~2.8–3.5M steps/hour; ~9M/hour with 8 processes) [[interim-rl-feasibility-vs-heuristics-on-mac-3]]; a 1-second turn buying ~1,200–1,600 forward steps locally, derated ~2× to ~600–800 on the submission box; a depth-24 rollout costing ~13 ms (~30–50 day-rollouts per turn after derating); per-turn branching of ~10–100 [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "774",
+        "982",
+        "2.8",
+        "3.5",
+        "9",
+        "8",
+        "3",
+        "1",
+        "1,200",
+        "1,600",
+        "2",
+        "600",
+        "800",
+        "24",
+        "13",
+        "30",
+        "50",
+        "10",
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A pure Dijkstra + GOAP rule-based agent with zero ML placed 23rd of 637 teams (top 4%, peaked 6th) in Lux AI Season 2, a game with direct conflict and 3-second turns [[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]].",
+      "note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle",
+      "numbers": [
+        "23",
+        "637",
+        "4%",
+        "6",
+        "2,",
+        "3",
+        "25",
+        "2023"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Halite IV's 4th place of 1,139 teams was 100% rule-based with 100+ hand-tuned parameters, and its author explicitly considered deep RL and abandoned it [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]].",
+      "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+      "numbers": [
+        "4",
+        "1,139",
+        "100%",
+        "100",
+        "0",
+        "4",
+        "2020"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Kore 2022's 4th-place agent is rule-based with its learned components \"dropped and not used at the end\" [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]].",
+      "note_id": "github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2",
+      "numbers": [
+        "2022",
+        "4",
+        "2022",
+        "4",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And the live Kaggriculture field is 100% heuristic — the 2026-08-07 field snapshot found zero learned agents across the public Kaggriculture agent repos examined (kenkenkengo0421, alpeshkumar9, loubaliber, gnr8trAI-stack, all zero RL keyword hits), from a rules bot laddering 200 → 625 [[github-kenkenkengo0421kaggriculture-github]] to an opponent-telemetry heuristic with seeded deterministic evaluation gating [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]][[github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem]].",
+      "note_id": "github-kenkenkengo0421kaggriculture-github",
+      "numbers": [
+        "100%",
+        "2026",
+        "08",
+        "07",
+        "0421,",
+        "9,",
+        "8",
+        "200",
+        "625",
+        "0421",
+        "9",
+        "8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And the live Kaggriculture field is 100% heuristic — the 2026-08-07 field snapshot found zero learned agents across the public Kaggriculture agent repos examined (kenkenkengo0421, alpeshkumar9, loubaliber, gnr8trAI-stack, all zero RL keyword hits), from a rules bot laddering 200 → 625 [[github-kenkenkengo0421kaggriculture-github]] to an opponent-telemetry heuristic with seeded deterministic evaluation gating [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]][[github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem]].",
+      "note_id": "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+      "numbers": [
+        "100%",
+        "2026",
+        "08",
+        "07",
+        "0421,",
+        "9,",
+        "8",
+        "200",
+        "625",
+        "0421",
+        "9",
+        "8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And the live Kaggriculture field is 100% heuristic — the 2026-08-07 field snapshot found zero learned agents across the public Kaggriculture agent repos examined (kenkenkengo0421, alpeshkumar9, loubaliber, gnr8trAI-stack, all zero RL keyword hits), from a rules bot laddering 200 → 625 [[github-kenkenkengo0421kaggriculture-github]] to an opponent-telemetry heuristic with seeded deterministic evaluation gating [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]][[github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem]].",
+      "note_id": "github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem",
+      "numbers": [
+        "100%",
+        "2026",
+        "08",
+        "07",
+        "0421,",
+        "9,",
+        "8",
+        "200",
+        "625",
+        "0421",
+        "9",
+        "8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Naive scripts lose money — two plausible hand-written plant/water/harvest/sell farmers finished with banks of 676–2883 against a PASS opponent (3000 starting money) [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "676",
+        "2883",
+        "3000"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The family's failure mode is not reach but tuning effort and overfitting: Halite IV's evolutionary tuning collapsed into \"symmetry, overfitting and little noise leading to some bot snowballing\" [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]], and the same dynamic appeared here when a self-play gate reported rising self-play banks while head-to-head sat frozen at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]].",
+      "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+      "numbers": [
+        "0",
+        "4",
+        "2020",
+        "50%",
+        "52%",
+        "23%",
+        "9"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The family's failure mode is not reach but tuning effort and overfitting: Halite IV's evolutionary tuning collapsed into \"symmetry, overfitting and little noise leading to some bot snowballing\" [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]], and the same dynamic appeared here when a self-play gate reported rising self-play banks while head-to-head sat frozen at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]].",
+      "note_id": "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+      "numbers": [
+        "0",
+        "4",
+        "2020",
+        "50%",
+        "52%",
+        "23%",
+        "9"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A heuristic backbone has 10–50 tunable constants — exactly the dimension regime where the evolutionary-strategies literature describes CMA-ES as \"extremely successful in low to medium dimension\" [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "10",
+        "50",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The closest published analog is nearly a blueprint: Evo-Sparrow trained a 34,000-parameter LSTM policy for a stochastic, partially observable game with plain CMA-ES (~350k games total) and matched PPO at equal game budget — 22.80% vs 22.62% win rate — at 2.6× less wall-clock (40 vs 107 minutes) [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]].",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": [
+        "34,000",
+        "350",
+        "22.80%",
+        "22.62%",
+        "2.6",
+        "40",
+        "107",
+        "250807522",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Default-population-size CMA-ES fails outright on noisy objectives; multiplicative noise — exactly the class of the opponent-dump market perturbation — mis-sizes the covariance without adaptive reevaluation [[cma-es-with-learning-rate-adaptation-can-cma-es-with]][[cma-es-with-adaptive-reevaluation-for-multiplicative-noise]].",
+      "note_id": "cma-es-with-learning-rate-adaptation-can-cma-es-with",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "PEGASUS proves the move principled: any MDP/POMDP with a deterministic simulative model transforms into a deterministic optimization problem over a fixed scenario set, with sample complexity polynomial in horizon rather than exponential [[pegasus-a-policy-search-method-for-large-mdps-and-pomdps]].",
+      "note_id": "pegasus-a-policy-search-method-for-large-mdps-and-pomdps",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The committed fitness protocol: a frozen pool of k=8–16 seeds × 2–4 fixed diverse opponents during search, fresh-pool validation at k=32–64 every 20–50 generations, fresh-pool champion selection at k≥64, fitness = mean raw bank over the pool — deterministic given the pool, never win rate [[interim-blackbox-optimizer-and-fitness]] — with one in-competition caveat that binds at the champion stage: the ladder ranks on win/loss only, and alpeshkumar9's measured 50/52/23% (bank up, head-to-head flat) plus the 58–2 dumper-fixture loss show bank-optimized candidates can fail head-to-head.",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "8",
+        "16",
+        "2",
+        "4",
+        "32",
+        "64",
+        "20",
+        "50",
+        "64,",
+        "9",
+        "50",
+        "52",
+        "23%",
+        "58",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A learned policy that samples actions carries internal stochasticity that seed-fixing cannot remove, so CMA-ES-on-weights must either evaluate with greedy (argmax) actions — restoring seed-level determinism, in which case k=8–32 applies — or budget Evo-Sparrow's 200 games per candidate, which at λ≈16 × 50 generations is ~160k episodes (~33 h single-process), roughly doubling the learned branch's compute-day cost; the 15k–30k candidate evaluations a Mac compute-day affords keep the heuristic search itself a 1–2 day job [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "8",
+        "32",
+        "200",
+        "16",
+        "50",
+        "160",
+        "33",
+        "15",
+        "30",
+        "1",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "What loses in this family: OpenAI-ES's headline advantage is linear scaling to 1,000+ workers — on 8–10 Mac cores it buys nothing, and it is brittle without reparameterization [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "1,000",
+        "8",
+        "10",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Bayesian optimization's GP surrogate is uncomfortable at 10–50 dimensions and degrades on noisy ≥10-dim landscapes; its sequential acquisition underuses the Mac's cores, and a candidate batch here costs only seconds — the minutes-per-evaluation cost model it is built for does not bind [[12062944-practical-bayesian-optimization-of-machine-learning-algorithms]].",
+      "note_id": "12062944-practical-bayesian-optimization-of-machine-learning-algorithms",
+      "numbers": [
+        "10",
+        "50",
+        "10",
+        "12062944"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The CRN-specific variant — Bayesian optimization with common random numbers — exists and removes the noise objection [[pdf-document-3]], but it does not remove the per-evaluation GP inference cost that loses the cost race at seconds-per-candidate.",
+      "note_id": "pdf-document-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The MCTS survey's canonical framing is that branching factor is the killer — StarCraft's ~10^50 versus chess's 35 — with the standard cures being action abstraction, UCT alternatives, and heavy playouts [[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]].",
+      "note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2",
+      "numbers": [
+        "10",
+        "50",
+        "35",
+        "210304931",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Kaggriculture's per-turn branching is measured at ~10–100 (of a 57-action farmer vocabulary, only 6 actions changed state at a typical day-5 tile) [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "10",
+        "100",
+        "57",
+        "6",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A 1-second turn buys ~1,200–1,600 forward steps (derated ~2×: ~600–800, ~30–50 day-rollouts), so per-turn tree search gets ~50–66 depth-24 simulations against branching 10–100 — statistically empty at 720 turns of depth; flat Monte Carlo rollouts, the strongest per-turn variant at this budget, get the same ~50–66 depth-24 simulations and the same emptiness verdict — and the deterministic model makes both variants' sampling redundant [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "1",
+        "1,200",
+        "1,600",
+        "2",
+        "600",
+        "800,",
+        "30",
+        "50",
+        "50",
+        "66",
+        "24",
+        "10",
+        "100",
+        "720",
+        "50",
+        "66",
+        "24"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "RHEA does not rescue the per-turn approach: untuned RHEA can lose to pure random search at the same forward-model budget, and its NTBEA tuning cost 43 hours to 6 days per game on a single CPU core [[200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2]].",
+      "note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2",
+      "numbers": [
+        "43",
+        "6",
+        "200312331",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "GVGAI's competition history adds the negative half: no GVGAI winner used vanilla MCTS; OLETS and hyper-heuristic portfolios won [[180210363-general-video-game-ai-a-multi-track-framework-for-evaluating-agents-2]].",
+      "note_id": "180210363-general-video-game-ai-a-multi-track-framework-for-evaluating-agents-2",
+      "numbers": [
+        "180210363",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A scripted day-executor (BFS pathfinding, water/feed cadence, harvest at peak, end-of-day shed drops) compiles any day-plan into turn-level commands; each morning, a candidate generator produces ~15–50 diverse day-plans (plant baskets per tile, hands hired, land/build buys, sell schedule), each evaluated by exact rest-of-day rollouts at ~13 ms, scored by bank + harvestable inventory × price + an analytic terminal value V; the market slice is solved exactly as a per-resource DP against the known price function with opponent-sales scenarios, re-optimized each turn at microsecond cost [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "15",
+        "50",
+        "13"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The design is supported from two further directions: joint-action rollout planning over a shared market beats reactive per-agent Q-learning in a market-coupled crop-planning study, precisely because coordinated forward planning is the load-bearing mechanism [[comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop]]; and Churchill & Buro's StarCraft build-order planner — depth-first branch-and-bound with income-rate abstractions — beats professional players' build orders in real time, the same concurrent-resource scheduling structure with a solvable market overlay [[build-order-optimization-in-starcraft]].",
+      "note_id": "comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On hidden information, ISMCTS determinization is wasted: the hidden shed and seeds add little beyond the public inventory and visible farm, so opponent sales enter as fixed-policy scenarios (worst/median/best) rolled out from the visible farm, with the worst-case scenario explicitly bounding a full-shed dump (up to 100 hidden units of a premium crop) [[interim-search-under-one-second]][[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On hidden information, ISMCTS determinization is wasted: the hidden shed and seeds add little beyond the public inventory and visible farm, so opponent sales enter as fixed-policy scenarios (worst/median/best) rolled out from the visible farm, with the worst-case scenario explicitly bounding a full-shed dump (up to 100 hidden units of a premium crop) [[interim-search-under-one-second]][[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Boundary condition: the flat candidate generator caps at the generator's imagination; beam search over day-plans (B≈5–10 stock, B≈30–60 with a ≥5× lean simulator) is the in-family upgrade, chosen by measurement, not prior — with MCTS over day-plan macros plus the analytic V a legitimate in-family variant alongside beam and RHEA-over-day-plans, chosen the same way [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "5",
+        "10",
+        "30",
+        "60",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Kaggriculture is unusual among these competitions: it ships a daily-refreshed public replay dataset of every ladder game — per-seat observations and actions in the exact engine format, with per-agent ratings — which the dataset author explicitly proposes using to train an imitation model [[kaggriculture-episodes]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "What to clone is a curation problem with a concrete protocol: drop validation-type episodes, keep a recent window filtered to one engine configuration, require both seats above roughly the 75th-percentile rating with a rating-gap cap (|Δrating| ≤ 150), oversample winner moves 2–6× (optionally weighted by final bank margin), dedupe by submission with per-agent sample caps, fingerprint the engine config from the replay header, sanity-check the resulting set (distinct-submission count, PASS-turn fraction, market-order counts — a healthy set runs to tens of thousands of games / millions of turns), and hold out whole recent episodes so evaluation never leaks into training [[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "75",
+        "150",
+        "2",
+        "6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The rank-13 Orbit Wars writeup is the precedent — filtering to stronger matches produced better models with far fewer games [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "13"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The supervision itself is clean: the compound action dict decomposes into a farmer head (ops + small argument heads), a shared per-hand head, and an autoregressive market head over ≤10 orders with an END token, teacher-forced in recorded execution order — order matters, because the engine executes per-unit with a price refresh per unit [[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "10"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The warm-start side is unanimous and sits inside the Mac's day-scale budget: Pommerman's BC→PPO beat heuristics within 150k games (entropy zeroed after BC, separate value net, curriculum) [[accelerating-training-in-pommerman-with-imitation]]; MimicBot won Bot Bowl III with 300k BC pairs plus a hybrid BC+RL objective, concluding that when a scripted engine exists, BC pretraining is worth \"several orders of magnitude\" of sample efficiency [[journal-of-machine-learning-research-1-2021-1-48]]; DQfD exceeded its best demonstrations in 14/42 Atari games at ~1M steps [[arxiv170403732v4-csai-22-nov-2017]]; and Lux S3's 4th place was pure imitation from scraped episode data, no RL at all [[github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github]].",
+      "note_id": "accelerating-training-in-pommerman-with-imitation",
+      "numbers": [
+        "150",
+        "300",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "14",
+        "42",
+        "1",
+        "170403732",
+        "4",
+        "22",
+        "2017",
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The warm-start side is unanimous and sits inside the Mac's day-scale budget: Pommerman's BC→PPO beat heuristics within 150k games (entropy zeroed after BC, separate value net, curriculum) [[accelerating-training-in-pommerman-with-imitation]]; MimicBot won Bot Bowl III with 300k BC pairs plus a hybrid BC+RL objective, concluding that when a scripted engine exists, BC pretraining is worth \"several orders of magnitude\" of sample efficiency [[journal-of-machine-learning-research-1-2021-1-48]]; DQfD exceeded its best demonstrations in 14/42 Atari games at ~1M steps [[arxiv170403732v4-csai-22-nov-2017]]; and Lux S3's 4th place was pure imitation from scraped episode data, no RL at all [[github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github]].",
+      "note_id": "journal-of-machine-learning-research-1-2021-1-48",
+      "numbers": [
+        "150",
+        "300",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "14",
+        "42",
+        "1",
+        "170403732",
+        "4",
+        "22",
+        "2017",
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The warm-start side is unanimous and sits inside the Mac's day-scale budget: Pommerman's BC→PPO beat heuristics within 150k games (entropy zeroed after BC, separate value net, curriculum) [[accelerating-training-in-pommerman-with-imitation]]; MimicBot won Bot Bowl III with 300k BC pairs plus a hybrid BC+RL objective, concluding that when a scripted engine exists, BC pretraining is worth \"several orders of magnitude\" of sample efficiency [[journal-of-machine-learning-research-1-2021-1-48]]; DQfD exceeded its best demonstrations in 14/42 Atari games at ~1M steps [[arxiv170403732v4-csai-22-nov-2017]]; and Lux S3's 4th place was pure imitation from scraped episode data, no RL at all [[github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github]].",
+      "note_id": "arxiv170403732v4-csai-22-nov-2017",
+      "numbers": [
+        "150",
+        "300",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "14",
+        "42",
+        "1",
+        "170403732",
+        "4",
+        "22",
+        "2017",
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The warm-start side is unanimous and sits inside the Mac's day-scale budget: Pommerman's BC→PPO beat heuristics within 150k games (entropy zeroed after BC, separate value net, curriculum) [[accelerating-training-in-pommerman-with-imitation]]; MimicBot won Bot Bowl III with 300k BC pairs plus a hybrid BC+RL objective, concluding that when a scripted engine exists, BC pretraining is worth \"several orders of magnitude\" of sample efficiency [[journal-of-machine-learning-research-1-2021-1-48]]; DQfD exceeded its best demonstrations in 14/42 Atari games at ~1M steps [[arxiv170403732v4-csai-22-nov-2017]]; and Lux S3's 4th place was pure imitation from scraped episode data, no RL at all [[github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github]].",
+      "note_id": "github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github",
+      "numbers": [
+        "150",
+        "300",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "14",
+        "42",
+        "1",
+        "170403732",
+        "4",
+        "22",
+        "2017",
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The ceiling side is equally unambiguous: naive supervised imitation compounds error as T²ε, a tight bound, and Kaggriculture episodes are 720 turns long [[10110686-a-reduction-of-imitation-learning-and-structured-prediction-to-no-regre]]; DAgger-style interactive relabeling — the textbook cure — would require rolling the cloned policy against a strong opponent and relabeling, which is precisely the expensive online loop the BC harness exists to avoid; it is not worth its wall-clock here and is not part of the committed stack.",
+      "note_id": "10110686-a-reduction-of-imitation-learning-and-structured-prediction-to-no-regre",
+      "numbers": [
+        "720",
+        "10110686"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "BC cannot exceed the imitated agent [[journal-of-machine-learning-research-1-2021-1-48]]; the dataset is a raw crawl with no split and polluting validation games [[kaggriculture-episodes]].",
+      "note_id": "journal-of-machine-learning-research-1-2021-1-48",
+      "numbers": [
+        "1",
+        "2021",
+        "1",
+        "48"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "BC cannot exceed the imitated agent [[journal-of-machine-learning-research-1-2021-1-48]]; the dataset is a raw crawl with no split and polluting validation games [[kaggriculture-episodes]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [
+        "1",
+        "2021",
+        "1",
+        "48"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "One measured hazard: warm-started policies collapse during online fine-tuning unless anchored — Saheb's warm-started self-play \"drifted back into the spray Nash\" and was only fixed by a ratcheted teacher-KL anchor plus an opponent league [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]]; the collapse mechanism is documented academically — BC-pretrained policies degrade abruptly under offline-to-online distribution shift, and adaptive BC regularization is the standard stabilization [[adaptive-behavior-cloning-regularization-for]].",
+      "note_id": "adaptive-behavior-cloning-regularization-for",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And the anti-warm-start datum — yijieyuan's random-start 2p run overtaking its warm-started twin after 10–20k updates — carries a compute footnote (a B200 at ~36k samples/s, i.e. ~1.3–2.6 billion samples) two to three orders above a Mac's ~100M-step ceiling [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "2",
+        "10",
+        "20",
+        "200",
+        "36",
+        "1.3",
+        "2.6",
+        "100",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And the anti-warm-start datum — yijieyuan's random-start 2p run overtaking its warm-started twin after 10–20k updates — carries a compute footnote (a B200 at ~36k samples/s, i.e. ~1.3–2.6 billion samples) two to three orders above a Mac's ~100M-step ceiling [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "2",
+        "10",
+        "20",
+        "200",
+        "36",
+        "1.3",
+        "2.6",
+        "100",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "True offline RL from static replays should be skipped: distributional shift is the field's central open challenge, and no successful offline-RL-from-replays writeup exists in this genre [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]].",
+      "note_id": "a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The feasibility question is settled by measurement, once: the simulator runs at 774–982 env steps/s single-process (~2.8–3.5M steps/hour), ~2,500 steps/s with 8-process multiprocessing (~9M steps/hour), and the learning side is noise — a torch PPO update costs 1.5–2.2 ms and an MLP forward 0.019–0.04 ms against ~1.1 ms per sim step [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "774",
+        "982",
+        "2.8",
+        "3.5",
+        "2,500",
+        "8",
+        "9",
+        "1.5",
+        "2.2",
+        "0.019",
+        "0.04",
+        "1.1",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "So 10M steps ≈ 1–3.5 h and 100M ≈ 11–34 h [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "10",
+        "1",
+        "3.5",
+        "100",
+        "11",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Here the forward model costs ~1.1 ms per step; the exact simulation is cheaper than the policy's sample-hungry approximation of it [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "1.1",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Second, the compute footnotes: Orbit Wars 1st is a 200M-parameter transformer trained on 15 billion self-play steps with ~2,400 B200-hours on 8×B200 nodes [[1st-place-solution-scaling-reinforcement-learnin]]; rank 13 is ~13B samples, ~100 hours on a rented B200 at ~36k samples/s [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "1",
+        "200",
+        "15",
+        "2,400",
+        "200",
+        "8",
+        "200",
+        "1",
+        "13",
+        "13",
+        "100",
+        "200",
+        "36"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Second, the compute footnotes: Orbit Wars 1st is a 200M-parameter transformer trained on 15 billion self-play steps with ~2,400 B200-hours on 8×B200 nodes [[1st-place-solution-scaling-reinforcement-learnin]]; rank 13 is ~13B samples, ~100 hours on a rented B200 at ~36k samples/s [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "1",
+        "200",
+        "15",
+        "2,400",
+        "200",
+        "8",
+        "200",
+        "1",
+        "13",
+        "13",
+        "100",
+        "200",
+        "36"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "At the measured Mac rate (774–982 steps/s single-process; ~9M steps/hr with 8 processes), 15B steps is ~180–220 days of pure simulation single-process — ~70 days with multiprocessing — still two to three orders above the 10M–100M real budget [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "774",
+        "982",
+        "9",
+        "8",
+        "15",
+        "180",
+        "220",
+        "70",
+        "10",
+        "100",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Third, the problem structure is an engineering cost, not a wall: the compound ordered action space needs the three-head masked autoregressive decode the draft itself specifies in Section 4 — the exact recipe MimicBot used to win Bot Bowl III with 8,117 actions and ~1,050 branching on a low-end CPU [[journal-of-machine-learning-research-1-2021-1-48]], and the large-discrete-action and action-space-shaping results document both the difficulty and the standard mitigations [[151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2]][[200400980-action-space-shaping-in-deep-reinforcement-learning-2]].",
+      "note_id": "journal-of-machine-learning-research-1-2021-1-48",
+      "numbers": [
+        "4",
+        "8,117",
+        "1,050",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "151207679",
+        "2",
+        "200400980",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Third, the problem structure is an engineering cost, not a wall: the compound ordered action space needs the three-head masked autoregressive decode the draft itself specifies in Section 4 — the exact recipe MimicBot used to win Bot Bowl III with 8,117 actions and ~1,050 branching on a low-end CPU [[journal-of-machine-learning-research-1-2021-1-48]], and the large-discrete-action and action-space-shaping results document both the difficulty and the standard mitigations [[151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2]][[200400980-action-space-shaping-in-deep-reinforcement-learning-2]].",
+      "note_id": "151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2",
+      "numbers": [
+        "4",
+        "8,117",
+        "1,050",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "151207679",
+        "2",
+        "200400980",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Third, the problem structure is an engineering cost, not a wall: the compound ordered action space needs the three-head masked autoregressive decode the draft itself specifies in Section 4 — the exact recipe MimicBot used to win Bot Bowl III with 8,117 actions and ~1,050 branching on a low-end CPU [[journal-of-machine-learning-research-1-2021-1-48]], and the large-discrete-action and action-space-shaping results document both the difficulty and the standard mitigations [[151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2]][[200400980-action-space-shaping-in-deep-reinforcement-learning-2]].",
+      "note_id": "200400980-action-space-shaping-in-deep-reinforcement-learning-2",
+      "numbers": [
+        "4",
+        "8,117",
+        "1,050",
+        "1",
+        "2021",
+        "1",
+        "48",
+        "151207679",
+        "2",
+        "200400980",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The structural ground that remains is the market coupling: pure self-play is the *least* representative training distribution available — it concentrates on the symmetric regime and systematically mis-values premium crops: a self-play strawberry-farming policy meets a mirror opponent, the combined supply crosses the crash threshold, price = $1, and \"strawberries are bad\" gets learned, while the best response to a wheat-only opponent (farm strawberries at $300/unit) is never learned [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "1,",
+        "300"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The closest-domain counter-case is gym-DSSAT and CropGym: daily-granularity PPO/DQN matched or beat expert crop-management schedules in high-fidelity crop simulators under stochastic weather [[issn-0249-6399]] — with GPU-cluster training days as the footnote and no market/opponent channel.",
+      "note_id": "issn-0249-6399",
+      "numbers": [
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The critique literature agrees: Irpan's conditions for RL success — near-unbounded cheap experience, simplified scope, clean reward, built-in self-play structure — are each violated or inverted here [[deep-reinforcement-learning-doesnt-work-yet]].",
+      "note_id": "deep-reinforcement-learning-doesnt-work-yet",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On self-play: its training value is real — every modern winner used it, and the spinning-tops result explains why populations of strategies are necessary for consistent progress [[real-world-games-look-like-spinning-tops]] — but its evaluation value is measured-broken: three independent changes in this competition raised self-play bank while head-to-head sat at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]], Saheb documented a measurement ghost and a 17.2pp seat asymmetry [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and even the pure-self-play winner regrets skipping league play [[1st-place-solution-scaling-reinforcement-learnin]].",
+      "note_id": "real-world-games-look-like-spinning-tops",
+      "numbers": [
+        "50%",
+        "52%",
+        "23%",
+        "9",
+        "17.2",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On self-play: its training value is real — every modern winner used it, and the spinning-tops result explains why populations of strategies are necessary for consistent progress [[real-world-games-look-like-spinning-tops]] — but its evaluation value is measured-broken: three independent changes in this competition raised self-play bank while head-to-head sat at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]], Saheb documented a measurement ghost and a 17.2pp seat asymmetry [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and even the pure-self-play winner regrets skipping league play [[1st-place-solution-scaling-reinforcement-learnin]].",
+      "note_id": "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+      "numbers": [
+        "50%",
+        "52%",
+        "23%",
+        "9",
+        "17.2",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On self-play: its training value is real — every modern winner used it, and the spinning-tops result explains why populations of strategies are necessary for consistent progress [[real-world-games-look-like-spinning-tops]] — but its evaluation value is measured-broken: three independent changes in this competition raised self-play bank while head-to-head sat at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]], Saheb documented a measurement ghost and a 17.2pp seat asymmetry [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and even the pure-self-play winner regrets skipping league play [[1st-place-solution-scaling-reinforcement-learnin]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "50%",
+        "52%",
+        "23%",
+        "9",
+        "17.2",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On self-play: its training value is real — every modern winner used it, and the spinning-tops result explains why populations of strategies are necessary for consistent progress [[real-world-games-look-like-spinning-tops]] — but its evaluation value is measured-broken: three independent changes in this competition raised self-play bank while head-to-head sat at 50%, 52%, and 23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]], Saheb documented a measurement ghost and a 17.2pp seat asymmetry [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and even the pure-self-play winner regrets skipping league play [[1st-place-solution-scaling-reinforcement-learnin]].",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "50%",
+        "52%",
+        "23%",
+        "9",
+        "17.2",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On masking: masking is mandatory but only for categorically invalid actions — it corresponds to a valid policy gradient and scales as the invalid space grows, while invalid-action penalties struggle to explore the first reward [[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]]; the boundary is load-bearing, because Saheb measured that strategy-level filters cost real Elo — releasing his hardcoded commit gates recovered ~2× the previous best [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "note_id": "200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2",
+      "numbers": [
+        "200614171",
+        "2",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On masking: masking is mandatory but only for categorically invalid actions — it corresponds to a valid policy gradient and scales as the invalid space grows, while invalid-action penalties struggle to explore the first reward [[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]]; the boundary is load-bearing, because Saheb measured that strategy-level filters cost real Elo — releasing his hardcoded commit gates recovered ~2× the previous best [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "200614171",
+        "2",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On CMA-ES vs PPO for any learned policy: Evo-Sparrow is the direct head-to-head in a stochastic, partially observable, hidden-information game — CMA-ES-trained LSTM matched PPO at equal game budget with 2.6× less wall-clock and run-to-run consistency across 100 runs, the exact property gradient RL lacks [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[170906560-deep-reinforcement-learning-that-matters]]; ES is \"invariant to action frequency and delayed rewards\" and \"tolerant of extremely long horizons,\" a direct match to 720-turn terminal-reward episodes [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": [
+        "2.6",
+        "100",
+        "250807522",
+        "2",
+        "170906560",
+        "720",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On CMA-ES vs PPO for any learned policy: Evo-Sparrow is the direct head-to-head in a stochastic, partially observable, hidden-information game — CMA-ES-trained LSTM matched PPO at equal game budget with 2.6× less wall-clock and run-to-run consistency across 100 runs, the exact property gradient RL lacks [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[170906560-deep-reinforcement-learning-that-matters]]; ES is \"invariant to action frequency and delayed rewards\" and \"tolerant of extremely long horizons,\" a direct match to 720-turn terminal-reward episodes [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "170906560-deep-reinforcement-learning-that-matters",
+      "numbers": [
+        "2.6",
+        "100",
+        "250807522",
+        "2",
+        "170906560",
+        "720",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On CMA-ES vs PPO for any learned policy: Evo-Sparrow is the direct head-to-head in a stochastic, partially observable, hidden-information game — CMA-ES-trained LSTM matched PPO at equal game budget with 2.6× less wall-clock and run-to-run consistency across 100 runs, the exact property gradient RL lacks [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[170906560-deep-reinforcement-learning-that-matters]]; ES is \"invariant to action frequency and delayed rewards\" and \"tolerant of extremely long horizons,\" a direct match to 720-turn terminal-reward episodes [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "2.6",
+        "100",
+        "250807522",
+        "2",
+        "170906560",
+        "720",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Its costs are real: covariance-matrix memory caps network size, it is 3–10× data-hungrier than policy gradients, and it needs reparameterization to avoid brittleness [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "3",
+        "10",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The remaining relatives change nothing: A3C and IMPALA exist to parallelize rollout workers across many CPU cores — on 8–10 Mac cores with a ~1.1 ms env they buy little [[impala-scalable-distributed-deep-rl-with-importance-weighted]]; recurrent PPO answers partial observability, which is here measured-strategically-irrelevant; SAC and the DQN-family/R2D2 variants are more sample-hungry value-based variants that inherit the PPO verdict at worse sample efficiency.",
+      "note_id": "impala-scalable-distributed-deep-rl-with-importance-weighted",
+      "numbers": [
+        "3",
+        "8",
+        "10",
+        "1.1",
+        "2",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The competition record is equally real on the other side: every top Orbit Wars pipeline used PPO, and no documented top-of-leaderboard CMA-ES-on-weights win exists in this competition family [[1st-place-solution-scaling-reinforcement-learnin]][[github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p]] — across the Section 3 postmortem corpus (Halite II–IV, Lux S1–S3, Kore, ConnectX, Hungry Geese, Santa 2015/2025, Orbit Wars), the live Kaggriculture field snapshot, and the Evo-Sparrow writeup.",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "1",
+        "3",
+        "1",
+        "3,",
+        "2015",
+        "2025,"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The competition record is equally real on the other side: every top Orbit Wars pipeline used PPO, and no documented top-of-leaderboard CMA-ES-on-weights win exists in this competition family [[1st-place-solution-scaling-reinforcement-learnin]][[github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p]] — across the Section 3 postmortem corpus (Halite II–IV, Lux S1–S3, Kore, ConnectX, Hungry Geese, Santa 2015/2025, Orbit Wars), the live Kaggriculture field snapshot, and the Evo-Sparrow writeup.",
+      "note_id": "github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p",
+      "numbers": [
+        "1",
+        "3",
+        "1",
+        "3,",
+        "2015",
+        "2025,"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On the Mac hardware: MPS is usable but marginal — independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst in the small-step regime [[profiling-apple-silicon-performance-for-ml-training]] — so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "profiling-apple-silicon-performance-for-ml-training",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "On the Mac hardware: MPS is usable but marginal — independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst in the small-step regime [[profiling-apple-silicon-performance-for-ml-training]] — so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "MuZero's premise is unknown dynamics — it learns a model because it must — and its compute footnotes (64 TPUs) are evidence about the method, not about feasibility on one Mac [[interim-search-under-one-second]][[191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "64",
+        "191108265",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "MuZero's premise is unknown dynamics — it learns a model because it must — and its compute footnotes (64 TPUs) are evidence about the method, not about feasibility on one Mac [[interim-search-under-one-second]][[191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2]].",
+      "note_id": "191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2",
+      "numbers": [
+        "64",
+        "191108265",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The default answer is no, for a measured reason: the analytic V plus the exact per-resource market DP already cover the value role [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The hybrid therefore shrinks to a conditional experiment: train a small MLP V on offline rollouts or BC features and admit it to the search only if it beats the analytic V under the evaluation protocol [[interim-search-under-one-second]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The hybrid therefore shrinks to a conditional experiment: train a small MLP V on offline rollouts or BC features and admit it to the search only if it beats the analytic V under the evaluation protocol [[interim-search-under-one-second]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The precedent for a learned value inside a 1-second budget is yijieyuan's inference-time merge — two checkpoints' proposals resolved by rolling both forward 2–3 turns, trusting the value head as referee (explained variance above 0.95) — but his training bill was ~13B samples [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "1",
+        "2",
+        "3",
+        "0.95",
+        "13"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Halite IV (1,139 teams, 2-second turns): top 4 were all non-ML; the ML bots finished 5th and 8th, the latter needing 5–20 hours on a strong consumer GPU and a 120 GB dataset for its imitation-learning model [[github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl]][[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]].",
+      "note_id": "github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl",
+      "numbers": [
+        "1,139",
+        "2",
+        "4",
+        "5",
+        "8",
+        "5",
+        "20",
+        "120",
+        "4",
+        "0",
+        "4",
+        "2020"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Halite IV (1,139 teams, 2-second turns): top 4 were all non-ML; the ML bots finished 5th and 8th, the latter needing 5–20 hours on a strong consumer GPU and a 120 GB dataset for its imitation-learning model [[github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl]][[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]].",
+      "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+      "numbers": [
+        "1,139",
+        "2",
+        "4",
+        "5",
+        "8",
+        "5",
+        "20",
+        "120",
+        "4",
+        "0",
+        "4",
+        "2020"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Halite III's head-to-heads are the cleanest in-family experiments: a genetically-tuned rule-based bot beat both the behavior-cloned SVM and the DQN at every map density, and the DQN could not solve credit assignment with end-of-episode reward until dense shaping [[github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo]].",
+      "note_id": "github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The series' own postmortem is even more direct: Two Sigma's starter-bot team found replacing the trained network's outputs with random numbers left performance essentially unchanged — the hand-coded translation heuristics were doing the real work — and rejected self-play RL as requiring \"vast amounts of computational power\", while across the competition 100+ ML entries peaked at 41st place [[best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma]].",
+      "note_id": "best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma",
+      "numbers": [
+        "100",
+        "41"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "S2's top-4% zero-ML heuristic [[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]] sits against an official infrastructure story built on JAX-vectorized environments — the training substrate, not the algorithm [[github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season]][[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]].",
+      "note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle",
+      "numbers": [
+        "2",
+        "4%",
+        "25",
+        "2023",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "S2's top-4% zero-ML heuristic [[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]] sits against an official infrastructure story built on JAX-vectorized environments — the training substrate, not the algorithm [[github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season]][[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]].",
+      "note_id": "github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season",
+      "numbers": [
+        "2",
+        "4%",
+        "25",
+        "2023",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "S2's top-4% zero-ML heuristic [[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]] sits against an official infrastructure story built on JAX-vectorized environments — the training substrate, not the algorithm [[github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season]][[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]].",
+      "note_id": "github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season",
+      "numbers": [
+        "2",
+        "4%",
+        "25",
+        "2023",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "S1's RL entries struggled to beat the imitation baseline: Fkaneko's off-policy RL reached ~1200 rating from random, below the ~1350 IL baseline [[github-fkanekokaggle_lux_ai-lux-ai-challenge-at-kaggle-github]].",
+      "note_id": "github-fkanekokaggle_lux_ai-lux-ai-challenge-at-kaggle-github",
+      "numbers": [
+        "1",
+        "1200",
+        "1350"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "S3's 4th place was pure imitation from scraped episode data, no RL training reported [[github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github]].",
+      "note_id": "github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github",
+      "numbers": [
+        "3",
+        "4",
+        "3",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "connect-four-bot-for-kaggle-connectx-article",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "pdf-document-6",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Kore 2022 (469 teams)** — rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]]. **ConnectX** — the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta — \"No one appears to be using MCTS\" — and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]]. **Santa 2015 / 2025** — simulated annealing won the 2015 sleigh routing in C++ on ~4 cores [[pdf-document-6]]; the 2025 packing challenge's top 100 used SA plus lattice generation, the rank-3/3395 solution is SA + a modified Sparrow + compression with no neural policy anywhere [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]][[rank-33395-the-hardest-optimization-competition-ever-on-kaggle]].",
+      "note_id": "rank-33395-the-hardest-optimization-competition-ever-on-kaggle",
+      "numbers": [
+        "2022",
+        "469",
+        "4",
+        "3",
+        "2022",
+        "4",
+        "2",
+        "1",
+        "2",
+        "2222",
+        "2",
+        "2015",
+        "2025",
+        "2015",
+        "4",
+        "6",
+        "2025",
+        "100",
+        "3",
+        "3395",
+        "2025",
+        "33395"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Hungry Geese (2021, ~879 teams)** — 1st used HandyRL (V-trace/UPGO off-policy policy gradient) with self-play; 5th used PPO with knowledge distillation; 7th stacked an RL net with lookahead search, floodfill influence, and guard-rail heuristics [[github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p]][[github-takedartshungry-geese-the-5th-place-solution-of-hungry-geese-competition]][[github-digitalspecialistshungrygeese-github]].",
+      "note_id": "github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p",
+      "numbers": [
+        "2021,",
+        "879",
+        "1",
+        "5",
+        "7",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Hungry Geese (2021, ~879 teams)** — 1st used HandyRL (V-trace/UPGO off-policy policy gradient) with self-play; 5th used PPO with knowledge distillation; 7th stacked an RL net with lookahead search, floodfill influence, and guard-rail heuristics [[github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p]][[github-takedartshungry-geese-the-5th-place-solution-of-hungry-geese-competition]][[github-digitalspecialistshungrygeese-github]].",
+      "note_id": "github-takedartshungry-geese-the-5th-place-solution-of-hungry-geese-competition",
+      "numbers": [
+        "2021,",
+        "879",
+        "1",
+        "5",
+        "7",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Hungry Geese (2021, ~879 teams)** — 1st used HandyRL (V-trace/UPGO off-policy policy gradient) with self-play; 5th used PPO with knowledge distillation; 7th stacked an RL net with lookahead search, floodfill influence, and guard-rail heuristics [[github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p]][[github-takedartshungry-geese-the-5th-place-solution-of-hungry-geese-competition]][[github-digitalspecialistshungrygeese-github]].",
+      "note_id": "github-digitalspecialistshungrygeese-github",
+      "numbers": [
+        "2021,",
+        "879",
+        "1",
+        "5",
+        "7",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Orbit Wars (2026, 4,730 teams)** — the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]]. 13th = ~13B samples, ~100 hours on a rented B200 at ~36k samples/s, ~$630 [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "2026,",
+        "4,730",
+        "1",
+        "200",
+        "15",
+        "2,400",
+        "200",
+        "8",
+        "4",
+        "1",
+        "100",
+        "1",
+        "13",
+        "13",
+        "100",
+        "200",
+        "36",
+        "630",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Orbit Wars (2026, 4,730 teams)** — the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]]. 13th = ~13B samples, ~100 hours on a rented B200 at ~36k samples/s, ~$630 [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "2026,",
+        "4,730",
+        "1",
+        "200",
+        "15",
+        "2,400",
+        "200",
+        "8",
+        "4",
+        "1",
+        "100",
+        "1",
+        "13",
+        "13",
+        "100",
+        "200",
+        "36",
+        "630",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Orbit Wars (2026, 4,730 teams)** — the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]]. 13th = ~13B samples, ~100 hours on a rented B200 at ~36k samples/s, ~$630 [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "2026,",
+        "4,730",
+        "1",
+        "200",
+        "15",
+        "2,400",
+        "200",
+        "8",
+        "4",
+        "1",
+        "100",
+        "1",
+        "13",
+        "13",
+        "100",
+        "200",
+        "36",
+        "630",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Even there, the discipline held: the winner regrets skipping a league [[1st-place-solution-scaling-reinforcement-learnin]], Saheb's competent self-play PPO went 0/32 against the strongest 2p agent while a heuristic took the 4p slot [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and the evaluation phase \"never really converges, so the last few dozen games swing the final standing a lot\" [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "1",
+        "0",
+        "32",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Even there, the discipline held: the winner regrets skipping a league [[1st-place-solution-scaling-reinforcement-learnin]], Saheb's competent self-play PPO went 0/32 against the strongest 2p agent while a heuristic took the 4p slot [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and the evaluation phase \"never really converges, so the last few dozen games swing the final standing a lot\" [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "1",
+        "0",
+        "32",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Even there, the discipline held: the winner regrets skipping a league [[1st-place-solution-scaling-reinforcement-learnin]], Saheb's competent self-play PPO went 0/32 against the strongest 2p agent while a heuristic took the 4p slot [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], and the evaluation phase \"never really converges, so the last few dozen games swing the final standing a lot\" [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "1",
+        "0",
+        "32",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Out-of-envelope wins are learned: Hungry Geese, Orbit Wars — the canonical instances being Dota 2 (ten months of fleet-scale training) and StarCraft II (AlphaStar's TPU self-play) [[dota-2-with-large-scale-deep-reinforcement-learning]][[grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur]] — each with a training-compute footnote two to three orders above one Mac, and each needing league machinery and quantization engineering to survive the inference envelope.",
+      "note_id": "dota-2-with-large-scale-deep-reinforcement-learning",
+      "numbers": [
+        "2",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Out-of-envelope wins are learned: Hungry Geese, Orbit Wars — the canonical instances being Dota 2 (ten months of fleet-scale training) and StarCraft II (AlphaStar's TPU self-play) [[dota-2-with-large-scale-deep-reinforcement-learning]][[grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur]] — each with a training-compute footnote two to three orders above one Mac, and each needing league machinery and quantization engineering to survive the inference envelope.",
+      "note_id": "grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur",
+      "numbers": [
+        "2",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Methods transfer; infrastructure does not — the recipes (BC warm start, league training, masked structured-action heads, value-referee arbitration, distillation to small deployable models) all do [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The 1-second per-turn timeout.** Measured budget: ~1,200–1,600 forward steps per turn on the Mac (raw step 0.54–0.63 ms; per-rollout deepcopy roots add ~0.18 ms), derated ~2× for the ladder's 1.6 vCPU to a safe design budget of ~600–800 steps — ~30–50 day-rollouts per second — with a hard 0.7–0.8 s planner cap and a scripted fallback, because a timeout is worse than a suboptimal action [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "1",
+        "1,200",
+        "1,600",
+        "0.54",
+        "0.63",
+        "0.18",
+        "2",
+        "1.6",
+        "600",
+        "800",
+        "30",
+        "50",
+        "0.7",
+        "0.8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**CPU-only inference on 1.6 vCPU with 6.5 GiB RAM.** Agent-side overhead is noise for the recommended stack: observation encoding plus an MLP forward is ~0.04 ms per call [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "1.6",
+        "6.5",
+        "0.04",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Memory is a non-constraint for anything in this report (a ≤5M-parameter net is a few MB; precomputed DP tables are trivial) [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The submission box's episode speed is unmeasured — every local number is Mac-measured — so the planner must degrade gracefully if the box runs slower [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The 100 MiB submission limit.** Non-binding for heuristics, tables, and small networks: the ConnectX opening book (18 plies, 7 MB zipped) proves precomputed knowledge ships under size caps [[connect-four-bot-for-kaggle-connectx-article]].",
+      "note_id": "connect-four-bot-for-kaggle-connectx-article",
+      "numbers": [
+        "100",
+        "18",
+        "7"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The limit only binds past ~50M parameters — Isaiah's 200M-parameter transformer needed 4-bit quantization to fit [[1st-place-solution-scaling-reinforcement-learnin]] — and nothing in this stack requires that.",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "50",
+        "200",
+        "4",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**720-turn episodes, terminal-only reward.** Gradient methods must propagate through 720 steps of compounding — exactly why ES's horizon tolerance and horizon-independent gradient variance matter [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]] — and why heuristic parameter search with CRN pools simply does not care about horizon at all [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "720",
+        "720",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**720-turn episodes, terminal-only reward.** Gradient methods must propagate through 720 steps of compounding — exactly why ES's horizon tolerance and horizon-independent gradient variance matter [[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]] — and why heuristic parameter search with CRN pools simply does not care about horizon at all [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "720",
+        "720",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The sparse-reward failure is documented in-family: the Halite III DQN could not solve credit assignment with reward on 0.34% of turns [[github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo]].",
+      "note_id": "github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo",
+      "numbers": [
+        "0.34%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Truncated-horizon proxies are tempting but not load-bearing — a 360-turn proxy saves 2× at the price of misranking candidates whose edge is late-game market timing [[interim-blackbox-optimizer-and-fitness]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "360",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Truncated-horizon proxies are tempting but not load-bearing — a 360-turn proxy saves 2× at the price of misranking candidates whose edge is late-game market timing [[interim-blackbox-optimizer-and-fitness]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "360",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Any learned family must factorize: a farmer head, a shared per-hand head (hands are permutation-invariant), and an autoregressive market head with an END token — the MAXQ-style hierarchical decomposition whose convergence and safe state-abstraction conditions are proven in the hierarchical-RL literature [[maxq-hierarchical-reinforcement-learning]] — with validity masking of the categorical-invalid-only variety and the masked-logits gradient rule as a hard requirement [[interim-imitation-warmstart-value]][[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]].",
+      "note_id": "maxq-hierarchical-reinforcement-learning",
+      "numbers": [
+        "200614171",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Any learned family must factorize: a farmer head, a shared per-hand head (hands are permutation-invariant), and an autoregressive market head with an END token — the MAXQ-style hierarchical decomposition whose convergence and safe state-abstraction conditions are proven in the hierarchical-RL literature [[maxq-hierarchical-reinforcement-learning]] — with validity masking of the categorical-invalid-only variety and the masked-logits gradient rule as a hard requirement [[interim-imitation-warmstart-value]][[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "200614171",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Any learned family must factorize: a farmer head, a shared per-hand head (hands are permutation-invariant), and an autoregressive market head with an END token — the MAXQ-style hierarchical decomposition whose convergence and safe state-abstraction conditions are proven in the hierarchical-RL literature [[maxq-hierarchical-reinforcement-learning]] — with validity masking of the categorical-invalid-only variety and the masked-logits gradient rule as a hard requirement [[interim-imitation-warmstart-value]][[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]].",
+      "note_id": "200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2",
+      "numbers": [
+        "200614171",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The strategy-level boundary is measured: Saheb's commit gates deleted ~80% of the options the model might have disagreed with, and releasing them recovered ~2× the previous best — filter what is impossible, never what is merely undesirable [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "80%",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Partial observability of the opponent.** The hidden shed and seeds are strategically near-irrelevant, with one exception: coupling is mediated almost entirely by public cumulative inventory, price is a deterministic function of it, and the visible farm is a sufficient statistic for near-term opponent supply — but a hidden full shed (~100 units of finished goods, the scale of a premium-crop crash threshold) can be dumped in a single turn, so the day-plan market DP's worst-case opponent scenario must bound a full-shed dump [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Training compute: one Apple Silicon Mac.** The environment is the bottleneck at 774–982 steps/s single-process; 8-process multiprocessing gives ~2.8× (~9M steps/hr) [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "774",
+        "982",
+        "8",
+        "2.8",
+        "9",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Sample Factory demonstrates the same thesis at scale — 10^5+ frames/s on a single machine via asynchronous sampling and off-policy correction, throughput engineering rather than hardware [[sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with]].",
+      "note_id": "sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with",
+      "numbers": [
+        "10",
+        "5",
+        "3",
+        "100000"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "MPS is usable but marginal: independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst for small-step workloads — exactly this regime [[profiling-apple-silicon-performance-for-ml-training]] — so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "profiling-apple-silicon-performance-for-ml-training",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "MPS is usable but marginal: independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst for small-step workloads — exactly this regime [[profiling-apple-silicon-performance-for-ml-training]] — so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season",
+      "numbers": [
+        "2",
+        "3",
+        "16,384",
+        "3",
+        "250",
+        "2024",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning",
+      "numbers": [
+        "2",
+        "3",
+        "16,384",
+        "3",
+        "250",
+        "2024",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "published-as-a-conference-paper-at-iclr-2024",
+      "numbers": [
+        "2",
+        "3",
+        "16,384",
+        "3",
+        "250",
+        "2024",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "jax-lob-a-gpu-accelerated-limit-order-book-simulator-to",
+      "numbers": [
+        "2",
+        "3",
+        "16,384",
+        "3",
+        "250",
+        "2024",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github",
+      "numbers": [
+        "2",
+        "3",
+        "16,384",
+        "3",
+        "250",
+        "2024",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Priced honestly: a rewrite is days-to-weeks of engineering with a parity-testing burden (parity-check against the stock env on 1,000+ episodes), and it only pays if the learned branch is exercised — at 100× throughput a 100M-step PPO run drops from ~11–34 h to minutes [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "1,000",
+        "100",
+        "100",
+        "11",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The 5-submissions-per-day limit.** With at most 1–2 ladder confirmations per day, every promotion decision must be made locally with statistical power, and the ladder is a confirmation channel, not an exploration channel [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "5",
+        "1",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The ratings side has genuine support — Elo is a principled Bradley-Terry estimator with proven convergence [[elo-rating-system-principles-and-applications]], and TrueSkill adds explicit per-player uncertainty [[196-nips-2006-trueskill-a-bayesian-skill-rating-system]].",
+      "note_id": "elo-rating-system-principles-and-applications",
+      "numbers": [
+        "196",
+        "2006"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The ratings side has genuine support — Elo is a principled Bradley-Terry estimator with proven convergence [[elo-rating-system-principles-and-applications]], and TrueSkill adds explicit per-player uncertainty [[196-nips-2006-trueskill-a-bayesian-skill-rating-system]].",
+      "note_id": "196-nips-2006-trueskill-a-bayesian-skill-rating-system",
+      "numbers": [
+        "196",
+        "2006"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The caveats are equally real: Elo has no predictive power in intransitive games [[190909849-multiagent-evaluation-under-incomplete-information-2]], classic Elo \"behaves poorly\" at AI scale [[elo-ratings-for-large-tournaments-of]], and the Orbit Wars evaluation phase demonstrated the ladder's noise (\"the rank never really converges\") [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "190909849-multiagent-evaluation-under-incomplete-information-2",
+      "numbers": [
+        "190909849",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The caveats are equally real: Elo has no predictive power in intransitive games [[190909849-multiagent-evaluation-under-incomplete-information-2]], classic Elo \"behaves poorly\" at AI scale [[elo-ratings-for-large-tournaments-of]], and the Orbit Wars evaluation phase demonstrated the ladder's noise (\"the rank never really converges\") [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "elo-ratings-for-large-tournaments-of",
+      "numbers": [
+        "190909849",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The caveats are equally real: Elo has no predictive power in intransitive games [[190909849-multiagent-evaluation-under-incomplete-information-2]], classic Elo \"behaves poorly\" at AI scale [[elo-ratings-for-large-tournaments-of]], and the Orbit Wars evaluation phase demonstrated the ladder's noise (\"the rank never really converges\") [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "190909849",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The resolution is division of labor (Section 7): TrueSkill as the accounting layer, paired local tests as the decision layer, the ladder as confirmation only [[interim-evaluation-protocol-under-noise]][[kaggriculture-episodes]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "7"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The resolution is division of labor (Section 7): TrueSkill as the accounting layer, paired local tests as the decision layer, the ladder as confirmation only [[interim-evaluation-protocol-under-noise]][[kaggriculture-episodes]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [
+        "7"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Evidence: Halite IV 4th, Kore 2022 4th, Lux S2 top-4%, Santa, ConnectX minimax, the 100%-heuristic live field [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]][[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]][[github-kenkenkengo0421kaggriculture-github]].",
+      "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+      "numbers": [
+        "4",
+        "2022",
+        "4",
+        "2",
+        "4%",
+        "100%",
+        "0",
+        "4",
+        "2020",
+        "25",
+        "2023",
+        "0421"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Evidence: Halite IV 4th, Kore 2022 4th, Lux S2 top-4%, Santa, ConnectX minimax, the 100%-heuristic live field [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]][[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]][[github-kenkenkengo0421kaggriculture-github]].",
+      "note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle",
+      "numbers": [
+        "4",
+        "2022",
+        "4",
+        "2",
+        "4%",
+        "100%",
+        "0",
+        "4",
+        "2020",
+        "25",
+        "2023",
+        "0421"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Evidence: Halite IV 4th, Kore 2022 4th, Lux S2 top-4%, Santa, ConnectX minimax, the 100%-heuristic live field [[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]][[github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle]][[github-kenkenkengo0421kaggriculture-github]].",
+      "note_id": "github-kenkenkengo0421kaggriculture-github",
+      "numbers": [
+        "4",
+        "2022",
+        "4",
+        "2",
+        "4%",
+        "100%",
+        "0",
+        "4",
+        "2020",
+        "25",
+        "2023",
+        "0421"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **CMA-ES over frozen CRN pools** (λ≈16–24, warm-started at the baseline, 3–5 restarts; k=8–16 search / k=32–64 validation / k≥64 champion) — the strength engine [[160400772-the-cma-evolution-strategy-a-tutorial]][[pegasus-a-policy-search-method-for-large-mdps-and-pomdps]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "160400772-the-cma-evolution-strategy-a-tutorial",
+      "numbers": [
+        "2.",
+        "16",
+        "24,",
+        "3",
+        "5",
+        "8",
+        "16",
+        "32",
+        "64",
+        "64",
+        "160400772"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **CMA-ES over frozen CRN pools** (λ≈16–24, warm-started at the baseline, 3–5 restarts; k=8–16 search / k=32–64 validation / k≥64 champion) — the strength engine [[160400772-the-cma-evolution-strategy-a-tutorial]][[pegasus-a-policy-search-method-for-large-mdps-and-pomdps]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "pegasus-a-policy-search-method-for-large-mdps-and-pomdps",
+      "numbers": [
+        "2.",
+        "16",
+        "24,",
+        "3",
+        "5",
+        "8",
+        "16",
+        "32",
+        "64",
+        "64",
+        "160400772"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **CMA-ES over frozen CRN pools** (λ≈16–24, warm-started at the baseline, 3–5 restarts; k=8–16 search / k=32–64 validation / k≥64 champion) — the strength engine [[160400772-the-cma-evolution-strategy-a-tutorial]][[pegasus-a-policy-search-method-for-large-mdps-and-pomdps]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "using-common-random-numbers-for-simulation-based-planning-with-rollouts",
+      "numbers": [
+        "2.",
+        "16",
+        "24,",
+        "3",
+        "5",
+        "8",
+        "16",
+        "32",
+        "64",
+        "64",
+        "160400772"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **CMA-ES over frozen CRN pools** (λ≈16–24, warm-started at the baseline, 3–5 restarts; k=8–16 search / k=32–64 validation / k≥64 champion) — the strength engine [[160400772-the-cma-evolution-strategy-a-tutorial]][[pegasus-a-policy-search-method-for-large-mdps-and-pomdps]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "2.",
+        "16",
+        "24,",
+        "3",
+        "5",
+        "8",
+        "16",
+        "32",
+        "64",
+        "64",
+        "160400772"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "3. **Day-granular rollout planning with analytic V and exact market DP** (candidate generator + 13 ms exact rest-of-day rollouts + bank/inventory/V scoring; per-resource DP over the known price function with opponent-sales scenarios; 0.7–0.8 s cap, scripted fallback) — the in-turn engine [[interim-search-under-one-second]][[comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop]][[build-order-optimization-in-starcraft]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "3.",
+        "13",
+        "0.7",
+        "0.8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "3. **Day-granular rollout planning with analytic V and exact market DP** (candidate generator + 13 ms exact rest-of-day rollouts + bank/inventory/V scoring; per-resource DP over the known price function with opponent-sales scenarios; 0.7–0.8 s cap, scripted fallback) — the in-turn engine [[interim-search-under-one-second]][[comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop]][[build-order-optimization-in-starcraft]].",
+      "note_id": "comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop",
+      "numbers": [
+        "3.",
+        "13",
+        "0.7",
+        "0.8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "3. **Day-granular rollout planning with analytic V and exact market DP** (candidate generator + 13 ms exact rest-of-day rollouts + bank/inventory/V scoring; per-resource DP over the known price function with opponent-sales scenarios; 0.7–0.8 s cap, scripted fallback) — the in-turn engine [[interim-search-under-one-second]][[comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop]][[build-order-optimization-in-starcraft]].",
+      "note_id": "build-order-optimization-in-starcraft",
+      "numbers": [
+        "3.",
+        "13",
+        "0.7",
+        "0.8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "4. **BC on curated ladder replays** — the dev harness, the first real submission, the permanent fallback, and warm-start initialization for any learned component; never terminal [[interim-imitation-warmstart-value]][[kaggriculture-episodes]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "4."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "4. **BC on curated ladder replays** — the dev harness, the first real submission, the permanent fallback, and warm-start initialization for any learned component; never terminal [[interim-imitation-warmstart-value]][[kaggriculture-episodes]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [
+        "4."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "4. **BC on curated ladder replays** — the dev harness, the first real submission, the permanent fallback, and warm-start initialization for any learned component; never terminal [[interim-imitation-warmstart-value]][[kaggriculture-episodes]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "4."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[interim-self-play-value-under-market-coupling]][[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": [
+        "5.",
+        "34",
+        "250807522",
+        "2",
+        "3",
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[interim-self-play-value-under-market-coupling]][[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "5.",
+        "34",
+        "250807522",
+        "2",
+        "3",
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[interim-self-play-value-under-market-coupling]][[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "5.",
+        "34",
+        "250807522",
+        "2",
+        "3",
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[interim-self-play-value-under-market-coupling]][[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "issn-0249-6399",
+      "numbers": [
+        "5.",
+        "34",
+        "250807522",
+        "2",
+        "3",
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]][[interim-self-play-value-under-market-coupling]][[interim-rl-feasibility-vs-heuristics-on-mac-3]] — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni",
+      "numbers": [
+        "5.",
+        "34",
+        "250807522",
+        "2",
+        "3",
+        "0249",
+        "6399"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "6. **Learned V only if the analytic V is falsified** under the evaluation protocol [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "6."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Its best argument is opportunity cost: the learned track's wall-clock (hours to a day for 10M–100M steps) is the same order as a CMA-ES search (1–2 days), on the same machine, and late entry is the recurring failure mode of RL pipelines in these competitions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-blackbox-optimizer-and-fitness]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Its best argument is opportunity cost: the learned track's wall-clock (hours to a day for 10M–100M steps) is the same order as a CMA-ES search (1–2 days), on the same machine, and late entry is the recurring failure mode of RL pipelines in these competitions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-blackbox-optimizer-and-fitness]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Its best argument is opportunity cost: the learned track's wall-clock (hours to a day for 10M–100M steps) is the same order as a CMA-ES search (1–2 days), on the same machine, and late entry is the recurring failure mode of RL pipelines in these competitions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-blackbox-optimizer-and-fitness]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "What is rejected is the *primary* slot: every RL win in this family carries a compute footnote — 15B steps / 2,400 B200-hours (Orbit Wars 1st), 13B samples / ~100 h on a B200 (13th), 16,384-instance JAX envs (Lux S2/S3) — and the measured 774–982 steps/s puts those regimes two to three orders of magnitude out of reach, while the one envelope-based reason RL beat heuristics there (heuristics too slow at inference) is inverted here by a ~1.1 ms forward model [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[1st-place-solution-scaling-reinforcement-learnin]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "15",
+        "2,400",
+        "200",
+        "1",
+        "13",
+        "100",
+        "200",
+        "13",
+        "16,384",
+        "2",
+        "3",
+        "774",
+        "982",
+        "1.1",
+        "3",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "What is rejected is the *primary* slot: every RL win in this family carries a compute footnote — 15B steps / 2,400 B200-hours (Orbit Wars 1st), 13B samples / ~100 h on a B200 (13th), 16,384-instance JAX envs (Lux S2/S3) — and the measured 774–982 steps/s puts those regimes two to three orders of magnitude out of reach, while the one envelope-based reason RL beat heuristics there (heuristics too slow at inference) is inverted here by a ~1.1 ms forward model [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[1st-place-solution-scaling-reinforcement-learnin]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+      "numbers": [
+        "15",
+        "2,400",
+        "200",
+        "1",
+        "13",
+        "100",
+        "200",
+        "13",
+        "16,384",
+        "2",
+        "3",
+        "774",
+        "982",
+        "1.1",
+        "3",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "What is rejected is the *primary* slot: every RL win in this family carries a compute footnote — 15B steps / 2,400 B200-hours (Orbit Wars 1st), 13B samples / ~100 h on a B200 (13th), 16,384-instance JAX envs (Lux S2/S3) — and the measured 774–982 steps/s puts those regimes two to three orders of magnitude out of reach, while the one envelope-based reason RL beat heuristics there (heuristics too slow at inference) is inverted here by a ~1.1 ms forward model [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[1st-place-solution-scaling-reinforcement-learnin]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "15",
+        "2,400",
+        "200",
+        "1",
+        "13",
+        "100",
+        "200",
+        "13",
+        "16,384",
+        "2",
+        "3",
+        "774",
+        "982",
+        "1.1",
+        "3",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why CMA-ES inside the stack: 10–50 parameters is its home territory; ranking-only selection absorbs residual noise; batch evaluation maps onto the Mac's cores; BayesOpt is built for minutes-long evaluations and loses on noisy ≥10-dim landscapes; OpenAI-ES's parallelism advantage is irrelevant below ~16 cores; and PBT requires a training step that does not exist for a heuristic [[160400772-the-cma-evolution-strategy-a-tutorial]][[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]][[improving-cma-es-convergence-speed]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "160400772-the-cma-evolution-strategy-a-tutorial",
+      "numbers": [
+        "10",
+        "50",
+        "10",
+        "16",
+        "160400772",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why CMA-ES inside the stack: 10–50 parameters is its home territory; ranking-only selection absorbs residual noise; batch evaluation maps onto the Mac's cores; BayesOpt is built for minutes-long evaluations and loses on noisy ≥10-dim landscapes; OpenAI-ES's parallelism advantage is irrelevant below ~16 cores; and PBT requires a training step that does not exist for a heuristic [[160400772-the-cma-evolution-strategy-a-tutorial]][[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]][[improving-cma-es-convergence-speed]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+      "numbers": [
+        "10",
+        "50",
+        "10",
+        "16",
+        "160400772",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why CMA-ES inside the stack: 10–50 parameters is its home territory; ranking-only selection absorbs residual noise; batch evaluation maps onto the Mac's cores; BayesOpt is built for minutes-long evaluations and loses on noisy ≥10-dim landscapes; OpenAI-ES's parallelism advantage is irrelevant below ~16 cores; and PBT requires a training step that does not exist for a heuristic [[160400772-the-cma-evolution-strategy-a-tutorial]][[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]][[improving-cma-es-convergence-speed]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "improving-cma-es-convergence-speed",
+      "numbers": [
+        "10",
+        "50",
+        "10",
+        "16",
+        "160400772",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why CMA-ES inside the stack: 10–50 parameters is its home territory; ranking-only selection absorbs residual noise; batch evaluation maps onto the Mac's cores; BayesOpt is built for minutes-long evaluations and loses on noisy ≥10-dim landscapes; OpenAI-ES's parallelism advantage is irrelevant below ~16 cores; and PBT requires a training step that does not exist for a heuristic [[160400772-the-cma-evolution-strategy-a-tutorial]][[170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni]][[improving-cma-es-convergence-speed]][[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "10",
+        "50",
+        "10",
+        "16",
+        "160400772",
+        "170303864"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why BC warm-start: at Mac-scale budgets the warm start *is* the majority of the budget — the random-start catch-up window pure self-play spends fumbling is what a 100M-step Mac run cannot afford [[interim-imitation-warmstart-value]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Why BC warm-start: at Mac-scale budgets the warm start *is* the majority of the budget — the random-start catch-up window pure self-play spends fumbling is what a 100M-step Mac run cannot afford [[interim-imitation-warmstart-value]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The one competition built around this exact constraint — MineRL 2019, with a 4M-interaction-step cap — produced the same verdict empirically: the sample cap drove the winning meta to imitation from human demonstrations plus fine-tuning, not RL from scratch [[proceedings-of-machine-learning-research-1112-2020]].",
+      "note_id": "proceedings-of-machine-learning-research-1112-2020",
+      "numbers": [
+        "2019,",
+        "4",
+        "1112",
+        "2020"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "pdf-document",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**What the stack is not** — no MuZero/learned-model search (the perfect model exists; 64-TPU footnotes) [[interim-search-under-one-second]]; no per-turn vanilla MCTS (statistically empty at measured branching) [[interim-search-under-one-second]][[210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2]]; no pure self-play as a promotion gate (measured 50/52/23% head-to-head under symmetric lifts) [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]][[pdf-document]]; no BayesOpt in the main loop (cost race lost) [[interim-blackbox-optimizer-and-fitness]]; no reward shaping as a load-bearing component (unnecessary when search has the real model) [[pdf-document-2]].",
+      "note_id": "pdf-document-2",
+      "numbers": [
+        "64",
+        "210304931",
+        "2",
+        "50",
+        "52",
+        "23%",
+        "9",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The budget split — one compute-day, three claimants.** The optimizer wants 15k–30k candidate evals/day [[interim-blackbox-optimizer-and-fitness]]; the evaluation gates want S=400–2,400-episode runs [[interim-evaluation-protocol-under-noise]]; validation wants fresh-pool sweeps.",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "15",
+        "30",
+        "400",
+        "2,400"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The budget split — one compute-day, three claimants.** The optimizer wants 15k–30k candidate evals/day [[interim-blackbox-optimizer-and-fitness]]; the evaluation gates want S=400–2,400-episode runs [[interim-evaluation-protocol-under-noise]]; validation wants fresh-pool sweeps.",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "15",
+        "30",
+        "400",
+        "2,400"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The resolution is a shared pipeline: 60% of wall time to CMA-ES search at k=8–16 on a frozen pool; 25% to evaluation gates — screening ~10 candidates plus one promotion round ≈ under 3 hours per the interim's cost model, with the 88-min round-robin as the overnight chunk; 15% to validation sweeps on fresh pools plus the ladder-facing workflow — with champion evaluations and CRN pools shared between fitness and gates, so tuning and evaluation are one apparatus; the split is a planning rule of thumb derived from those measured costs, not a measured quantity [[interim-blackbox-optimizer-and-fitness]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "60%",
+        "8",
+        "16",
+        "25%",
+        "10",
+        "3",
+        "88",
+        "15%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The resolution is a shared pipeline: 60% of wall time to CMA-ES search at k=8–16 on a frozen pool; 25% to evaluation gates — screening ~10 candidates plus one promotion round ≈ under 3 hours per the interim's cost model, with the 88-min round-robin as the overnight chunk; 15% to validation sweeps on fresh pools plus the ladder-facing workflow — with champion evaluations and CRN pools shared between fitness and gates, so tuning and evaluation are one apparatus; the split is a planning rule of thumb derived from those measured costs, not a measured quantity [[interim-blackbox-optimizer-and-fitness]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "60%",
+        "8",
+        "16",
+        "25%",
+        "10",
+        "3",
+        "88",
+        "15%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Three opponent pools are distinct objects and must never be conflated: the **training league** (self-play + frozen checkpoints + hand-built crop-mix opponents spanning wheat-only, carrot-heavy, strawberry-flood, melon-only, balanced, passive — configured per the corpus's one measured recipe: 80% self-play / 20% frozen checkpoints, PFSP-weighted sampling, admission gate ≥70% win rate over ≥1024 games, pool ≤30 members, champion by round-robin over the ~36-checkpoint pool) exists only to generate training signal for the learned branch; the **evaluation pool** (uniform-random, own champions, 2–4 strongest open-source ladder agents, one deliberately naive bot) is the fixed, frozen benchmark every candidate faces; the **ladder** is the ground truth, used for confirmation only [[interim-self-play-value-under-market-coupling]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "80%",
+        "20%",
+        "70%",
+        "1024",
+        "30",
+        "36",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Three opponent pools are distinct objects and must never be conflated: the **training league** (self-play + frozen checkpoints + hand-built crop-mix opponents spanning wheat-only, carrot-heavy, strawberry-flood, melon-only, balanced, passive — configured per the corpus's one measured recipe: 80% self-play / 20% frozen checkpoints, PFSP-weighted sampling, admission gate ≥70% win rate over ≥1024 games, pool ≤30 members, champion by round-robin over the ~36-checkpoint pool) exists only to generate training signal for the learned branch; the **evaluation pool** (uniform-random, own champions, 2–4 strongest open-source ladder agents, one deliberately naive bot) is the fixed, frozen benchmark every candidate faces; the **ladder** is the ground truth, used for confirmation only [[interim-self-play-value-under-market-coupling]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "80%",
+        "20%",
+        "70%",
+        "1024",
+        "30",
+        "36",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Phase 0 — Harness (day 1).** Verify seed determinism locally (bit-identical replays on the same seed; byte-identical assertion per pool revision against engine bumps) [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "0",
+        "1"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Establish the throughput baseline and the noise floor — the incumbent's variance across two independent pools sizes k for everything that follows [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Measure the within-pair CRN correlation; if it comes out ≤ 0, fall back to unpaired sampling with doubled sample sizes [[interim-evaluation-protocol-under-noise]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "0,"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Measure the within-pair CRN correlation; if it comes out ≤ 0, fall back to unpaired sampling with doubled sample sizes [[interim-evaluation-protocol-under-noise]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]].",
+      "note_id": "using-common-random-numbers-for-simulation-based-planning-with-rollouts",
+      "numbers": [
+        "0,"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Phase 1 — Handcrafted baseline (days 2–4).** A deliberately simple scripted agent: greedy production schedule, water/feed cadence, harvest at peak, sell greedily, plus the exact per-resource market DP [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "1",
+        "2",
+        "4"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The naive-script measurement — banks of 676–2883 against a PASS opponent — says even a mediocre executor beats scripts [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "676",
+        "2883"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Run CMA-ES (λ≈16–24, warm-started at the handcrafted parameters, 3–5 restarts) against the frozen CRN pool at k=8–16, with fresh-pool validation sweeps every ~20–50 generations and champion selection at k≥64 [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "16",
+        "24,",
+        "3",
+        "5",
+        "8",
+        "16,",
+        "20",
+        "50",
+        "64"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "In parallel, build the market-timing layer — the per-resource sell DP against the exact price function with opponent-sales scenarios, where the coupling measurements say premium-crop money is made or lost [[interim-search-under-one-second]][[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And build the BC pipeline now, because it is the fastest validator of every observation and action encoding — yijieyuan's stated primary use of imitation [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]]: curate the episodes dataset per the protocol (PUBLIC only, recent window, one engine config, both seats ≥75th percentile, rating-gap cap, winner-weighted 2–6×, deduped, time-based holdout) [[interim-imitation-warmstart-value]][[kaggriculture-episodes]], train the three-head decoder [[interim-imitation-warmstart-value]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "75",
+        "2",
+        "6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And build the BC pipeline now, because it is the fastest validator of every observation and action encoding — yijieyuan's stated primary use of imitation [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]]: curate the episodes dataset per the protocol (PUBLIC only, recent window, one engine config, both seats ≥75th percentile, rating-gap cap, winner-weighted 2–6×, deduped, time-based holdout) [[interim-imitation-warmstart-value]][[kaggriculture-episodes]], train the three-head decoder [[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "75",
+        "2",
+        "6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And build the BC pipeline now, because it is the fastest validator of every observation and action encoding — yijieyuan's stated primary use of imitation [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]]: curate the episodes dataset per the protocol (PUBLIC only, recent window, one engine config, both seats ≥75th percentile, rating-gap cap, winner-weighted 2–6×, deduped, time-based holdout) [[interim-imitation-warmstart-value]][[kaggriculture-episodes]], train the three-head decoder [[interim-imitation-warmstart-value]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [
+        "75",
+        "2",
+        "6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "And build the BC pipeline now, because it is the fastest validator of every observation and action encoding — yijieyuan's stated primary use of imitation [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]]: curate the episodes dataset per the protocol (PUBLIC only, recent window, one engine config, both seats ≥75th percentile, rating-gap cap, winner-weighted 2–6×, deduped, time-based holdout) [[interim-imitation-warmstart-value]][[kaggriculture-episodes]], train the three-head decoder [[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "75",
+        "2",
+        "6"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "BC-only is the first *real* submission and the permanent fallback — it beats random/starter/mid-ladder, validates the data pipeline, and costs nothing to keep [[interim-imitation-warmstart-value]]. **Gate 1:** the tuned baseline promotes to Phase 3 only on the evaluation protocol (S=400, 55%/2σ), never on ladder blips [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "1",
+        "3",
+        "400,",
+        "55%",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "BC-only is the first *real* submission and the permanent fallback — it beats random/starter/mid-ladder, validates the data pipeline, and costs nothing to keep [[interim-imitation-warmstart-value]]. **Gate 1:** the tuned baseline promotes to Phase 3 only on the evaluation protocol (S=400, 55%/2σ), never on ladder blips [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "1",
+        "3",
+        "400,",
+        "55%",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Phase 3 — Strategic engine (days 14–30).** Wrap the tuned executor in the search layer: the scripted day-executor, the candidate generator (15–50 diverse day-plans), exact rest-of-day rollouts (13 ms) scored by bank + harvestable inventory × price + analytic terminal V, the exact market DP, the 0.7–0.8 s cap with scripted fallback [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "3",
+        "14",
+        "30",
+        "15",
+        "50",
+        "13",
+        "0.7",
+        "0.8"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Re-tune the planner's own knobs (candidate count, plan-mutation operators, V's discounting) with the same CRN machinery, and run the in-family planner comparison — flat generator vs beam-over-macros vs RHEA-over-day-plans — measured, not chosen by prior [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Measure your own goods' price impact: below ~1–2% (plausible for wheat/carrot), the market collapses to greedy sell-all and the planner becomes pure production scheduling [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "1",
+        "2%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The learned-V experiment — analytic V vs a small offline-trained net as rollout scorer — is part of this phase [[interim-search-under-one-second]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first — the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]] — or BC→league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2σ, across three independent training seeds [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": [
+        "2",
+        "250807522",
+        "2",
+        "3",
+        "400,",
+        "55%",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first — the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism [[250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2]] — or BC→league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2σ, across three independent training seeds [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "2",
+        "250807522",
+        "2",
+        "3",
+        "400,",
+        "55%",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "This costs ~one compute-day and it is the single cleanest falsification test of the whole thesis [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If it wins, the learned agent trains with the anti-collapse kit (retained BC/KL anchor, zero/low entropy early, separate value net, curriculum) inside the training league [[interim-imitation-warmstart-value]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], at 10M–100M steps (~1–34 h) as wall-clock permits, masking only categorically-invalid actions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If it wins, the learned agent trains with the anti-collapse kit (retained BC/KL anchor, zero/low entropy early, separate value net, curriculum) inside the training league [[interim-imitation-warmstart-value]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], at 10M–100M steps (~1–34 h) as wall-clock permits, masking only categorically-invalid actions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-imitation-warmstart-value]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If it wins, the learned agent trains with the anti-collapse kit (retained BC/KL anchor, zero/low entropy early, separate value net, curriculum) inside the training league [[interim-imitation-warmstart-value]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], at 10M–100M steps (~1–34 h) as wall-clock permits, masking only categorically-invalid actions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-imitation-warmstart-value]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If it wins, the learned agent trains with the anti-collapse kit (retained BC/KL anchor, zero/low entropy early, separate value net, curriculum) inside the training league [[interim-imitation-warmstart-value]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]], at 10M–100M steps (~1–34 h) as wall-clock permits, masking only categorically-invalid actions [[interim-rl-feasibility-vs-heuristics-on-mac-3]][[interim-imitation-warmstart-value]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "10",
+        "100",
+        "1",
+        "34",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If a JAX/MLX rewrite pilot (priced at a fixed number of days, parity-checked on 1,000+ random episodes) shows ≥5×, adopt it and scale the budget [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]][[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning",
+      "numbers": [
+        "1,000",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If a JAX/MLX rewrite pilot (priced at a fixed number of days, parity-checked on 1,000+ random episodes) shows ≥5×, adopt it and scale the budget [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]][[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "note_id": "github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github",
+      "numbers": [
+        "1,000",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Phase 5 — Champion management (ongoing).** One champion in an active slot, one slot confirming gated candidates; max 1 ladder submission/day; ≥30 ladder games before judging any candidate; pool refresh from the daily dataset when staleness triggers fire (Section 7) [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "5",
+        "1",
+        "30",
+        "7"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Two facts make that concrete: seed determinism enables common-random-number pairing that removes the dominant variance component (which market trajectory the episode drew) before any statistics run; and seed noise alone can fabricate a treatment effect — Henderson et al. showed that splitting five identical-seed runs produced learning curves distinguishable by a two-sample t-test (t=-9.09, p=0.0016) [[interim-evaluation-protocol-under-noise]][[170906560-deep-reinforcement-learning-that-matters]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "9.09",
+        "0.0016",
+        "170906560"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Two facts make that concrete: seed determinism enables common-random-number pairing that removes the dominant variance component (which market trajectory the episode drew) before any statistics run; and seed noise alone can fabricate a treatment effect — Henderson et al. showed that splitting five identical-seed runs produced learning curves distinguishable by a two-sample t-test (t=-9.09, p=0.0016) [[interim-evaluation-protocol-under-noise]][[170906560-deep-reinforcement-learning-that-matters]].",
+      "note_id": "170906560-deep-reinforcement-learning-that-matters",
+      "numbers": [
+        "9.09",
+        "0.0016",
+        "170906560"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The unit of comparison.** Mirrored CRN pairs: for candidate A vs opponent X on seed s, play A on seat 0 and X on seat 1, then the same seed with seats swapped; the per-seed statistic D_s = ½[(bank_A(0) − bank_X(1)) + (bank_X(0) − bank_A(1))] nets out any seat effect — load-bearing because real seat asymmetries have been measured (Saheb's 17.2pp seat gap) [[interim-evaluation-protocol-under-noise]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "0",
+        "1,",
+        "0",
+        "1",
+        "0",
+        "1",
+        "17.2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**The unit of comparison.** Mirrored CRN pairs: for candidate A vs opponent X on seed s, play A on seat 0 and X on seat 1, then the same seed with seats swapped; the per-seed statistic D_s = ½[(bank_A(0) − bank_X(1)) + (bank_X(0) − bank_A(1))] nets out any seat effect — load-bearing because real seat asymmetries have been measured (Saheb's 17.2pp seat gap) [[interim-evaluation-protocol-under-noise]][[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "note_id": "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+      "numbers": [
+        "0",
+        "1,",
+        "0",
+        "1",
+        "0",
+        "1",
+        "17.2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Decision statistics: the seed-level sign test (binomial on S) plus the paired Wilcoxon on D_s (margin-sensitive, more powerful near ties); never an unpaired t-test on raw banks [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Sample-size gates**, at the measured 1.36 episodes/s: S=100 mirrored seeds (~2.5 min) screening against the champion only, one-sided p<0.10; S=400 seeds (~10 min vs one opponent; ~88 min round-robin vs the full K≈9 pool, run overnight) for promotion at the 55%-win-rate/2σ bar; S=1,200–2,400 seeds (~30–60 min) for champion arbitration, or TrueSkill σ-stopping at P(μ_new > μ_champ) > 0.975 [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "1.36",
+        "100",
+        "2.5",
+        "0.10",
+        "400",
+        "10",
+        "88",
+        "9",
+        "55%",
+        "2",
+        "1,200",
+        "2,400",
+        "30",
+        "60",
+        "0.975"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The 55%/2σ bar matches the AlphaGo acceptance bar (≥55% in 400 games ≈ 92% confidence ≈ ~35 Elo), a touch stricter because submissions are scarce [[interim-evaluation-protocol-under-noise]][[elo-ratings-for-large-tournaments-of]] — plus a per-seed tail control with in-competition precedent (alpeshkumar9's G3: no seed loses by more than ~20% of the opponent's bank to any pool member).",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "55%",
+        "2",
+        "55%",
+        "400",
+        "92%",
+        "35",
+        "9",
+        "3",
+        "20%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The 55%/2σ bar matches the AlphaGo acceptance bar (≥55% in 400 games ≈ 92% confidence ≈ ~35 Elo), a touch stricter because submissions are scarce [[interim-evaluation-protocol-under-noise]][[elo-ratings-for-large-tournaments-of]] — plus a per-seed tail control with in-competition precedent (alpeshkumar9's G3: no seed loses by more than ~20% of the opponent's bank to any pool member).",
+      "note_id": "elo-ratings-for-large-tournaments-of",
+      "numbers": [
+        "55%",
+        "2",
+        "55%",
+        "400",
+        "92%",
+        "35",
+        "9",
+        "3",
+        "20%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Rating machinery.** TrueSkill with per-seat ratings is the accounting layer — uncertainty tracking, principled draw handling, seat-handicap ρ estimated by ANOVA — and a persistent nonzero |ρ| is a red flag for engine order-dependence [[interim-evaluation-protocol-under-noise]][[196-nips-2006-trueskill-a-bayesian-skill-rating-system]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "196",
+        "2006"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Rating machinery.** TrueSkill with per-seat ratings is the accounting layer — uncertainty tracking, principled draw handling, seat-handicap ρ estimated by ANOVA — and a persistent nonzero |ρ| is a red flag for engine order-dependence [[interim-evaluation-protocol-under-noise]][[196-nips-2006-trueskill-a-bayesian-skill-rating-system]].",
+      "note_id": "196-nips-2006-trueskill-a-bayesian-skill-rating-system",
+      "numbers": [
+        "196",
+        "2006"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "But ratings never gate alone: Elo has no predictive power in intransitive games [[190909849-multiagent-evaluation-under-incomplete-information-2]], and the shared market makes meta-cycles structurally plausible (A beats B beats C beats A through market niches) [[real-world-games-look-like-spinning-tops]].",
+      "note_id": "190909849-multiagent-evaluation-under-incomplete-information-2",
+      "numbers": [
+        "190909849",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "But ratings never gate alone: Elo has no predictive power in intransitive games [[190909849-multiagent-evaluation-under-incomplete-information-2]], and the shared market makes meta-cycles structurally plausible (A beats B beats C beats A through market niches) [[real-world-games-look-like-spinning-tops]].",
+      "note_id": "real-world-games-look-like-spinning-tops",
+      "numbers": [
+        "190909849",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "At each pool revision, build the empirical win matrix and check for 3-cycles: a candidate that beats the champion but loses to a pool member the champion beats is not promoted on the head-to-head alone [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Dueling-bandit scheduling — concentrating games on high-uncertainty pairings [[220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach-2]] — pays only when games are the bottleneck; at 1.36 ep/s they are not, so the insight is reserved for ladder-confirmation game allocation [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach-2",
+      "numbers": [
+        "220104480",
+        "2",
+        "1.36"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Dueling-bandit scheduling — concentrating games on high-uncertainty pairings [[220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach-2]] — pays only when games are the bottleneck; at 1.36 ep/s they are not, so the insight is reserved for ladder-confirmation game allocation [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "220104480",
+        "2",
+        "1.36"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Self-play is never a promotion gate.** Measured in this competition: self-play banks rose while head-to-head sat at 50/52/23% [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]; the same agent's adversarial \"dumper\" fixture reproduced the ladder's loss pattern 58–2.",
+      "note_id": "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+      "numbers": [
+        "50",
+        "52",
+        "23%",
+        "9",
+        "58",
+        "2."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A candidate that wins by flooding the premium market looks great against itself and dies against a wheat-only bot — so a learned component's evaluation always runs against the fixed executable pool, not its training opponents [[interim-self-play-value-under-market-coupling]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**CRN hygiene.** CRN can theoretically *increase* variance when returns are negatively correlated across shared samples (Prop. 1 of the rollouts literature), so measure the within-pair correlation on each pool revision and fall back to unpaired sampling with doubled S if ≤ 0 [[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "using-common-random-numbers-for-simulation-based-planning-with-rollouts",
+      "numbers": [
+        "1",
+        "0"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**CRN hygiene.** CRN can theoretically *increase* variance when returns are negatively correlated across shared samples (Prop. 1 of the rollouts literature), so measure the within-pair correlation on each pool revision and fall back to unpaired sampling with doubled S if ≤ 0 [[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "1",
+        "0"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "The failure mode is documented in agent-based simulation: misaligned streams manufacture spurious sign-flips, and CRN can break when scenarios diverge mid-episode — the within-pool correlation check is the stated cure [[noise-free-comparison-of-stochastic-agent-based-simulations]]; the effectiveness of the whole device is the foundational empirical result of the CRN literature [[on-the-effectiveness-of-common-random-numbers-management-science]].",
+      "note_id": "on-the-effectiveness-of-common-random-numbers-management-science",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**Ladder strategy under 5/day.** Max 1 submission/day on gated candidates; validation episodes are crash smoke tests, not strength evidence; require ≥30 ladder games before judging [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "5",
+        "1",
+        "30"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Fit the ladder's effective K from the public episodes dataset and compare realized ΔElo against the locally predicted interval [[kaggriculture-episodes]][[interim-evaluation-protocol-under-noise]].",
+      "note_id": "kaggriculture-episodes",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "A realized-vs-predicted ΔElo gap over ≥30 games, a >65% local pool win rate with stalled rating, or an intransitivity flag all point to the same first hypothesis: pool staleness, not agent regression — refresh the pool from the daily dataset and re-run the round-robin [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "30",
+        "65%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**A note on power.** The binomial table is brutal near 50%: detecting a true 51.4% win rate at 2σ needs ~9,658 unpaired games; CRN pairing and the seed-level sign test shrink this dramatically, so the loop targets Elo-scale moves (≥20 Elo ≈ 53.6% ≈ ~1,500 unpaired games, ~19 min at 1.36 ep/s, less under CRN) and deliberately does not chase ~10-Elo micro-optimizations [[interim-evaluation-protocol-under-noise]][[elo-ratings-for-large-tournaments-of]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "50%",
+        "51.4%",
+        "2",
+        "9,658",
+        "20",
+        "53.6%",
+        "1,500",
+        "19",
+        "1.36",
+        "10"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "**A note on power.** The binomial table is brutal near 50%: detecting a true 51.4% win rate at 2σ needs ~9,658 unpaired games; CRN pairing and the seed-level sign test shrink this dramatically, so the loop targets Elo-scale moves (≥20 Elo ≈ 53.6% ≈ ~1,500 unpaired games, ~19 min at 1.36 ep/s, less under CRN) and deliberately does not chase ~10-Elo micro-optimizations [[interim-evaluation-protocol-under-noise]][[elo-ratings-for-large-tournaments-of]].",
+      "note_id": "elo-ratings-for-large-tournaments-of",
+      "numbers": [
+        "50%",
+        "51.4%",
+        "2",
+        "9,658",
+        "20",
+        "53.6%",
+        "1,500",
+        "19",
+        "1.36",
+        "10"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "Rank locally on bank margin when possible — the dataset exposes final bank per seat — not just win/loss [[interim-evaluation-protocol-under-noise]][[kaggriculture-episodes]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [],
+      "strong": false,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "If this competition's own ladder starts being won by learned agents, the field-relative verdict flips even if the compute arithmetic does not [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **The equal-budget head-to-head itself.** If BC-warm-started learning (10M–50M steps, ~one compute-day) clears 55%/2σ against the CMA-ES-tuned search champion on mirrored-CRN evaluation across three independent seeds, the learned branch is promoted from insurance to plan [[interim-evaluation-protocol-under-noise]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "2.",
+        "10",
+        "50",
+        "55%",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "2. **The equal-budget head-to-head itself.** If BC-warm-started learning (10M–50M steps, ~one compute-day) clears 55%/2σ against the CMA-ES-tuned search champion on mirrored-CRN evaluation across three independent seeds, the learned branch is promoted from insurance to plan [[interim-evaluation-protocol-under-noise]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "2.",
+        "10",
+        "50",
+        "55%",
+        "2",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "3. **A reactive learned head (<10 ms/turn) beating rollout-evaluated candidates in ladder-style evaluation.** Then the learned head replaces search at execution — the cheap version of falsifier 2, testable before any full-branch training [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "3.",
+        "10",
+        "2,"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "4. **Market dynamics dominated by fast high-frequency town-demand noise.** Where reactive pattern-matching beats forward planning, the learned component's value flips [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "4.",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **A lean simulator ≥5× faster, validated exact on 1,000+ episodes.** Then full beam search (B≥30) with multi-day lookahead becomes primary, and the RL calculus shifts — though even a 10× vectorized env lands two orders below the cluster regimes that produced the RL wins [[interim-search-under-one-second]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "5.",
+        "5",
+        "1,000",
+        "30",
+        "10",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "5. **A lean simulator ≥5× faster, validated exact on 1,000+ episodes.** Then full beam search (B≥30) with multi-day lookahead becomes primary, and the RL calculus shifts — though even a 10× vectorized env lands two orders below the cluster regimes that produced the RL wins [[interim-search-under-one-second]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": [
+        "5.",
+        "5",
+        "1,000",
+        "30",
+        "10",
+        "3"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "6. **Measured price impact <1–2% on the goods actually produced.** Then the market collapses to greedy sell-all, the game reduces to pure production scheduling, and the planner shifts to Churchill–Buro-style branch-and-bound over build orders [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "6.",
+        "1",
+        "2%"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "7. **The simulator turns out not to expose seed control.** Then CRN collapses, k must rise toward Evo-Sparrow's 200 games/candidate, and BayesOpt-with-CRN or OpenAI-ES becomes competitive [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "7.",
+        "200"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "8. **The ladder's 1.6-vCPU runtime is ≥3× slower than the Mac.** Then the planner's candidate budget drops to ~10/s and the stack degrades to the CMA-ES-tuned scripted policy with rollout evaluation at morning decision turns only [[interim-search-under-one-second]].",
+      "note_id": "interim-search-under-one-second",
+      "numbers": [
+        "8.",
+        "1.6",
+        "3",
+        "10"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "9. **A BC result showing random-start PPO overtaking warm-started PPO in wall-clock at Mac scale.** Then BC is a dev tool, not a backbone — yijieyuan's 2p finding at cluster scale, tested once with spare compute [[interim-imitation-warmstart-value]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "9.",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "9. **A BC result showing random-start PPO overtaking warm-started PPO in wall-clock at Mac scale.** Then BC is a dev tool, not a backbone — yijieyuan's 2p finding at cluster scale, tested once with spare compute [[interim-imitation-warmstart-value]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+      "numbers": [
+        "9.",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "10. **Ladder crop-mix analysis showing the top bots cluster tightly on one mix.** That would shrink the symmetric-regime-bias concern that motivates the league; diverse mixes confirm it [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "10."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "11. **Negative within-pair CRN correlation on real agents.** Fall back to unpaired sampling with doubled S — a protocol change, not a stack change [[interim-evaluation-protocol-under-noise]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "11."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "11. **Negative within-pair CRN correlation on real agents.** Fall back to unpaired sampling with doubled S — a protocol change, not a stack change [[interim-evaluation-protocol-under-noise]][[using-common-random-numbers-for-simulation-based-planning-with-rollouts]].",
+      "note_id": "using-common-random-numbers-for-simulation-based-planning-with-rollouts",
+      "numbers": [
+        "11."
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "12. **Evidence the ladder rating responds to bank margin rather than win/loss.** Then the decision statistic switches to the margin-weighted mapping (z = Δ²/(Δ²+2δ²)) [[interim-evaluation-protocol-under-noise]].",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": [
+        "12.",
+        "2"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "13. **A k=16 search-pool noise floor exceeding ~10% of between-candidate spread, a filtered replay pool that turns out tiny (<~5k games), or a tuned heuristic holding ≥55% vs every behavioral opponent with one fixed mix.** The first raises k toward 64–100 before any optimizer switch [[interim-blackbox-optimizer-and-fitness]]; the second caps BC's ceiling earlier than budgeted [[interim-imitation-warmstart-value]]; the third demotes opponent-pool design to a minor lever [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "13.",
+        "16",
+        "10%",
+        "5",
+        "55%",
+        "64",
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "13. **A k=16 search-pool noise floor exceeding ~10% of between-candidate spread, a filtered replay pool that turns out tiny (<~5k games), or a tuned heuristic holding ≥55% vs every behavioral opponent with one fixed mix.** The first raises k toward 64–100 before any optimizer switch [[interim-blackbox-optimizer-and-fitness]]; the second caps BC's ceiling earlier than budgeted [[interim-imitation-warmstart-value]]; the third demotes opponent-pool design to a minor lever [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-imitation-warmstart-value",
+      "numbers": [
+        "13.",
+        "16",
+        "10%",
+        "5",
+        "55%",
+        "64",
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "13. **A k=16 search-pool noise floor exceeding ~10% of between-candidate spread, a filtered replay pool that turns out tiny (<~5k games), or a tuned heuristic holding ≥55% vs every behavioral opponent with one fixed mix.** The first raises k toward 64–100 before any optimizer switch [[interim-blackbox-optimizer-and-fitness]]; the second caps BC's ceiling earlier than budgeted [[interim-imitation-warmstart-value]]; the third demotes opponent-pool design to a minor lever [[interim-self-play-value-under-market-coupling]].",
+      "note_id": "interim-self-play-value-under-market-coupling",
+      "numbers": [
+        "13.",
+        "16",
+        "10%",
+        "5",
+        "55%",
+        "64",
+        "100"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    },
+    {
+      "sentence": "14. **A public postmortem of a comparable market-coupling simulation competition** showing a top-5 agent tuned by a different optimizer or trained end-to-end within a Mac-scale budget — the one evidence class this analysis genuinely lacks, and the reason the learned branch stays conditional rather than dismissed [[interim-blackbox-optimizer-and-fitness]].",
+      "note_id": "interim-blackbox-optimizer-and-fitness",
+      "numbers": [
+        "14.",
+        "5"
+      ],
+      "strong": true,
+      "verdict": "needs-llm"
+    }
+  ],
+  "dangling": []
+}

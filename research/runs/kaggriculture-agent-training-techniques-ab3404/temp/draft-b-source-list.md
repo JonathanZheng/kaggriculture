@@ -1,0 +1,62 @@
+# Draft B — must_read_note_ids (n=47)
+Angle: STEELMAN-CONTRARIAN. Defend the strongest case that deep RL (with behavior-cloning warm start) deserves a primary — or at least a much earlier and stronger — slot in the stack: environment-throughput engineering (JAX/MLX rewrite lever, RLX >1M steps/s on Apple Silicon, Sample Factory 100k FPS), the proven win record of RL in Kaggle sims when throughput was engineered (Orbit Wars 1st, Hungry Geese 1st/5th), warm-start evidence (MimicBot, Pommerman, DQfD), and action-space engineering that tames the compound action space. Engage the heuristic-first evidence as the counter-case.
+
+- interim-rl-feasibility-vs-heuristics-on-mac-3: measured throughput; feasibility verdict to attack
+- interim-search-under-one-second: planner verdict to attack (learned-value rejection)
+- interim-self-play-value-under-market-coupling: league verdict to refine
+- interim-imitation-warmstart-value: BC backbone (your strongest ally)
+- interim-blackbox-optimizer-and-fitness: CMA-ES claims to compare against RL
+- interim-evaluation-protocol-under-noise: eval gates
+- 170706347-proximal-policy-optimization-algorithms: PPO original
+- impala-scalable-distributed-deep-rl-with-importance-weighted: IMPALA
+- sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with: 100k FPS throughput engineering
+- dota-2-with-large-scale-deep-reinforcement-learning: Dota 2 scale
+- grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur: StarCraft II grandmaster
+- 191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2: MuZero
+- 171201815-mastering-chess-and-shogi-by-self-play-with-a-general-reinforcement-2: AlphaZero
+- scaling-scaling-laws-with-board-games: compute-scaling evidence
+- deep-reinforcement-learning-works-now-what-reinforcement-learning-research-labs: RL works, lab perspective
+- proceedings-of-machine-learning-research-1112-2020: MineRL retrospective (sample efficiency)
+- an-exploration-of-deep-reinforcement-learning: Hungry Geese deep learning exploration
+- journal-of-machine-learning-research-1-2021-1-48: MimicBot — IL+RL wins Bot Bowl
+- accelerating-training-in-pommerman-with-imitation: Pommerman BC→PPO beats heuristics in 100k games
+- arxiv170403732v4-csai-22-nov-2017: DQfD exceeds demonstrations 14/42 games
+- adaptive-behavior-cloning-regularization-for: BC collapse during fine-tuning (engage — your risk)
+- github-denahandyrl-handyrl-is-a-handy-and-simple-framework-based-on-python-and-p: HG 1st used HandyRL
+- github-takedartshungry-geese: HG 5th — PPO + distillation
+- github-digitalspecialistshungrygeese: HG repo
+- 151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2: large discrete action spaces
+- 200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2: invalid-action masking
+- 200400980-action-space-shaping-in-deep-reinforcement-learning-2: action-space shaping
+- maxq-hierarchical-reinforcement-learning: MAXQ hierarchy
+- craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning: JAX rewrite 250x
+- discovered-policy-optimisation: PureJaxRL end-to-end JAX RL
+- published-as-a-conference-paper-at-iclr-2024: Jumanji 30+ JAX envs
+- jax-lob-a-gpu-accelerated-limit-order-book-simulator-to: market sim vectorizes in JAX
+- github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github: RLX >1M steps/s MLX on Apple Silicon
+- github-rishabhmannureinforcement-learning-experiments-training-rl-agents-from-cl: MacBook M4 multi-seed RL log
+- introducing-accelerated-pytorch-training-on-mac-pytorch: Apple MPS acceleration
+- leveraging-ml-compute-for-accelerated-training-on-mac-apple-machine-learning-res: Apple ML Compute
+- github-apoorvanandtorch-mps-bench: MPS vs CPU benchmarks
+- profiling-apple-silicon-performance-for-ml-training: MPS profiling (mixed findings)
+- github-glmcdonaluxpythonenvgym-matching-python-environment-code-for-lux-ai-2021: 45x faster gym port for Lux S1
+- github-lux-ai-challengelux-design-s1-home-to-the-design-and-engine-of-the-lux-ai: Lux S1 design (S1 RL entries)
+- github-kassiikaggle_luxai-s3-kaggle-luxai-s3-solution-public-repository-github: Lux S3 4th — pure IL
+- github-fkanekokaggle_lux_ai-lux-ai-challenge-at-kaggle-github: Lux S1 off-policy RL ~1200 rating
+- github-shmyak-ailux-ai-the-19th-place-solution-for-the-kaggle-competition-lux-ai: Lux S1 19th — IL + self-play RL
+- github-michalophalite3rlbot-reinforcement-learning-based-python-bot-for-halite-3: Halite 3 RL bot
+- github-robmchhalite_machine_learning_ai-an-machine-learning-based-ai-for-the-hal: Halite ML AI
+- github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo: Halite III — BC applied
+- halite-iii-bot: Halite III bot writeup
+- 1st-place-solution-scaling-reinforcement-learnin: Orbit Wars 1st scaled RL
+- github-sahebkaggle-orbit-wars-a-self-play-rl-agent-: Orbit Wars self-play PPO + BC warm start
+- kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github: Orbit Wars write-up
+- kaggle-quick-recap-of-orbit-wars-veritable-tech-blog: Orbit Wars recap
+- pdf-document: Offline RL tutorial (Levine)
+- a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems: offline RL survey
+- deep-reinforcement-learning-doesnt-work-yet: engage the critique
+- notes-on-deep-reinforcement-learning-doesnt-work-yet-new-screwdriver: engage
+- 170906560-deep-reinforcement-learning-that-matters: engage reproducibility
+- kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu: engage SA-beats-RL
+- github-0zetahaliteiv-bot: engage "RL abandoned" Halite IV
+- best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma: engage Two Sigma postmortem

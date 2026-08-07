@@ -1,0 +1,54 @@
+# Draft C — must_read_note_ids (n=47)
+Angle: SYNTHESIS-RECONCILER. Both sides capture part of the truth; map the BOUNDARY CONDITIONS where each technique family wins (coupling concentration in premium crops, plateau detection, the JAX-rewrite lever, opponent-pool design, ladder-vs-local mismatch), then deliver the staged build order with measurement gates and the evaluation protocol as the true bottleneck. Focus on the boundary conditions, the three opponent pools, and the budget split.
+
+- interim-rl-feasibility-vs-heuristics-on-mac-3: feasibility boundary + conditional branch triggers
+- interim-search-under-one-second: planner commitment + fail-safe
+- interim-self-play-value-under-market-coupling: league boundary; coupling measurement
+- interim-imitation-warmstart-value: demonstrator protocol; warm-start boundary
+- interim-blackbox-optimizer-and-fitness: optimizer commitment + budget math
+- interim-evaluation-protocol-under-noise: the evaluation protocol (your centerpiece)
+- 196-nips-2006-trueskill-a-bayesian-skill-rating-system: TrueSkill
+- elo-ratings-for-large-tournaments-of: Elo for asymmetric tournaments
+- 220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach-2: dueling bandits
+- 190909849-multiagent-evaluation-under-incomplete-information-2: multiagent eval pitfalls
+- multiagent-evaluation-under-incomplete-information: same, full text
+- elo-rating-system-principles-and-applications: Elo principles
+- using-common-random-numbers-for-simulation-based-planning-with-rollouts: CRN for rollouts
+- noise-free-comparison-of-stochastic-agent-based-simulations: CRN spurious sign-flips
+- on-the-effectiveness-of-common-random-numbers-management-science: classic CRN study
+- pdf-document-3: BO with CRN
+- kaggriculture-episodes: ladder dataset — ratings, selection, holdouts
+- kaggle-solutions: mega-note of Kaggle solutions (cross-competition patterns)
+- kaggriculturepy: the actual environment source
+- kaggriculture-daily-replays-the-live-meta-report-kaggle: live meta report (ladder ground truth)
+- 210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2: search family boundaries
+- 200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2: RHEA boundaries
+- 170406942-population-seeding-techniques-for-rolling-horizon-evolution-in-gener-2: seeding techniques
+- 180210363-general-video-game-ai-a-multi-track-framework-for-evaluating-agents-2: GVGAI framework
+- 180305156-the-2017-aibirds-competition-2: AIBIRDS competition
+- strategy-game-playing-with-size-constrained-state-abstraction: abstraction boundary
+- comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop: planning vs reactive in market sims
+- real-world-games-look-like-spinning-tops: strategy cycling / league motivation
+- 210403113-scaling-scaling-laws-with-board-games: compute-scaling boundary
+- pdf-document-2: potential-based reward shaping (if learned branch)
+- pdf-document-4: MBRL survey (learned-model boundary)
+- pdf-document-5: objective mismatch in MBRL
+- 10110686-a-reduction-of-imitation-learning-and-structured-prediction-to-no-regre: DAgger boundary
+- journal-of-machine-learning-research-1-2021-1-48: MimicBot boundary (IL ceiling + RL)
+- maxq-hierarchical-reinforcement-learning: hierarchy for action space
+- kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github: Orbit Wars — both sides' evidence
+- github-sahebkaggle-orbit-wars-a-self-play-rl-agent-: warm-start + league practice
+- 1st-place-solution-scaling-reinforcement-learnin: 1st place RL footnote
+- best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma: Two Sigma — practice wisdom
+- kaggle-quick-recap-of-orbit-wars-veritable-tech-blog: Orbit Wars recap
+- github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo: Halite III ML practice
+- github-0zetahaliteiv-bot: Halite IV rule-based practice
+- github-digitalspecialistshalite4: Halite IV IL practice
+- pdf-document-6: SA Santa 1st place
+- rank-33395-the-hardest-optimization-competition-ever-on-kaggle: SA rank-3
+- github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co: kaggriculture agent measurements
+- github-gnr8trai-stackkaggriculture: kaggriculture seeded-deterministic gating practice
+- github-hidenori24kaggle_kaggriculture: kaggriculture rule-based practice
+- github-loubaliberkaggriculture-loubal-documentation-on-the-kaggriculture-competi: kaggriculture docs
+- github-elliotkim2kaggricultureagent-github: kaggriculture agent (thin)
+- github-kenkenkengo0421kaggriculture: kaggriculture agent

@@ -1,0 +1,7 @@
+---
+vault_tag: kaggriculture-agent-training-techniques-ab3404
+created: 2026-08-06T16:33:00+00:00
+source: user-prompt
+---
+
+What techniques should I use to build and train a competitive agent for the Kaggriculture Kaggle simulation competition? Evaluate the full spectrum of approaches: handcrafted heuristic policies, parameter search over heuristic policies (CMA-ES, evolutionary strategies, Bayesian optimization), forward-model rollout planning and MCTS variants, imitation learning and behavior cloning, deep reinforcement learning (PPO and relatives), and hybrid learned-evaluation-plus-search designs. Rank them by fit to the following hard constraints: a 1 second per-turn action timeout, CPU-only inference on 1.6 vCPU with 6.5 GiB RAM, a 100 MiB submission limit, 720-turn episodes, a compound variable-length action space (one farmer op, one op per hired hand, up to 10 ordered market orders), partial observability of the opponent (their farm is visible, their shed and seeds are not), indirect two-player coupling through a shared dynamic market rather than direct conflict, and training compute limited to a single Apple Silicon Mac with no GPU cluster. Note that the exact simulator is available locally and is deterministic given a seed, so a perfect forward model exists. Commit to a recommended technique stack, give a concrete build order from baseline to strong agent, and specify an evaluation protocol for detecting real improvements given noisy two-player episodes and a 5-submission-per-day limit.

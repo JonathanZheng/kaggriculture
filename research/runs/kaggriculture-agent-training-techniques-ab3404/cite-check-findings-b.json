@@ -1,0 +1,103 @@
+{
+  "findings": [
+    {
+      "index": 185,
+      "sentence": "The one competition built around this exact constraint — MineRL 2019, with a 4M-interaction-step cap — produced the same verdict empirically: the sample cap drove the winning meta to imitation from human demonstrations plus fine-tuning, not RL from scratch.",
+      "note_id": "proceedings-of-machine-learning-research-1112-2020",
+      "numbers": ["4M"],
+      "problem": "Number error. The cited MineRL 2019 retrospective states the Round-2 sample budget as 'a strict environment step budget of 8 million samples' / 'strict environment sample limit of 8 million frames (or roughly 110 hours of in-game interactions)'. The report's '4M-interaction-step cap' does not trace to the source; the sibling interim (interim-rl-feasibility-vs-heuristics-on-mac-3) also records 8M. Qualitative claim (winning meta used human demonstrations + RL, 7/9 top teams used human data) is supported.",
+      "suggested_fix": "Change '4M-interaction-step cap' to '8M-interaction-step cap' (the source's Round-2 budget; 144h wall-clock also in the note).",
+      "severity": "critical"
+    },
+    {
+      "index": 138,
+      "sentence": "MPS is usable but marginal: independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst for small-step workloads — exactly this regime — so multi-process CPU training is the practical default.",
+      "note_id": "profiling-apple-silicon-performance-for-ml-training",
+      "numbers": ["3"],
+      "problem": "Mischaracterizes the cited source in the operative direction. The profiling note (arXiv 2501.14925) attributes the Apple-vs-NVIDIA gap to page faults, power consumption, and kernel-launch time for large-model LLM training; its BLAS benchmarks show small-shape kernels (matrix-vector, vector-Jacobian) benchmark at parity — 'MLX even outperforms CUDA in some cases' — and its recommendation is that models much smaller than a single GPU run fine on Apple hardware. The report's claim that the overheads 'bite worst for small-step workloads — exactly this regime' inverts the source's finding. The sibling interim (interim-rl-feasibility-vs-heuristics-on-mac-3) itself reads the same note as 'does not apply to tiny policies'.",
+      "suggested_fix": "Repair the source characterization: 'independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead — for large-model training; small-shape kernels benchmark at parity — so the marginal-MPS verdict rests on measured per-call overhead for tiny policies [[interim-rl-feasibility-vs-heuristics-on-mac-3]] — multi-process CPU training is the practical default.'",
+      "severity": "major"
+    },
+    {
+      "index": 234,
+      "sentence": "The 55%/2σ bar matches the AlphaGo acceptance bar (≥55% in 400 games ≈ 92% confidence ≈ ~35 Elo), a touch stricter because submissions are scarce — plus a per-seed tail control with in-competition precedent (alpeshkumar9's G3: no seed loses by more than ~20% of the opponent's bank to any pool member).",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": ["55", "400", "92", "35", "20"],
+      "problem": "Citation gap: the AlphaGo-bar portion (55%/400 games ≈ 92% confidence ≈ ~35 Elo; 'a touch stricter because submissions are scarce') is in the interim note, but the 'alpeshkumar9's G3' tail-control claim appears nowhere in interim-evaluation-protocol-under-noise (grep: 0 hits). It traces to github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co ('G3 measures robustness (no seed loses by >20% margin to the adversary)').",
+      "suggested_fix": "Add the citation to the in-competition precedent: '...to any pool member [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]' (or swap that sentence's tail to cite the alpeshkumar9 note directly).",
+      "severity": "minor"
+    },
+    {
+      "index": 252,
+      "sentence": "**A note on power.** The binomial table is brutal near 50%: detecting a true 51.4% win rate at 2σ needs ~9,658 unpaired games; CRN pairing and the seed-level sign test shrink this dramatically, so the loop targets Elo-scale moves (≥20 Elo ≈ 53.6% ≈ ~1,500 unpaired games, ~19 min at 1.36 ep/s, less under CRN) and deliberately does not chase ~10-Elo micro-optimizations.",
+      "note_id": "elo-ratings-for-large-tournaments-of",
+      "numbers": ["51.4", "2", "9658", "20", "53.6", "1500", "19", "1.36", "10"],
+      "problem": "Number conflation vs the cited Wise Table 5. 51.4% → 9,658 @2σ is the 10-Elo row (correct); but 53.59% and 1,546 games @2σ are the 25-Elo row — 20 Elo corresponds to ~52.9% win rate, not 53.6%. The sentence '≥20 Elo ≈ 53.6% ≈ ~1,500' fuses the 20-Elo threshold with the 25-Elo row's win rate and sample size. ('~1,500' and '~19 min' are correct for the 25-Elo row; the interim note inherits the same conflation.)",
+      "suggested_fix": "Change '≥20 Elo ≈ 53.6%' to '≥25 Elo ≈ 53.6%' (Wise Table 5 row: 25-point advantage → 53.59% → 1,546 games @2σ), or restate as '≥20 Elo ≈ 52.9%'. Keep '~1,500 unpaired games, ~19 min at 1.36 ep/s'.",
+      "severity": "minor"
+    },
+    {
+      "index": 218,
+      "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first — the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism — or BC→league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2σ, across three independent training seeds.",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": ["400", "55", "2", "3"],
+      "problem": "Attribution drift on 'the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism'. The Evo-Sparrow paper (2508.07522) evaluates each CMA-ES candidate by playing 200 games against two rule-based opponents (its stated noise control) — it does not describe greedy-argmax evaluation, and the interim (interim-blackbox-optimizer-and-fitness) explicitly notes 'No CRN used — 200 games/candidate was their noise control'. Greedy-argmax evaluation to restore determinism is the report's own design, presented as part of the cited pattern. The rest (CMA-ES on ~34k-param policy weights) is supported.",
+      "suggested_fix": "Separate the attribution: '— the Evo-Sparrow pattern (CMA-ES over a ~34k-param policy, 200 games/candidate as its noise control), adapted here with greedy-argmax evaluation to restore seed-level determinism —'.",
+      "severity": "minor"
+    },
+    {
+      "index": 219,
+      "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first — the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism — or BC→league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2σ, across three independent training seeds.",
+      "note_id": "interim-evaluation-protocol-under-noise",
+      "numbers": ["400", "55", "2", "3"],
+      "problem": "Citation gap: 'across three independent training seeds' does not appear in interim-evaluation-protocol-under-noise; it traces to interim-rl-feasibility-vs-heuristics-on-mac-3 (mind-changer 2: 'if RL wins >=55% reliably across 3 independent runs'). S=400, 55%/2σ, mirrored-CRN are supported by the interim note.",
+      "suggested_fix": "Append the citation: '...across three independent training seeds [[interim-rl-feasibility-vs-heuristics-on-mac-3]]'.",
+      "severity": "minor"
+    },
+    {
+      "index": 167,
+      "sentence": "5. **Conditional learned branch** — a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at ≤~34k parameters, or BC→league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head — the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+      "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+      "numbers": ["34", "5"],
+      "problem": "Same attribution drift as index 218: 'evaluated with greedy argmax actions to restore seed-level determinism' is presented as part of the Evo-Sparrow pattern, but the paper's noise control is 200 games/candidate, not greedy-argmax evaluation. '≤~34k parameters' is supported (≈34,000 LSTM weights). The gym-DSSAT and FarmGym clauses are supported by their cited notes (issn-0249-6399: RL matches/beats expert at daily granularity with GPU-cluster compute footnote; farm-gym: active Inria platform).",
+      "suggested_fix": "Rephrase to 'CMA-ES-on-weights (Evo-Sparrow pattern — ~34k-param policy, 200 games/candidate noise control — here with greedy-argmax evaluation to restore seed-level determinism)'.",
+      "severity": "minor"
+    },
+    {
+      "index": 176,
+      "sentence": "What is rejected is the *primary* slot: every RL win in this family carries a compute footnote — 15B steps / 2,400 B200-hours (Orbit Wars 1st), 13B samples / ~100 h on a B200 (13th), 16,384-instance JAX envs (Lux S2/S3) — and the measured 774–982 steps/s puts those regimes two to three orders of magnitude out of reach, while the one envelope-based reason RL beat heuristics there (heuristics too slow at inference) is inverted here by a ~1.1 ms forward model.",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": ["15", "2400", "13", "100", "16384", "774", "982", "1.1"],
+      "problem": "Number-trace split within the cited note: interim-rl-feasibility-vs-heuristics-on-mac-3 reports 774–892 steps/s (best 973); the '982' figure comes from the sibling interim-evaluation-protocol-under-noise ('982 env steps/s ≈ 1.36 episodes/s', a trivial-agent benchmark). All other numbers (15B/2,400 B200-hours; 13B samples/~100 h; 16,384; ~1.1 ms) trace correctly across the three cited notes.",
+      "suggested_fix": "Either add the sibling citation ('[[interim-evaluation-protocol-under-noise]]') alongside 774–982, or restrict to the rl-feasibility measurement: 'the measured 774–892 steps/s (best 973)'.",
+      "severity": "minor"
+    },
+    {
+      "index": 154,
+      "sentence": "Evidence: Halite IV 4th, Kore 2022 4th, Lux S2 top-4%, Santa, ConnectX minimax, the 100%-heuristic live field.",
+      "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+      "numbers": ["4", "4", "4"],
+      "problem": "Evidence-list items not covered by the cited notes. The three cited notes support: 'Halite IV 4th' (0Zeta repo: 4th place, 100% rule-based, EA tuning dropped) ✓; 'Lux S2 top-4%' (AdamSlay: 23rd/637, top 4%, zero ML) ✓; 'the 100%-heuristic live field' (kenkenkengo0421: heuristic-only Kaggriculture repo with ladder scores) ✓. 'Kore 2022 4th', 'Santa', and 'ConnectX minimax' appear in none of the three cited notes (they trace to other vault notes: github-qihuazhongkore-2022..., kaggle-santa-2025-..., connect-four-bot-for-kaggle-connectx-article).",
+      "suggested_fix": "Add the missing citations: 'Kore 2022 4th [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]], Santa [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]], ConnectX minimax [[connect-four-bot-for-kaggle-connectx-article]]' — or trim the sentence to what the three cited notes support.",
+      "severity": "minor"
+    },
+    {
+      "index": 145,
+      "sentence": "Priced honestly: a rewrite is days-to-weeks of engineering with a parity-testing burden (parity-check against the stock env on 1,000+ episodes), and it only pays if the learned branch is exercised — at 100× throughput a 100M-step PPO run drops from ~11–34 h to minutes.",
+      "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+      "numbers": ["1000", "100", "100", "11", "34"],
+      "problem": "Citation drift on 'parity-check against the stock env on 1,000+ episodes': the 1,000+ episode parity-check number is not in interim-rl-feasibility-vs-heuristics-on-mac-3; it traces to interim-search-under-one-second (mind-changer 1: 'validated exact against the env on 1,000+ random episodes'). The 100M → ~11–34 h budget and the 100× arithmetic trace correctly (11–34 h / 100 ≈ 7–20 min).",
+      "suggested_fix": "Append the citation: '...parity-check against the stock env on 1,000+ episodes [[interim-search-under-one-second]]'.",
+      "severity": "minor"
+    },
+    {
+      "index": 225,
+      "sentence": "If a JAX/MLX rewrite pilot (priced at a fixed number of days, parity-checked on 1,000+ random episodes) shows ≥5×, adopt it and scale the budget.",
+      "note_id": "craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning",
+      "numbers": ["1000", "5"],
+      "problem": "Citation drift: neither cited note contains the 'parity-checked on 1,000+ random episodes' number — Craftax supports the JAX-speedup premise (250× / 257× vs Crafter) and the MLX note supports >1M steps/s on Apple Silicon; the 1,000+ episode exactness-validation number traces to interim-search-under-one-second (mind-changer 1: 'validated exact against the env on 1,000+ random episodes'). The '≥5×' adoption threshold is the report's design choice (consistent with, but not stated by, the sources).",
+      "suggested_fix": "Append citation: '...parity-checked on 1,000+ random episodes [[interim-search-under-one-second]] shows ≥5×, adopt it...'.",
+      "severity": "minor"
+    }
+  ]
+}

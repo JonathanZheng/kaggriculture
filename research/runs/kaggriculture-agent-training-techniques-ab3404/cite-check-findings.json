@@ -1,0 +1,494 @@
+{
+ "findings": [
+  {
+   "index": 28,
+   "sentence": "Default-population-size CMA-ES fails outright on noisy objectives; multiplicative noise \u2014 exactly the class of the opponent-dump market perturbation \u2014 mis-sizes the covariance without adaptive reevaluation [[cma-es-with-learning-rate-adaptation-can-cma-es-with]].",
+   "note_id": "cma-es-with-learning-rate-adaptation-can-cma-es-with",
+   "numbers": [],
+   "problem": "Second clause ('multiplicative noise ... mis-sizes the covariance without adaptive reevaluation') is not in the cited note: the LRA-CMA-ES note contains zero mentions of multiplicative noise and covers additive-noise failure with learning-rate adaptation. The multiplicative-noise covariance mis-sizing claim traces to the sibling note cma-es-with-adaptive-reevaluation-for-multiplicative-noise ('confirms plain CMA-ES mis-sizes the covariance under multiplicative noise'). Also 'fails outright' overstates the cited source, which documents failure under strong additive noise (sigma^2=1e6) rather than blanket failure.",
+   "suggested_fix": "Swap/co-cite the adaptive-reevaluation note: cite [[cma-es-with-adaptive-reevaluation-for-multiplicative-noise]] for the multiplicative-noise clause, and soften to 'default-population-size CMA-ES fails under strong noise; multiplicative noise \u2014 the opponent-dump class \u2014 mis-sizes the covariance without adaptive reevaluation'.",
+   "severity": "major"
+  },
+  {
+   "index": 15,
+   "sentence": "Each family is scored against the envelope as it is being established: 774\u2013982 environment steps/s single-process on the Mac (~2.8\u20133.5M steps/hour; ~9M/hour with 8 processes) ...",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "774",
+    "982",
+    "2.8",
+    "3.5",
+    "9",
+    "8"
+   ],
+   "problem": "The upper bounds 982 steps/s and ~3.5M steps/hour are not in the cited note: interim-rl-feasibility-vs-heuristics-on-mac-3 reports 774\u2013892 steps/s (best 973) and 2.8\u20133.2M steps/hr. The 982 figure (and the derived 3.5M/hr) traces to interim-evaluation-protocol-under-noise ('982 env steps/s', measured 2026-08-07). The composite range blends two different benchmarks under one citation.",
+   "suggested_fix": "Co-cite [[interim-evaluation-protocol-under-noise]] for the 982/3.5M upper bound, or use the cited note's own 774\u2013892 (~2.8\u20133.2M steps/hr) range.",
+   "severity": "minor"
+  },
+  {
+   "index": 60,
+   "sentence": "The feasibility question is settled by measurement, once: the simulator runs at 774\u2013982 env steps/s single-process (~2.8\u20133.5M steps/hour), ~2,500 steps/s with 8-process multiprocessing (~9M steps/hour) ...",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "774",
+    "982",
+    "2.8",
+    "3.5",
+    "2,500",
+    "8",
+    "9"
+   ],
+   "problem": "Same as pair 15: 982 steps/s and ~3.5M steps/hour upper bounds are not in the cited note (which reports 774\u2013892, best 973; 2.8\u20133.2M/hr). The 982 figure traces to interim-evaluation-protocol-under-noise.",
+   "suggested_fix": "Co-cite [[interim-evaluation-protocol-under-noise]] for the 982/3.5M upper bound or use 774\u2013892 (~2.8\u20133.2M/hr).",
+   "severity": "minor"
+  },
+  {
+   "index": 65,
+   "sentence": "At the measured Mac rate (774\u2013982 steps/s single-process; ~9M steps/hr with 8 processes), 15B steps is ~180\u2013220 days of pure simulation single-process \u2014 ~70 days with multiprocessing ...",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "774",
+    "982",
+    "9",
+    "8",
+    "15",
+    "180",
+    "220",
+    "70"
+   ],
+   "problem": "Same as pair 15: the 982 upper bound is not in the cited note (774\u2013892, best 973 in interim-rl-3); it traces to interim-evaluation-protocol-under-noise. Also the 180\u2013220-day range is a slight rounding of the derived 177\u2013224 days (15e9/982=176.8d; 15e9/774=224.3d), acceptable but off by ~3 days at each end.",
+   "suggested_fix": "Co-cite [[interim-evaluation-protocol-under-noise]] for the 982 bound; optionally use ~177\u2013224 days for the exact arithmetic.",
+   "severity": "minor"
+  },
+  {
+   "index": 136,
+   "sentence": "**Training compute: one Apple Silicon Mac.** The environment is the bottleneck at 774\u2013982 steps/s single-process; 8-process multiprocessing gives ~2.8\u00d7 (~9M steps/hr) [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "774",
+    "982",
+    "8",
+    "2.8",
+    "9"
+   ],
+   "problem": "Same as pair 15: 982 steps/s is not in the cited note (774\u2013892, best 973); it traces to interim-evaluation-protocol-under-noise.",
+   "suggested_fix": "Co-cite [[interim-evaluation-protocol-under-noise]] or use the cited note's 774\u2013892 range.",
+   "severity": "minor"
+  },
+  {
+   "index": 6,
+   "sentence": "In the RL learner loop the per-step cost rises to ~1.1 ms once observation encoding and action decoding are included [[interim-rl-feasibility-vs-heuristics-on-mac-3]] \u2014 the figure used in the deep-RL section; raw lighter steps run at 0.54\u20130.63 ms, mid-game busy steps at ~1.1 ms.",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "1.1",
+    "0.54",
+    "0.63",
+    "1.1"
+   ],
+   "problem": "'Mid-game busy steps at ~1.1 ms' is contradicted by the measured corpus: interim-search-under-one-second measured the mid-game busy step (5 market orders, tile ops, both agents as fns) at 0.54 ms \u2014 the lightest step in its table. The ~1.1 ms figure is the RL-loop full two-player transition cost (interim-rl's own ~1.1 ms/step with MLP agents), not a busy-step measurement. The second half of the sentence mislabels the figure.",
+   "suggested_fix": "Reword: 'raw steps run at 0.54\u20130.63 ms, and the full two-player step in the RL learner loop (with agent functions) runs at ~1.1 ms'.",
+   "severity": "minor"
+  },
+  {
+   "index": 57,
+   "sentence": "And the anti-warm-start datum \u2014 yijieyuan's random-start 2p run overtaking its warm-started twin after 10\u201320k updates \u2014 carries a compute footnote (a B200 at ~36k samples/s, i.e. ~1.3\u20132.6 billion samples) two to three orders above a Mac's ~100M-step ceiling [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+   "numbers": [
+    "2",
+    "10",
+    "20",
+    "36",
+    "1.3",
+    "2.6",
+    "100"
+   ],
+   "problem": "'Two to three orders of magnitude' overstates the cited figures: the ~1.3\u20132.6B-sample catch-up window is only ~1.1\u20131.4 orders above a 100M-step ceiling (13\u201326\u00d7). 'Two to three orders' is only correct for the full ~13B-sample run (130\u00d7 \u2248 2.1 orders). The sentence attaches the two-to-three-orders claim to the 1.3\u20132.6B figure.",
+   "suggested_fix": "Soften to 'over an order of magnitude above a Mac's ~100M-step ceiling' (or clarify that the full 13B-sample run is ~2 orders above).",
+   "severity": "minor"
+  },
+  {
+   "index": 88,
+   "sentence": "MuZero's premise is unknown dynamics \u2014 it learns a model because it must \u2014 and its compute footnotes (64 TPUs) are evidence about the method, not about feasibility on one Mac [[interim-search-under-one-second]][[191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2]].",
+   "note_id": "191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2",
+   "numbers": [
+    "64"
+   ],
+   "problem": "The 64-TPU figure is not in the MuZero note: 1911.08265 reports 16 TPUs for training + 1,000 for self-play (board games), 8 + 32 (Atari). '64 TPUs' is the AlphaZero chess/shogi figure (171201815: '64 second-generation TPUs to train the neural networks'), which the interim-search note groups as 'MuZero/AlphaZero compute footnotes'. Attributing 64 TPUs specifically to MuZero mis-sources the number.",
+   "suggested_fix": "Co-cite [[171201815-mastering-chess-and-shogi-by-self-play-with-a-general-reinforcement-le]] or soften to 'dozens of TPUs' (MuZero itself: 16 training TPUs).",
+   "severity": "minor"
+  },
+  {
+   "index": 30,
+   "sentence": "The committed fitness protocol: a frozen pool of k=8\u201316 seeds \u00d7 2\u20134 fixed diverse opponents during search, fresh-pool validation at k=32\u201364 every 20\u201350 generations, fresh-pool champion selection at k\u226564, fitness = mean raw bank over the pool \u2014 deterministic given the pool, never win rate [[interim-blackbox-optimizer-and-fitness]] \u2014 with one in-competition caveat that binds at the champion stage: the ladder ranks on win/loss only, and alpeshkumar9's measured 50/52/23% (bank up, head-to-head flat) plus the 58\u20132 dumper-fixture loss show bank-optimized candidates can fail head-to-head.",
+   "note_id": "interim-blackbox-optimizer-and-fitness",
+   "numbers": [
+    "50",
+    "52",
+    "23%",
+    "58",
+    "2"
+   ],
+   "problem": "The protocol half is fully supported, but the caveat's numbers (50/52/23% head-to-head, 58\u20132 dumper loss, 'ladder ranks on win/loss only') are not in the cited note \u2014 they trace to github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co. The interim-blackbox note never mentions them.",
+   "suggested_fix": "Co-cite [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]] for the caveat clause.",
+   "severity": "minor"
+  },
+  {
+   "index": 44,
+   "sentence": "Boundary condition: the flat candidate generator caps at the generator's imagination; beam search over day-plans (B\u22485\u201310 stock, B\u224830\u201360 with a \u22655\u00d7 lean simulator) is the in-family upgrade, chosen by measurement, not prior \u2014 with MCTS over day-plan macros plus the analytic V a legitimate in-family variant alongside beam and RHEA-over-day-plans, chosen the same way [[interim-search-under-one-second]].",
+   "note_id": "interim-search-under-one-second",
+   "numbers": [
+    "5",
+    "10",
+    "30",
+    "60",
+    "5"
+   ],
+   "problem": "The interim's committed position names beam search and RHEA-over-day-plans as 'the in-family alternatives to the flat candidate generator' and rates MCTS-with-action-abstraction (O-MCTS/macro) per turn as 'Marginal' \u2014 it does not list MCTS over day-plan macros as a legitimate in-family variant. The claim extends beyond the source.",
+   "suggested_fix": "Drop MCTS from the in-family list, or soften to 'MCTS over day-plan macros was rated marginal per-turn in the interim but remains testable the same way'.",
+   "severity": "minor"
+  },
+  {
+   "index": 85,
+   "sentence": "On the Mac hardware: MPS is usable but marginal \u2014 independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst in the small-step regime [[profiling-apple-silicon-performance-for-ml-training]] \u2014 so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "profiling-apple-silicon-performance-for-ml-training",
+   "numbers": [],
+   "problem": "The source attributes the gap to 'page faults, power consumption, and kernel launch time' \u2014 supported \u2014 but it measured these in the LLM/large-model regime (page faults triggered when memory approaches SoC capacity). 'Bite worst in the small-step regime' is only defensible for the fixed per-call kernel-launch overhead; the page-fault/power factors were measured at high memory pressure, and the co-cited interim-rl note explicitly reads the profiling work as showing the gap applies 'mostly for large-model training ... which does not apply to tiny policies'.",
+   "suggested_fix": "Reword: 'page faults, power, and kernel-launch overhead; the fixed kernel-launch latency is proportionally largest for small-step workloads, though the page-fault gap was measured in the high-memory-pressure regime'.",
+   "severity": "minor"
+  },
+  {
+   "index": 86,
+   "sentence": "On the Mac hardware: MPS is usable but marginal \u2014 independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst in the small-step regime [[profiling-apple-silicon-performance-for-ml-training]] \u2014 so multi-process CPU training is the practical default [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "3"
+   ],
+   "problem": "The 'bite worst in the small-step regime' claim is in tension with the cited note's own reading: interim-rl-3 states the profiling work shows Apple Silicon trails NVIDIA 'mostly for large-model training via page faults/kernel-launch overheads ... which does not apply to tiny policies'. The sentence's attribution of the whole gap to the small-step regime contradicts the cited note's characterization.",
+   "suggested_fix": "Align with the cited note: '...overheads the source measured in the large-model regime; the fixed kernel-launch overhead is proportionally largest for small-step workloads \u2014 so multi-process CPU training is the practical default'.",
+   "severity": "minor"
+  },
+  {
+   "index": 93,
+   "sentence": "Halite IV (1,139 teams, 2-second turns): top 4 were all non-ML; the ML bots finished 5th and 8th, the latter needing 5\u201320 hours on a strong consumer GPU and a 120 GB dataset for its imitation-learning model [[github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl]][[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]].",
+   "note_id": "github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl",
+   "numbers": [
+    "1,139",
+    "2",
+    "4",
+    "5",
+    "8",
+    "5",
+    "20",
+    "120"
+   ],
+   "problem": "The cited note states 'In a field of 1143 teams, we placed 8th' \u2014 the sentence's 1,139 conflicts with the cited source (1,139 traces to the 0zeta note summary / kaggle-solutions instead). '2-second turns' is not stated in the cited Halite IV note (it traces to the Halite III note, lnmangione). The 5\u201320h/120GB and ML-bots-5th-8th claims are supported.",
+   "suggested_fix": "Align the team count with the cited note (1,143) or swap the citation to the 0zeta/kaggle-solutions figure; source '2-second turns' to the Halite III note or drop it.",
+   "severity": "minor"
+  },
+  {
+   "index": 94,
+   "sentence": "Halite IV (1,139 teams, 2-second turns): top 4 were all non-ML; the ML bots finished 5th and 8th, the latter needing 5\u201320 hours on a strong consumer GPU and a 120 GB dataset for its imitation-learning model [[github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl]][[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]].",
+   "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+   "numbers": [
+    "1,139",
+    "2",
+    "4",
+    "5",
+    "8",
+    "5",
+    "20",
+    "120"
+   ],
+   "problem": "The cited 0zeta note supports 1,139 teams (summary) and the non-ML top-4, but contains none of the ML-bot facts (5th/8th finishes, 5\u201320h training, 120GB dataset, 2-second turns) \u2014 those are in the co-cited digitalspecialists note (which itself says 1,143 teams). '2-second turns' appears in neither Halite IV note.",
+   "suggested_fix": "Split the citation: keep [[github-0zeta...]] for the 1,139-team/non-ML-top-4 claim; the ML-bot and turns figures belong to [[github-digitalspecialists...]] (with 1,143 or a single consistent team count).",
+   "severity": "minor"
+  },
+  {
+   "index": 102,
+   "sentence": "**Kore 2022 (469 teams)** \u2014 rule-based 4th with RL explicitly dropped, winning on numpy vectorization, precomputed routes, and caching under a 3-second cap [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]].",
+   "note_id": "github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2",
+   "numbers": [
+    "469",
+    "4",
+    "3"
+   ],
+   "problem": "The 469-team count is not in the cited note (it traces to kaggle-solutions.md: 'Kore 2022 had 469 teams'); the qihuazhong note itself never states team count. All other claims (rule-based 4th, RL 'dropped and not used', numpy vectorization, precomputed routes, LRU caching, 3 seconds/step) are supported.",
+   "suggested_fix": "Co-cite [[kaggle-solutions]] for the team count or drop the parenthetical.",
+   "severity": "minor"
+  },
+  {
+   "index": 103,
+   "sentence": "**ConnectX** \u2014 the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta \u2014 \"No one appears to be using MCTS\" \u2014 and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]].",
+   "note_id": "connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu",
+   "numbers": [
+    "1",
+    "2"
+   ],
+   "problem": "'~1-second moves' is contradicted by the cited note itself: actTimeout is 2 seconds per move ('2 seconds per move is plenty for alpha-beta'; config actTimeout: 2). The minimax/alpha-beta claim and the 'No one appears to be using MCTS' quote are verbatim supported.",
+   "suggested_fix": "Change '~1-second moves' to '~2-second moves'.",
+   "severity": "minor"
+  },
+  {
+   "index": 104,
+   "sentence": "**ConnectX** \u2014 the same envelope class (small board, ~1-second moves, CPU): public top repos are minimax/alpha-beta \u2014 \"No one appears to be using MCTS\" \u2014 and no pure-RL winner exists [[connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu]][[connect-four-bot-for-kaggle-connectx-article]].",
+   "note_id": "connect-four-bot-for-kaggle-connectx-article",
+   "numbers": [
+    "1",
+    "2"
+   ],
+   "problem": "Same as pair 103: the cited connect-four article states the per-turn limit as '2-second per-turn limit'. Also the 'no pure-RL winner exists' claim is not established by either cited note (the gen2 analysis's leaderboard is inaccessible \u2014 'Cannot access without JavaScript rendering' \u2014 and its top-10 table lists RL-involving hybrids).",
+   "suggested_fix": "Change to '~2-second moves'; soften 'no pure-RL winner exists' to 'no documented pure-RL winner in the public repos examined'.",
+   "severity": "minor"
+  },
+  {
+   "index": 111,
+   "sentence": "**Orbit Wars (2026, 4,730 teams)** \u2014 the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]].",
+   "note_id": "1st-place-solution-scaling-reinforcement-learnin",
+   "numbers": [
+    "2026",
+    "4,730",
+    "1",
+    "200",
+    "15",
+    "2,400",
+    "8",
+    "4",
+    "1",
+    "100"
+   ],
+   "problem": "The 4,730-team count appears in no vault note (checked: only the final report itself contains '4,730'; the 1st-place note never states team count). All other figures (200M params, 15B steps, ~2,400 B200-hours, int8 + 4-bit quantization, 1-second CPU, 100 MiB) are supported by the cited note.",
+   "suggested_fix": "Delete the team count or source it from a competition-page note if one exists; otherwise write 'Orbit Wars (2026)'.",
+   "severity": "minor"
+  },
+  {
+   "index": 112,
+   "sentence": "**Orbit Wars (2026, 4,730 teams)** \u2014 the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]]. 13th = ~13B samples, ~100 hours on a rented B200 at ~36k samples/s, ~$630 [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+   "numbers": [
+    "2026",
+    "4,730",
+    "13",
+    "13",
+    "100",
+    "36",
+    "630"
+   ],
+   "problem": "The 4,730-team count appears in no vault note (only the report itself). The rank-13 figures in this note's scope are fully supported (13B samples, ~100 h, ~36k SPS, ~$630, rank 13).",
+   "suggested_fix": "Delete '4,730 teams' or source it.",
+   "severity": "minor"
+  },
+  {
+   "index": 113,
+   "sentence": "**Orbit Wars (2026, 4,730 teams)** \u2014 the genuine counter-case and the most important footnote story in the record. 1st = a 200M-parameter transformer, 15 billion self-play steps, ~2,400 B200-hours, with int8 and 4-bit quantization to survive the 1-second CPU and 100 MiB caps [[1st-place-solution-scaling-reinforcement-learnin]]. 13th = ~13B samples, ~100 hours on a rented B200 at ~36k samples/s, ~$630 [[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]][[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "2026",
+    "4,730",
+    "13",
+    "100",
+    "36",
+    "630"
+   ],
+   "problem": "The 4,730-team count appears in no vault note; the cited interim-rl note contains none of the Orbit Wars figures (200M/15B/2,400h/13B/100h/36k/$630) \u2014 those trace to the 1st-place and yijieyuan notes which are co-cited within the sentence, so the binding failure is limited to the 4,730 count.",
+   "suggested_fix": "Delete '4,730 teams' or source it from a competition-page note.",
+   "severity": "minor"
+  },
+  {
+   "index": 122,
+   "sentence": "Memory is a non-constraint for anything in this report (a \u22645M-parameter net is a few MB; precomputed DP tables are trivial) [[interim-search-under-one-second]].",
+   "note_id": "interim-search-under-one-second",
+   "numbers": [
+    "5"
+   ],
+   "problem": "The \u22645M-parameter ceiling is not in the cited note; it traces to interim-imitation-warmstart-value ('a small network (\u22645M params, few MB) is trivially compliant'). The cited interim-search note does not discuss model size.",
+   "suggested_fix": "Co-cite [[interim-imitation-warmstart-value]] for the \u22645M-parameter claim.",
+   "severity": "minor"
+  },
+  {
+   "index": 66,
+   "sentence": "Third, the problem structure is an engineering cost, not a wall: the compound ordered action space needs the three-head masked autoregressive decode the draft itself specifies in Section 4 \u2014 the exact recipe MimicBot used to win Bot Bowl III with 8,117 actions and ~1,050 branching on a low-end CPU [[journal-of-machine-learning-research-1-2021-1-48]].",
+   "note_id": "journal-of-machine-learning-research-1-2021-1-48",
+   "numbers": [
+    "8,117",
+    "1,050"
+   ],
+   "problem": "The load-bearing numbers (8,117 actions, \u22481050 branching, low-end CPU, masking) are supported by the cited MimicBot paper. But 'the exact recipe MimicBot used' overstates: MimicBot uses a single masked action head (softmax over the 8,117-action space with \u2212\u221e masking), not the report's three-head autoregressive decode from Section 4. The sentence conflates the report's own design with MimicBot's.",
+   "suggested_fix": "Reword to 'the same masked-action-space pattern MimicBot used to win Bot Bowl III (8,117 actions, ~1,050 branching, low-end CPU)'.",
+   "severity": "minor"
+  },
+  {
+   "index": 9,
+   "sentence": "Town demand alone drains wheat at 1.7T, strawberry at 5.5T, milk at 3.5T, wool at 3.7T, and melon at only 0.47T per season (carrot 1.07T, tomato 2.05T, egg 0.80T; T = one 5\u00d75 field's season production) [[interim-self-play-value-under-market-coupling]].",
+   "note_id": "interim-self-play-value-under-market-coupling",
+   "numbers": [
+    "1.7",
+    "5.5",
+    "3.5",
+    "3.7",
+    "0.47",
+    "1.07",
+    "2.05",
+    "0.80",
+    "5",
+    "5"
+   ],
+   "problem": "All drain figures trace exactly to the cited note's measured table (1.70/5.54/3.51/3.73/0.47/1.07/2.05/0.80T). But the parenthetical definition 'T = one 5\u00d75 field's season production' mis-states the source: the env README and the interim define T as production of one 5\u00d75 field over a 24-day window, deliberately shorter than the 30-day season. The drain is measured per season using that 24-day T.",
+   "suggested_fix": "Change the parenthetical to 'T = one 5\u00d75 field's 24-day production capacity (per the env's pricing model)'.",
+   "severity": "minor"
+  },
+  {
+   "index": 185,
+   "sentence": "The one competition built around this exact constraint \u2014 MineRL 2019, with a 4M-interaction-step cap \u2014 produced the same verdict empirically: the sample cap drove the winning meta to imitation from human demonstrations plus fine-tuning, not RL from scratch.",
+   "note_id": "proceedings-of-machine-learning-research-1112-2020",
+   "numbers": [
+    "4M"
+   ],
+   "problem": "Number error. The cited MineRL 2019 retrospective states the Round-2 sample budget as 'a strict environment step budget of 8 million samples' / 'strict environment sample limit of 8 million frames (or roughly 110 hours of in-game interactions)'. The report's '4M-interaction-step cap' does not trace to the source; the sibling interim (interim-rl-feasibility-vs-heuristics-on-mac-3) also records 8M. Qualitative claim (winning meta used human demonstrations + RL, 7/9 top teams used human data) is supported.",
+   "suggested_fix": "Change '4M-interaction-step cap' to '8M-interaction-step cap' (the source's Round-2 budget; 144h wall-clock also in the note).",
+   "severity": "critical"
+  },
+  {
+   "index": 138,
+   "sentence": "MPS is usable but marginal: independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead that bite worst for small-step workloads \u2014 exactly this regime \u2014 so multi-process CPU training is the practical default.",
+   "note_id": "profiling-apple-silicon-performance-for-ml-training",
+   "numbers": [
+    "3"
+   ],
+   "problem": "Mischaracterizes the cited source in the operative direction. The profiling note (arXiv 2501.14925) attributes the Apple-vs-NVIDIA gap to page faults, power consumption, and kernel-launch time for large-model LLM training; its BLAS benchmarks show small-shape kernels (matrix-vector, vector-Jacobian) benchmark at parity \u2014 'MLX even outperforms CUDA in some cases' \u2014 and its recommendation is that models much smaller than a single GPU run fine on Apple hardware. The report's claim that the overheads 'bite worst for small-step workloads \u2014 exactly this regime' inverts the source's finding. The sibling interim (interim-rl-feasibility-vs-heuristics-on-mac-3) itself reads the same note as 'does not apply to tiny policies'.",
+   "suggested_fix": "Repair the source characterization: 'independent profiling attributes the Apple-vs-NVIDIA gap to page faults, power, and kernel-launch overhead \u2014 for large-model training; small-shape kernels benchmark at parity \u2014 so the marginal-MPS verdict rests on measured per-call overhead for tiny policies [[interim-rl-feasibility-vs-heuristics-on-mac-3]] \u2014 multi-process CPU training is the practical default.'",
+   "severity": "major"
+  },
+  {
+   "index": 234,
+   "sentence": "The 55%/2\u03c3 bar matches the AlphaGo acceptance bar (\u226555% in 400 games \u2248 92% confidence \u2248 ~35 Elo), a touch stricter because submissions are scarce \u2014 plus a per-seed tail control with in-competition precedent (alpeshkumar9's G3: no seed loses by more than ~20% of the opponent's bank to any pool member).",
+   "note_id": "interim-evaluation-protocol-under-noise",
+   "numbers": [
+    "55",
+    "400",
+    "92",
+    "35",
+    "20"
+   ],
+   "problem": "Citation gap: the AlphaGo-bar portion (55%/400 games \u2248 92% confidence \u2248 ~35 Elo; 'a touch stricter because submissions are scarce') is in the interim note, but the 'alpeshkumar9's G3' tail-control claim appears nowhere in interim-evaluation-protocol-under-noise (grep: 0 hits). It traces to github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co ('G3 measures robustness (no seed loses by >20% margin to the adversary)').",
+   "suggested_fix": "Add the citation to the in-competition precedent: '...to any pool member [[github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co]]' (or swap that sentence's tail to cite the alpeshkumar9 note directly).",
+   "severity": "minor"
+  },
+  {
+   "index": 252,
+   "sentence": "**A note on power.** The binomial table is brutal near 50%: detecting a true 51.4% win rate at 2\u03c3 needs ~9,658 unpaired games; CRN pairing and the seed-level sign test shrink this dramatically, so the loop targets Elo-scale moves (\u226520 Elo \u2248 53.6% \u2248 ~1,500 unpaired games, ~19 min at 1.36 ep/s, less under CRN) and deliberately does not chase ~10-Elo micro-optimizations.",
+   "note_id": "elo-ratings-for-large-tournaments-of",
+   "numbers": [
+    "51.4",
+    "2",
+    "9658",
+    "20",
+    "53.6",
+    "1500",
+    "19",
+    "1.36",
+    "10"
+   ],
+   "problem": "Number conflation vs the cited Wise Table 5. 51.4% \u2192 9,658 @2\u03c3 is the 10-Elo row (correct); but 53.59% and 1,546 games @2\u03c3 are the 25-Elo row \u2014 20 Elo corresponds to ~52.9% win rate, not 53.6%. The sentence '\u226520 Elo \u2248 53.6% \u2248 ~1,500' fuses the 20-Elo threshold with the 25-Elo row's win rate and sample size. ('~1,500' and '~19 min' are correct for the 25-Elo row; the interim note inherits the same conflation.)",
+   "suggested_fix": "Change '\u226520 Elo \u2248 53.6%' to '\u226525 Elo \u2248 53.6%' (Wise Table 5 row: 25-point advantage \u2192 53.59% \u2192 1,546 games @2\u03c3), or restate as '\u226520 Elo \u2248 52.9%'. Keep '~1,500 unpaired games, ~19 min at 1.36 ep/s'.",
+   "severity": "minor"
+  },
+  {
+   "index": 218,
+   "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first \u2014 the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism \u2014 or BC\u2192league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2\u03c3, across three independent training seeds.",
+   "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+   "numbers": [
+    "400",
+    "55",
+    "2",
+    "3"
+   ],
+   "problem": "Attribution drift on 'the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism'. The Evo-Sparrow paper (2508.07522) evaluates each CMA-ES candidate by playing 200 games against two rule-based opponents (its stated noise control) \u2014 it does not describe greedy-argmax evaluation, and the interim (interim-blackbox-optimizer-and-fitness) explicitly notes 'No CRN used \u2014 200 games/candidate was their noise control'. Greedy-argmax evaluation to restore determinism is the report's own design, presented as part of the cited pattern. The rest (CMA-ES on ~34k-param policy weights) is supported.",
+   "suggested_fix": "Separate the attribution: '\u2014 the Evo-Sparrow pattern (CMA-ES over a ~34k-param policy, 200 games/candidate as its noise control), adapted here with greedy-argmax evaluation to restore seed-level determinism \u2014'.",
+   "severity": "minor"
+  },
+  {
+   "index": 219,
+   "sentence": "The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint, and its promotion decision is the **equal-budget head-to-head**: the strongest learned candidate (BC-warm-started; CMA-ES-on-weights on a small policy first \u2014 the Evo-Sparrow pattern, greedy-argmax evaluated to restore seed-level determinism \u2014 or BC\u2192league PPO at network scale) against the Phase-3 search champion on mirrored-CRN evaluation at S=400, 55%/2\u03c3, across three independent training seeds.",
+   "note_id": "interim-evaluation-protocol-under-noise",
+   "numbers": [
+    "400",
+    "55",
+    "2",
+    "3"
+   ],
+   "problem": "Citation gap: 'across three independent training seeds' does not appear in interim-evaluation-protocol-under-noise; it traces to interim-rl-feasibility-vs-heuristics-on-mac-3 (mind-changer 2: 'if RL wins >=55% reliably across 3 independent runs'). S=400, 55%/2\u03c3, mirrored-CRN are supported by the interim note.",
+   "suggested_fix": "Append the citation: '...across three independent training seeds [[interim-rl-feasibility-vs-heuristics-on-mac-3]]'.",
+   "severity": "minor"
+  },
+  {
+   "index": 167,
+   "sentence": "5. **Conditional learned branch** \u2014 a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern, evaluated with greedy argmax actions to restore seed-level determinism) at \u2264~34k parameters, or BC\u2192league PPO as the scale-up path if the BC+league infrastructure is built anyway; trained inside a diverse league; promoted only by the equal-budget head-to-head \u2014 the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]]; FarmGym is the active Inria platform for the same class [[github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni]].",
+   "note_id": "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+   "numbers": [
+    "34",
+    "5"
+   ],
+   "problem": "Same attribution drift as index 218: 'evaluated with greedy argmax actions to restore seed-level determinism' is presented as part of the Evo-Sparrow pattern, but the paper's noise control is 200 games/candidate, not greedy-argmax evaluation. '\u2264~34k parameters' is supported (\u224834,000 LSTM weights). The gym-DSSAT and FarmGym clauses are supported by their cited notes (issn-0249-6399: RL matches/beats expert at daily granularity with GPU-cluster compute footnote; farm-gym: active Inria platform).",
+   "suggested_fix": "Rephrase to 'CMA-ES-on-weights (Evo-Sparrow pattern \u2014 ~34k-param policy, 200 games/candidate noise control \u2014 here with greedy-argmax evaluation to restore seed-level determinism)'.",
+   "severity": "minor"
+  },
+  {
+   "index": 176,
+   "sentence": "What is rejected is the *primary* slot: every RL win in this family carries a compute footnote \u2014 15B steps / 2,400 B200-hours (Orbit Wars 1st), 13B samples / ~100 h on a B200 (13th), 16,384-instance JAX envs (Lux S2/S3) \u2014 and the measured 774\u2013982 steps/s puts those regimes two to three orders of magnitude out of reach, while the one envelope-based reason RL beat heuristics there (heuristics too slow at inference) is inverted here by a ~1.1 ms forward model.",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "15",
+    "2400",
+    "13",
+    "100",
+    "16384",
+    "774",
+    "982",
+    "1.1"
+   ],
+   "problem": "Number-trace split within the cited note: interim-rl-feasibility-vs-heuristics-on-mac-3 reports 774\u2013892 steps/s (best 973); the '982' figure comes from the sibling interim-evaluation-protocol-under-noise ('982 env steps/s \u2248 1.36 episodes/s', a trivial-agent benchmark). All other numbers (15B/2,400 B200-hours; 13B samples/~100 h; 16,384; ~1.1 ms) trace correctly across the three cited notes.",
+   "suggested_fix": "Either add the sibling citation ('[[interim-evaluation-protocol-under-noise]]') alongside 774\u2013982, or restrict to the rl-feasibility measurement: 'the measured 774\u2013892 steps/s (best 973)'.",
+   "severity": "minor"
+  },
+  {
+   "index": 154,
+   "sentence": "Evidence: Halite IV 4th, Kore 2022 4th, Lux S2 top-4%, Santa, ConnectX minimax, the 100%-heuristic live field.",
+   "note_id": "github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c",
+   "numbers": [
+    "4",
+    "4",
+    "4"
+   ],
+   "problem": "Evidence-list items not covered by the cited notes. The three cited notes support: 'Halite IV 4th' (0Zeta repo: 4th place, 100% rule-based, EA tuning dropped) \u2713; 'Lux S2 top-4%' (AdamSlay: 23rd/637, top 4%, zero ML) \u2713; 'the 100%-heuristic live field' (kenkenkengo0421: heuristic-only Kaggriculture repo with ladder scores) \u2713. 'Kore 2022 4th', 'Santa', and 'ConnectX minimax' appear in none of the three cited notes (they trace to other vault notes: github-qihuazhongkore-2022..., kaggle-santa-2025-..., connect-four-bot-for-kaggle-connectx-article).",
+   "suggested_fix": "Add the missing citations: 'Kore 2022 4th [[github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2]], Santa [[kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu]], ConnectX minimax [[connect-four-bot-for-kaggle-connectx-article]]' \u2014 or trim the sentence to what the three cited notes support.",
+   "severity": "minor"
+  },
+  {
+   "index": 145,
+   "sentence": "Priced honestly: a rewrite is days-to-weeks of engineering with a parity-testing burden (parity-check against the stock env on 1,000+ episodes), and it only pays if the learned branch is exercised \u2014 at 100\u00d7 throughput a 100M-step PPO run drops from ~11\u201334 h to minutes.",
+   "note_id": "interim-rl-feasibility-vs-heuristics-on-mac-3",
+   "numbers": [
+    "1000",
+    "100",
+    "100",
+    "11",
+    "34"
+   ],
+   "problem": "Citation drift on 'parity-check against the stock env on 1,000+ episodes': the 1,000+ episode parity-check number is not in interim-rl-feasibility-vs-heuristics-on-mac-3; it traces to interim-search-under-one-second (mind-changer 1: 'validated exact against the env on 1,000+ random episodes'). The 100M \u2192 ~11\u201334 h budget and the 100\u00d7 arithmetic trace correctly (11\u201334 h / 100 \u2248 7\u201320 min).",
+   "suggested_fix": "Append the citation: '...parity-check against the stock env on 1,000+ episodes [[interim-search-under-one-second]]'.",
+   "severity": "minor"
+  },
+  {
+   "index": 225,
+   "sentence": "If a JAX/MLX rewrite pilot (priced at a fixed number of days, parity-checked on 1,000+ random episodes) shows \u22655\u00d7, adopt it and scale the budget.",
+   "note_id": "craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning",
+   "numbers": [
+    "1000",
+    "5"
+   ],
+   "problem": "Citation drift: neither cited note contains the 'parity-checked on 1,000+ random episodes' number \u2014 Craftax supports the JAX-speedup premise (250\u00d7 / 257\u00d7 vs Crafter) and the MLX note supports >1M steps/s on Apple Silicon; the 1,000+ episode exactness-validation number traces to interim-search-under-one-second (mind-changer 1: 'validated exact against the env on 1,000+ random episodes'). The '\u22655\u00d7' adoption threshold is the report's design choice (consistent with, but not stated by, the sources).",
+   "suggested_fix": "Append citation: '...parity-checked on 1,000+ random episodes [[interim-search-under-one-second]] shows \u22655\u00d7, adopt it...'.",
+   "severity": "minor"
+  }
+ ]
+}

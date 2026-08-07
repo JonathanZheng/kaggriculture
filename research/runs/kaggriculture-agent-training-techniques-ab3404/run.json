@@ -1,0 +1,117 @@
+{
+  "manifest_version": 1,
+  "vault_tag": "kaggriculture-agent-training-techniques-ab3404",
+  "profile": "full",
+  "profile_steps": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+  ],
+  "status": "done",
+  "started_at": "2026-08-06T16:32:54.507285+00:00",
+  "updated_at": "2026-08-06T19:42:54.819646+00:00",
+  "budget_usd": null,
+  "blocked_on": null,
+  "steps": {
+    "1": {
+      "status": "done",
+      "started_at": "2026-08-06T16:34:14.416835+00:00",
+      "finished_at": "2026-08-06T16:36:58.204673+00:00"
+    },
+    "2": {
+      "status": "done",
+      "started_at": "2026-08-06T16:36:58.368975+00:00",
+      "finished_at": "2026-08-06T17:24:58.579810+00:00"
+    },
+    "3": {
+      "status": "done",
+      "finished_at": "2026-08-06T17:26:33.451464+00:00"
+    },
+    "4": {
+      "status": "done",
+      "finished_at": "2026-08-06T17:32:53.501024+00:00"
+    },
+    "5": {
+      "status": "done",
+      "finished_at": "2026-08-06T17:43:39.863976+00:00"
+    },
+    "6": {
+      "status": "done",
+      "finished_at": "2026-08-06T17:44:29.325688+00:00"
+    },
+    "7": {
+      "status": "done",
+      "finished_at": "2026-08-06T17:50:44.675134+00:00"
+    },
+    "8": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:03:17.939874+00:00"
+    },
+    "9": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:04:22.260439+00:00"
+    },
+    "10": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:28:12.862589+00:00"
+    },
+    "11": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:49:32.354526+00:00"
+    },
+    "12": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:57:30.389069+00:00"
+    },
+    "13": {
+      "status": "done",
+      "finished_at": "2026-08-06T18:57:46.854095+00:00"
+    },
+    "14": {
+      "status": "done",
+      "finished_at": "2026-08-06T19:10:16.061778+00:00"
+    },
+    "14.5": {
+      "status": "done",
+      "finished_at": "2026-08-06T19:26:24.066868+00:00"
+    },
+    "15": {
+      "status": "done",
+      "finished_at": "2026-08-06T19:33:34.662744+00:00"
+    },
+    "16": {
+      "status": "done",
+      "finished_at": "2026-08-06T19:40:47.217531+00:00"
+    }
+  },
+  "chapters": {},
+  "spend": {
+    "estimated_usd": 0.0,
+    "sources_fetched": 0,
+    "notes_written": 0,
+    "agents_spawned": 0
+  },
+  "levers": {
+    "register": "analyze",
+    "inference_depth": "deep",
+    "domain_notes": "Sourcing runs on two legs that must be weighted differently. Leg one is academic: arXiv cs.LG / cs.AI / cs.NE, Semantic Scholar and OpenAlex citation chains for the canonical method papers (PPO, MuZero, CMA-ES, MCTS surveys, behavior cloning and DAgger, rolling horizon evolutionary algorithms). Leg two is practitioner gray literature, and for the decisive question of what actually wins it outranks leg one: Kaggle competition writeups and forum threads, public winning-agent repositories on GitHub, and postmortems from Halite, Lux AI, Kore Fleets, and Hungry Geese. Evidence norm: a documented competition placement with a public repository and a stated compute budget beats a paper's benchmark claim, because published RL results are almost never optimized for a 1 second CPU-only action budget. Whenever citing a paper as evidence that a method is feasible here, check and report its compute footnote (env steps, wall clock, hardware); papers that assume GPU fleets and hundreds of millions of environment steps are evidence about the method, not evidence about feasibility on a single Mac. Recency: core method papers are stable and 2015 onward remains canonical, but competition evidence should skew recent (Lux AI S2 and S3, Kore 2022 onward) since tooling and baselines moved. Also seek adversarial sources explicitly: critiques of deep RL sample efficiency, reports of heuristics beating learned policies in constrained competitions, and negative results on MCTS under tight time budgets."
+  },
+  "verify": {
+    "passed": true,
+    "at": "2026-08-06T19:42:54.818945+00:00",
+    "failed_checks": []
+  }
+}

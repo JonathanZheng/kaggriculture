@@ -1,0 +1,30 @@
+[
+{
+  "claim": "The official Lux AI Season 3 environment README states its throughput scales via JAX CPU-based batch parallelism and further via GPU/TPU, and ships a benchmark tool designed around running 16,384 parallel environment instances.",
+  "stance": "refutes",
+  "stance_target": "Lux S2/S3 RL training results are representative of what is achievable on a single-threaded pure-Python simulator like Kaggriculture's",
+  "evidence_type": "empirical",
+  "scope_conditions": "Lux AI Season 3 (NeurIPS 2024) official engine",
+  "quoted_support": "Jax will already provide some decent CPU based parallelization for batch running the environment. A GPU or TPU however can increase the environment throughput much more however. ... python Lux-Design-S3/src/tests/benchmark_env.py -n 16384 -t 5 # 16384 envs, 5 trials each test",
+  "numbers": ["16384 parallel environments", "5 trials"],
+  "entities": ["Lux AI Season 3", "JAX", "GPU", "TPU"],
+  "time_period": "2024",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season"
+},
+{
+  "claim": "Lux AI Season 3 introduces partial observability and a best-of-5 meta-learning match series against the same opponent, a structural feature closer to Kaggriculture's information asymmetry than S2's full-information setting.",
+  "stance": "neutral",
+  "stance_target": "which Lux season is the closer structural analog to Kaggriculture's partial-observability coupling",
+  "evidence_type": "empirical",
+  "scope_conditions": "Lux AI Season 3 rules",
+  "quoted_support": "Unique to this season is the introduction of partial observability and meta-learning style competition. A game against an opponent is won when the team wins a best of 5 match series where each match uses the same randomized map and game parameters.",
+  "numbers": ["best of 5 match series"],
+  "entities": ["Lux AI Season 3"],
+  "time_period": "2024",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season"
+}
+]

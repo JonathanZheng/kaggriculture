@@ -1,0 +1,72 @@
+[
+  {
+    "claim": "GVGAI's standard real-time decision budget for RHEA and MCTS agents is 40ms per game tick, operationalized in experiments as a fixed 1000 Forward Model calls per tick for reproducibility across machines.",
+    "stance": "neutral",
+    "stance_target": "typical forward-model call budget for real-time search agents",
+    "evidence_type": "empirical",
+    "scope_conditions": "GVGAI framework, single-threaded Java agents on E5645 CPU core",
+    "quoted_support": "The budget for all agents was set as 1000 Forward Model calls instead of time limits (which averages as the equivalent of 40ms in our tests), in order for the experiments to be consistent and replicable across different machines.",
+    "numbers": ["40ms per tick", "1000 forward model calls per tick", "2000 max game ticks", "50 game ticks average fastest game"],
+    "entities": ["RHEA", "GVGAI", "Forward Model"],
+    "time_period": "2020",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2"
+  },
+  {
+    "claim": "Under insufficient tuning, RHEA with poorly chosen parameters can be outperformed by pure Random Search at the same forward-model call budget.",
+    "stance": "supports",
+    "stance_target": "search budget and parameterization determine RHEA's competitiveness more than the algorithm class itself",
+    "evidence_type": "empirical",
+    "scope_conditions": "20 GVGAI games, NTBEA-tuned parameter sweep",
+    "quoted_support": "the higher the parameter values (even reaching the extreme of Random Search), the better RHEA performs across several games; this work further highlights an increase in performance with the increase of the available budget and correspondingly higher parameter values.",
+    "numbers": ["20 games tested"],
+    "entities": ["RHEA", "Random Search", "NTBEA"],
+    "time_period": "2020",
+    "region": null,
+    "confidence": "medium",
+    "source_note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2"
+  },
+  {
+    "claim": "MCTS-seeded RHEA initialization spends half of the per-tick thinking budget running MCTS, then greedily extracts an action sequence from the partially-built tree (capping the path when a node has fewer than 3 visits and filling remaining actions randomly) to seed RHEA's first individual.",
+    "stance": "neutral",
+    "stance_target": "hybrid MCTS+RHEA seeding mechanics",
+    "evidence_type": "theoretical",
+    "scope_conditions": "GVGAI hybrid agent design",
+    "quoted_support": "For initialisation of a RHEA population, MCTS is run for half of the entire thinking budget of the agent (leaving half available for evolution), and the first individual is selected by greedily traversing the tree created.",
+    "numbers": ["3 visits threshold", "half budget split"],
+    "entities": ["MCTS", "RHEA"],
+    "time_period": "2020",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2"
+  },
+  {
+    "claim": "RHEA has been shown in prior work to outperform MCTS in multiple GVGAI games in some configurations, but other modification combinations lead to significantly worse results than vanilla RHEA or MCTS.",
+    "stance": "supports",
+    "stance_target": "RHEA can beat MCTS at equal real-time budget, but only with careful configuration",
+    "evidence_type": "empirical",
+    "scope_conditions": "GVGAI game corpus",
+    "quoted_support": "RHEA has been shown to outperform MCTS in multiple games in some of its variations, while other combinations of modifications led to significantly worse results.",
+    "numbers": [],
+    "entities": ["RHEA", "MCTS"],
+    "time_period": "2020",
+    "region": null,
+    "confidence": "medium",
+    "source_note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2"
+  },
+  {
+    "claim": "NTBEA-based parameter tuning of RHEA per game took between 43 hours and 6 days on a single E5645 CPU core with 3GB JVM heap, including final configuration testing.",
+    "stance": "neutral",
+    "stance_target": "compute cost of parameter search over heuristic/evolutionary policies",
+    "evidence_type": "empirical",
+    "scope_conditions": "per-game tuning runs, single-core CPU",
+    "quoted_support": "The runs took between 43 hours and 6 days to complete, including NTBEA tuning and final configuration testing.",
+    "numbers": ["43 hours", "6 days", "1 CPU core", "3GB RAM"],
+    "entities": ["NTBEA", "RHEA"],
+    "time_period": "2020",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2"
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "findings": [
+    {
+      "id": "instruction-01",
+      "severity": "major",
+      "draft_quote": "### Deep reinforcement learning (PPO and relatives) ... The critique literature agrees: Irpan's conditions for RL success — near-unbounded cheap experience, simplified scope, clean reward, built-in self-play structure — are each violated or inverted here",
+      "problem": "The subsection covers PPO, DQN (via the Halite III result), MuZero-family, and offline RL, but none of the other named relatives in the decomposition's Deep RL entity are ever evaluated by name: recurrent PPO (the standard partial-observability answer, directly relevant to SQ13), A2C/A3C and IMPALA (the CPU-parallel members of the family, directly relevant to the Mac-only constraint), SAC, and the DQN-family/R2D2 variants. The query verbatim asks for 'deep reinforcement learning (PPO and relatives)', and the decomposition lists these as required sub_entities. The family verdict ('structurally disadvantaged') is left exposed: a reader can object that the relatives with the best CPU story (A3C, IMPALA) or the best POMDP story (recurrent PPO) were never examined.",
+      "requirement": "entities[Deep reinforcement learning].sub_entities (recurrent PPO, A2C and A3C, IMPALA, DQN family and R2D2, SAC); SQ5; SQ9; SQ13",
+      "suggested_edit": "In the deep RL subsection (after the Evo-Sparrow/CMA-ES-vs-PPO tension), add one compact sweep sentence naming and disposing of the relatives, e.g.: 'The remaining relatives change nothing. A3C and IMPALA exist to parallelize rollout workers across many CPU cores — on 8–10 Mac cores with a 1.1 ms env they buy little; recurrent PPO answers partial observability, which is here measured-strategically-irrelevant; SAC and R2D2 are more sample-hungry value-based variants that inherit the PPO verdict at worse sample efficiency.'"
+    },
+    {
+      "id": "instruction-02",
+      "severity": "major",
+      "draft_quote": "a torch PPO update costs 1.5–2.2 ms and an MLP forward 0.019–0.04 ms against ~1.1 ms per sim step ... A raw environment step costs 0.54–0.63 ms; a full 24-step rest-of-day rollout costs about 13 ms",
+      "problem": "The load-bearing measured quantity is quoted two incompatible ways with no reconciliation: '~1.1 ms per sim step' (lines 53, 55, 63, 112) versus 'raw environment step costs 0.54–0.63 ms' and 'a full 24-step rest-of-day rollout costs about 13 ms' (lines 11, 85; 24 × 0.54 = 13.0, but 24 × 1.1 = 26.4). The 1-second budget arithmetic (~600–800 steps, ~30–50 day-rollouts per turn, §2/§4) derives from the raw figure while the RL comparative-advantage inversion (§2, §5) rests on the 1.1 ms figure. The two can both be true only if 1.1 ms is the learner-loop per-step cost (observation encoding + action decode + step), which the interim source states but the draft never says. A reader hits the contradiction at the exact hinge of the whole argument (SQ8 rollouts-bought arithmetic, SQ16 perfect-model calculus).",
+      "requirement": "SQ8 (how many forward-model rollouts does 1s buy); SQ16; scope_condition: perfect forward model",
+      "suggested_edit": "At line 11, append a reconciliation clause to the step-cost sentence, e.g.: 'In the RL learner loop the per-step cost rises to ~1.1 ms once observation encoding and action decoding are included ([[interim-rl-feasibility-vs-heuristics-on-mac-3]]), which is the figure used in the deep-RL section.'"
+    },
+    {
+      "id": "instruction-03",
+      "severity": "minor",
+      "draft_quote": "A 1-second turn buys ~1,200–1,600 forward steps (derated ~2×: ~600–800, ~30–50 day-rollouts), so per-turn tree search gets ~50–66 depth-24 simulations against branching 10–100 — statistically empty at 720 turns of depth — and the deterministic model makes MCTS's sampling redundant",
+      "problem": "The rollout-planning subsection evaluates MCTS, RHEA, and beam search by name, but never names the fourth decomposition sub-entity, 'flat Monte Carlo rollout' — even though the endorsed day-rollout candidate evaluation is substantively flat MC, and the per-turn flat-MC option is exactly what the '~50–66 depth-24 simulations' sentence is measuring. The family treatment is incomplete by one named variant, and the flat-MC verdict (statistically empty at per-turn granularity) is the very evidence for the day-granularity conclusion.",
+      "requirement": "entities[Forward-model rollout planning and MCTS variants].sub_entities (flat Monte Carlo rollout); SQ3",
+      "suggested_edit": "In the same paragraph, name the variant explicitly, e.g.: 'Flat Monte Carlo rollouts — the strongest per-turn variant at this budget — get the same ~50–66 depth-24 simulations and the same emptiness verdict; the deterministic model removes their one advantage over tree search (sampling to estimate a distribution).'"
+    },
+    {
+      "id": "instruction-04",
+      "severity": "minor",
+      "draft_quote": "naive supervised imitation compounds error as T²ε, a tight bound, and Kaggriculture episodes are 720 turns long",
+      "problem": "The imitation subsection names behavior cloning and learning-from-replays but never names DAgger, a decomposition sub-entity and the canonical cure for exactly the T²ε compounding bound the draft quotes. Either DAgger's interactive relabeling is evaluated and rejected (its label source would be the local perfect simulator's self-play — which exists), or its exclusion is unexplained, leaving the section's own anti-BC argument one step short.",
+      "requirement": "entities[Imitation learning and behavior cloning].sub_entities (DAgger); SQ4",
+      "suggested_edit": "Immediately after the T²ε sentence, add: 'DAgger-style interactive relabeling — the textbook cure — would require rolling the cloned policy against a strong opponent and relabeling, which is precisely the expensive online loop the BC harness exists to avoid; it is not worth its wall-clock here and is not part of the committed stack.'"
+    },
+    {
+      "id": "instruction-05",
+      "severity": "minor",
+      "draft_quote": "Bayesian optimization is built for evaluations costing minutes to hours (GP inference is cubic in N); a candidate batch here costs seconds",
+      "problem": "The parameter-search subsection names CMA-ES, OpenAI-ES, PBT, and BayesOpt but never names two decomposition sub-entities: genetic algorithms and random/grid search baselines. Random/grid search is the cheapest possible sanity anchor for the 10–50-knob regime (and the natural first-fit baseline for the CMA-ES claims), and GA is the standard 'why not a classic EA' question — both deserve one line so the family evaluation is complete before the CMA-ES commitment in §5.",
+      "requirement": "entities[Parameter search over heuristic policies].sub_entities (genetic algorithms, random and grid search baselines); SQ2",
+      "suggested_edit": "In the 'What loses in this family' sentence block, add: 'Random and grid search are the zero-cost first-fit baselines any tuning run should beat before claiming optimizer success; plain genetic algorithms sit in the same dimension regime as CMA-ES with weaker covariance adaptation and no advantage below ~50 parameters.'"
+    },
+    {
+      "id": "instruction-06",
+      "severity": "minor",
+      "draft_quote": "every top Orbit Wars pipeline used PPO, and no documented top-of-leaderboard CMA-ES-on-weights win exists in this competition family",
+      "problem": "This is an audited absence asserted without stating what was searched — precisely the provenance failure the deep-inference directive flags. The adjacent Hungry Geese paragraph models the right discipline ('Compute footnotes are login-walled — an audited absence' states the search target), but this claim does not say the scan covered the Halite/Lux/Kore/ConnectX/Santa/Orbit Wars writeups gathered in §3 plus the live Kaggriculture field scan, which is the evidence basis a reader must be able to check.",
+      "requirement": "levers.inference_depth (deep): audited absences must state what was searched; SQ21; entities[Prior Kaggle simulation competitions]",
+      "suggested_edit": "Append a scope clause: '...exists in this competition family — across the §3 postmortem corpus (Halite II–IV, Lux S1–S3, Kore, ConnectX, Hungry Geese, Santa 2015/2025, Orbit Wars), the 97-repo Kaggriculture scan, and the Evo-Sparrow writeup.'"
+    },
+    {
+      "id": "instruction-07",
+      "severity": "minor",
+      "draft_quote": "## Conclusion\n\nThe envelope rewards the techniques that exploit what the problem uniquely offers: a perfect forward model at ~1 ms per step, and a seed-deterministic evaluation channel. Those two facts promote tuned heuristics over trained policies, day-granular exact planning over per-turn tree search, and paired seed-controlled measurement over ladder watching.",
+      "problem": "A seventh H2 ('## Conclusion') appears after the eight required headings, and its content repeats the abstract's stack list and Section 8's closing synthesis nearly verbatim (the §8 close already states the same committed stack). The required heading list is exactly eight; the trailing section adds redundancy at the report's close rather than new content, and it re-quotes the '~1 ms per step' figure that finding instruction-02 flags as unreconciled.",
+      "requirement": "required_section_headings (exactly 8, verbatim); response_format: argumentative",
+      "suggested_edit": "Delete the '## Conclusion' section (lines 171–173); Section 8's final paragraph already performs the synthesis. If the scaffold mandates a conclusion, trim it to one sentence that adds a decision-rule the report has not already stated — e.g., the budget-split percentages — and re-derive it from the reconciled step cost."
+    }
+  ]
+}

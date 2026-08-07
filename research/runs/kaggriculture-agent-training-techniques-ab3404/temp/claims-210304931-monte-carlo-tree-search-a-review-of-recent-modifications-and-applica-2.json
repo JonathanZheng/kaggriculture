@@ -1,0 +1,72 @@
+[
+  {
+    "claim": "Real-time strategy games pose an extreme challenge to raw MCTS because their branching factor can reach roughly 10^50 (StarCraft), compared to approximately 35 for Chess and 180 for Go.",
+    "stance": "supports",
+    "stance_target": "vanilla MCTS degrades severely under large branching factors without abstraction",
+    "evidence_type": "theoretical",
+    "scope_conditions": "RTS games, citing Ontanon et al. 2013",
+    "quoted_support": "huge decision space - Starcraft ... with the branching factor about 10^50 or higher, whereas Chess about 35 and Go roughly 180.",
+    "numbers": ["10^50 StarCraft", "35 Chess", "180 Go"],
+    "entities": ["StarCraft", "Chess", "Go", "MCTS"],
+    "time_period": "2021 survey, citing 2013 estimate",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+  },
+  {
+    "claim": "Fixes for MCTS under large branching factors fall into three families: action reduction (scripts/options that bundle multiple primitive actions), UCT-alternatives that bias exploration toward promising actions (progressive bias, progressive widening/unpruning), and heavy/informed playouts using domain knowledge.",
+    "stance": "neutral",
+    "stance_target": "practical techniques to make MCTS tractable under combinatorial action spaces",
+    "evidence_type": "theoretical",
+    "scope_conditions": "post-2012 MCTS modification literature",
+    "quoted_support": "Most of the modifications can be divided into the three categories: Action Reduction ... Progressive Bias ... Progressive Widening.",
+    "numbers": [],
+    "entities": ["MCTS", "Option-MCTS", "Progressive Widening", "Progressive Bias"],
+    "time_period": "2021",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+  },
+  {
+    "claim": "Information Set MCTS (ISMCTS) builds tree nodes over information sets rather than single determinized game states, specifically to fix strategy fusion and suboptimal computational budget allocation that occur when naive Perfect Information Monte Carlo (PIMC) repeatedly determinizes hidden opponent state.",
+    "stance": "supports",
+    "stance_target": "principled technique for planning with hidden opponent state under a shared search budget",
+    "evidence_type": "theoretical",
+    "scope_conditions": "imperfect-information games, Cowling et al. 2012a",
+    "quoted_support": "Cowling et al. (2012a) propose Information Set MCTS (ISMCTS) to handle the determinization problems: strategy fusion and suboptimal computational budget allocation. ... Information sets bring all the statistics about moves in one tree, providing the use of the computational budget in the optimal way.",
+    "numbers": [],
+    "entities": ["ISMCTS", "PIMC", "Cowling"],
+    "time_period": "2021 survey, citing 2012 method",
+    "region": null,
+    "confidence": "high",
+    "source_note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+  },
+  {
+    "claim": "Shipped commercial real-time games predominantly rely on scripted/heuristic controllers (Behaviour Trees, Goal-Oriented Action Planning, Utility AI, Finite State Machines) rather than MCTS, because in-game AI is allotted only a fraction of a consumer machine's compute versus unconstrained research settings.",
+    "stance": "supports",
+    "stance_target": "heuristic/scripted policies remain dominant over tree search under tight real-world compute budgets",
+    "evidence_type": "expert-opinion",
+    "scope_conditions": "commercial real-time video games",
+    "quoted_support": "In commercial games, the AI module is allowed to use only a fraction of computational power of a single consumer-level machine ... The main reason for using them is the limited computational budget.",
+    "numbers": [],
+    "entities": ["Behaviour Trees", "GOAP", "Utility AI", "Finite State Machines"],
+    "time_period": "2021",
+    "region": null,
+    "confidence": "medium",
+    "source_note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+  },
+  {
+    "claim": "Option-MCTS (O-MCTS) searches over predefined multi-step 'options' that reach a subgoal instead of raw primitive actions, allowing deeper effective search within the same time budget and diminishing branching factor.",
+    "stance": "supports",
+    "stance_target": "action abstraction/macro-actions as a lever for making tree search tractable in large action spaces",
+    "evidence_type": "empirical",
+    "scope_conditions": "RTS-style subgoal games, De Waard et al. 2016",
+    "quoted_support": "O-MCTS selects options instead of actions as in vanilla MCTS. ... This process allows a more in-depth search in the same amount of time and diminishes the branching factor.",
+    "numbers": [],
+    "entities": ["O-MCTS", "De Waard"],
+    "time_period": "2016 method, cited 2021",
+    "region": null,
+    "confidence": "medium",
+    "source_note_id": "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+  }
+]

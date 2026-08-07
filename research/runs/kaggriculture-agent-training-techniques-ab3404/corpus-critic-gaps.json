@@ -1,0 +1,124 @@
+{
+  "gaps": [
+    {
+      "id": "G1-ladder-ground-truth-rl-dominance",
+      "type": "overturning",
+      "priority": "critical",
+      "target_position": "Primary stack is handcrafted heuristic + CMA-ES + day-plan search; RL is demoted to a conditional branch (interim-rl-feasibility-vs-heuristics-on-mac-3: 'RL mechanically feasible but NOT the primary stack'; the public field snapshot of day ~5 was 100% heuristic).",
+      "search_queries": [
+        "kaggriculture leaderboard top agents",
+        "kaggriculture daily replays live meta report kaggle notebook",
+        "kaggriculture agent github PPO reinforcement learning",
+        "kaggle kaggriculture competition leaderboard RL learned agent",
+        "kaggriculture-episodes dataset analysis top rating agents crop mix"
+      ],
+      "source_type": "dataset",
+      "rationale": "The single strongest overturner for the whole stack decision: if the live ladder top-50 (now ~1-2 weeks old, likely matured past day 5) is dominated by learned/RL agents, competition evidence outranks every analog and the heuristic-primary verdict flips. The episodes dataset (daily-refreshed, rating_after per agent) is the fetchable raw material: compute (a) top-50 rating share of agents whose public repos are learned, (b) crop-mix clustering of top agents (settles Tension 3's named open question), (c) ladder K by regressing rating deltas on outcome/margin (evaluation locus's measurable ladder mechanics, currently an audited absence), (d) whether rating responds to bank margin vs win/loss (evaluation mind-changer #2). The author's daily-meta notebook (kaggriculture-daily-replays) is login-walled — escalate to browser-fetcher. Also re-scan GitHub for new agent repos since the day-5 snapshot (interim notes found 4 repos, all heuristic)."
+    },
+    {
+      "id": "G2-same-envelope-learned-beats-heuristic",
+      "type": "overturning",
+      "priority": "critical",
+      "target_position": "Heuristics + search beat RL under Kaggriculture's exact envelope (1s CPU-only turns, single Mac training) — the committed superiority verdict, currently confidence MEDIUM (interim-rl-feasibility: 'medium on the superiority verdict'; source-tensions #1 Side A wins).",
+      "search_queries": [
+        "Kaggle simulation competition winner reinforcement learning CPU only training budget 1 second turn",
+        "Lux AI Challenge Season 1 winner solution writeup",
+        "Halite IV winning agent compute reinforcement learning",
+        "Hungry Geese 1st place solution PPO compute",
+        "small neural policy beats tuned heuristic bot competition 2025 2026 writeup",
+        "no GPU reinforcement learning wins bot competition constrained compute"
+      ],
+      "source_type": "writeup",
+      "rationale": "The whole Section-2 family ranking forks on one empirical question: has ANY simulation competition with a CPU-only/limited training budget and ~1s per-turn CPU inference been won by a small learned agent, or are all learned wins GPU-fleet stories (Orbit Wars 15B steps, yijieyuan B200)? The corpus has the heuristic-wins side (Lux S2 top-4%, Kore 2022 4th, Halite, Santa 2025) but only searched it for the RL-wins side via Orbit Wars. Named targets to close the fork: Lux AI S1 winner's approach (verify whether the S1 champion was heuristic or learned), Halite IV top-3 compute footnotes, Hungry Geese 1st-place (PES/PPO via HandyRL — check its compute footnote; if even the canonical learned win needed GPU clusters, the demotion is confirmed; if a CPU-trained small agent won, it is overturned). A documented CPU-trained learned win under 1s turns is the one artifact that would directly overturn the recommended stack; an audited absence across these five named competitions is itself a publishable finding for the draft."
+    },
+    {
+      "id": "G3-jax-vectorized-sim-throughput",
+      "type": "overturning",
+      "priority": "critical",
+      "target_position": "RL feasibility arithmetic: measured 774-982 steps/s stock-env throughput bounds RL to 10M-100M steps (1-34h), which demotes RL to conditional (interim-rl-feasibility budget table; optimizer locus mind-changer #3 'measured throughput >=10x higher → budget shifts').",
+      "search_queries": [
+        "JAX vectorized environment reinforcement learning Apple Silicon Mac training",
+        "Lux AI season 3 JAX environment benchmark CPU training",
+        "MLX reinforcement learning agent training laptop",
+        "jax-metal gymnasium vectorized env Mac M3",
+        "rewrite Kaggle simulation environment JAX batched training throughput"
+      ],
+      "source_type": "paper",
+      "rationale": "Every RL-infeasibility conclusion inherits the stock single-threaded simulator's 774-982 steps/s. Lux S2/S3 explicitly shipped JAX-vectorized envs (16,384 parallel instances) that made RL tractable — and the corpus treats that as a disanalogy because 'the Kaggriculture sim is not vectorizable without a JAX rewrite'. But the env source is local and deterministic; a JAX/MLX rewrite of the market+farm dynamics at even 10-50x would turn 100M-step RL into a 1-3h Mac job and re-open the superiority question (also the optimizer locus's mind-changer #3 on budget shifts). Hunt for (a) practitioners who JAX/MLX-rewrote a Python sim and trained on a Mac, (b) jax-metal/MLX RL throughput benchmarks on M-series, (c) any evidence that a vectorized rewrite of THIS sim is feasible (the sim's single-threaded Python cost is in tile/market bookkeeping, which vectorizes well — a rewrite is plausible, which is exactly why the corpus must price it). If a rewrite is demonstrated at >=10x, the draft's feasibility section needs a rewrite-vs-not decision, not an assumption."
+    },
+    {
+      "id": "G4-dayplan-vs-reactive-in-economic-sims",
+      "type": "overturning",
+      "priority": "high",
+      "target_position": "Day-granular rollout planning over macro day-plans (candidate generator + exact rest-of-day rollouts + analytic V + exact market DP) is the committed planner; per-turn reactive play and per-turn MCTS rejected (interim-search-under-one-second committed position; confidence medium-high).",
+      "search_queries": [
+        "RL-Farm NeurIPS 2024 competition winner approach planning vs reinforcement learning",
+        "crop management sequential decision making competition winner RL",
+        "rolling horizon planning vs reactive policy economic simulation agent",
+        "closed loop policy beats open loop day planning stochastic market",
+        "gym-DSSAT crop management RL planning comparison"
+      ],
+      "source_type": "writeup",
+      "rationale": "The planner commitment rests on the day being the natural decision horizon with infrequent mid-day shocks. An overturner is any crop-management/economics evidence that closed-loop per-turn reactive policies dominate day-granular open-loop planning when the environment has frequent stochastic shocks (weed spawns, shop unlocks every 3 days, opponent dumps). The NeurIPS 2024 RL-Farm competition (crop management under weather uncertainty, thousands of teams) is the closest named analog — its winning approaches (planning vs learned policies) are directly fetchable and would test whether 'plan the remaining day, execute deterministically' survives in a stochastic-agronomic setting. Secondary: the in-corpus rival alpeshkumar9's reactive telemetry agent (opponent-glut undercutting) — check whether reactive market-timing agents outperform day-planning agents on the ladder (also covered by G1's dataset analysis). Note the countervailing view is already inside the search locus (mind-changer #3: if town-demand noise dominates, reactive wins) — this gap just needs the external evidence to price it."
+    },
+    {
+      "id": "G5-cma-es-noise-negative-results",
+      "type": "overturning",
+      "priority": "high",
+      "target_position": "CMA-ES (pycma, lambda 16-24, warm-started, restarts) over frozen CRN scenario pools is the committed optimizer for the 10-50 parameter heuristic (interim-blackbox-optimizer-and-fitness committed position; confidence HIGH on optimizer choice).",
+      "search_queries": [
+        "CMA-ES noisy objective step size control degradation negative result",
+        "Arnold Beyer noisy optimization evolution strategies failure modes",
+        "CMA-ES vs Bayesian optimization noisy black-box benchmark 2023 2024",
+        "CMA-ES common random numbers noise handling tournament selection",
+        "game bot heuristic tuning optimizer competition postmortem ES Bayesian PBT winner"
+      ],
+      "source_type": "paper",
+      "rationale": "The committed optimizer rests on CMA-ES's documented noise robustness via ranking-only selection — but the Hansen tutorial itself flags step-size control degrading on very noisy objectives, and the fitness is noisy in two layers (finite scenario pool, pool-sampling component beyond CRN). Overturners to hunt: (a) the Arnold/Beyer noisy-ES literature on when CMA-style step-size adaptation fails under high noise (would raise k or push toward the BayesOpt-with-CRN option, Pearce et al., already in corpus); (b) a benchmark showing BO/ES beating CMA-ES on noisy simulators in 10-50 dims at ~8 cores; (c) a competition postmortem where a top-5 agent in a market-coupling sim was tuned by a different optimizer (optimizer locus mind-changer #4). Even without a find, this gap is worth recording as an audited absence for the draft's confidence calibration (HIGH is only warranted for the 'not BayesOpt/PBT' direction)."
+    },
+    {
+      "id": "G6-connectx-same-envelope-search-wins",
+      "type": "strengthening",
+      "priority": "high",
+      "target_position": "Search family ranking: exact-model planning (rollout search over macro plans) beats raw per-turn RL/MCTS under 1s CPU turns; MCTS-with-abstraction and RHEA-over-macros are in-family alternatives (interim-search-under-one-second; source-tensions #1).",
+      "search_queries": [
+        "Kaggle Connect X competition top solution writeup",
+        "Connect X Kaggle MCTS solution 1 second per move",
+        "Connect X competition winner approach search heuristic",
+        "Kaggle game competition perfect information deterministic 1 second turn winner search"
+      ],
+      "source_type": "forum",
+      "rationale": "Strengthening, cheap and high-value: the 2025 Kaggle Connect X competition shares Kaggriculture's decisive envelope — 1s per move, CPU-only inference, perfect deterministic forward model, thousands of teams — and its top-solution writeups (public forum threads) are the best live evidence that exact-model search (MCTS variants + heuristics) dominated learned agents at equal 1s budgets. If confirmed, it converts the search-family commitment from 'analogous-domain argument' (GVGAI history, RHEA papers, Churchill-Buro) into 'same-envelope Kaggle evidence', exactly the evidence norm the run directives demand (documented placements outrank paper benchmarks). Also relevant to G2's fork: any Connect X team that tried RL and reported it failed under 1s is direct adversarial confirmation."
+    },
+    {
+      "id": "G7-crn-negative-correlation-regime",
+      "type": "independent-verification",
+      "priority": "high",
+      "target_position": "Evaluation protocol's CRN core: mirrored seed-pair evaluation with seed-level sign test + paired Wilcoxon, S=100/400/1200-2400 gates, is the primary decision machinery (interim-evaluation-protocol-under-noise committed position; confidence HIGH on core design).",
+      "search_queries": [
+        "common random numbers variance increase negative correlation between policies",
+        "CRN paired comparisons agent evaluation negative covariance",
+        "common random numbers failure mode simulation comparison",
+        "Yadav common random numbers rollout planning follow-up",
+        "paired evaluation seed sharing policy comparison game benchmarks"
+      ],
+      "source_type": "paper",
+      "rationale": "The protocol's own caveat (Yadav et al. Prop. 1: CRN can increase variance when the two policies' returns are negatively correlated on shared seeds) is named but unmeasured for this game. The overturner regime is reachable: if real Kaggriculture agent pairs show within-pair correlation <= 0, every committed gate (S=400 ≈ 2σ) is invalid and the protocol falls back to unpaired with doubled S. Two-part gap: (a) hunt the literature for empirical CRN-vs-independent measurements on policy-vs-policy games beyond the single Ludo study (if the Ludo result is the only positive case, the protocol's HIGH confidence is overstated); (b) note this is locally measurable in an afternoon with two real agents (mirror-seeded pairs, Pearson r on D_s) — the draft must mandate the measurement before the gates go live. Also covers the Wise table replication sanity (binomial vs TrueSkill σ-stopping cross-check)."
+    },
+    {
+      "id": "G8-bc-warmstart-negative-evidence",
+      "type": "overturning",
+      "priority": "medium",
+      "target_position": "BC warm-start on curated ladder replays is the backbone of the CONDITIONAL learned branch (init for PPO/self-play, dev harness, first submission); BC-only is never terminal (interim-imitation-warmstart-value committed position; confidence medium-high).",
+      "search_queries": [
+        "behavior cloning pre-training hurts reinforcement learning negative result",
+        "random start overtakes behavior cloning warm start",
+        "BC warm start policy collapse learning competition",
+        "imitation pre-training negative transfer reinforcement learning",
+        "abandoned behavior cloning warm start competition writeup"
+      ],
+      "source_type": "writeup",
+      "rationale": "The warm-start commitment's own strongest counter-example is in-corpus (yijieyuan: 2p Orbit Wars random-start overtook warm-started run 'early, ended ahead'), and the corpus resolves it by deferring a one-time random-vs-warm test to the end of the build. An overturner would be additional post-2024 competition evidence of (a) BC pretraining actively reducing final RL performance (MimicBot's policy collapse is the known mechanism; a second instance in a sim comp would raise this from 'managed risk' to 'default-against'), or (b) teams that measured and abandoned BC warm-starts at Mac-scale budgets. This is the cheapest commitment to verify empirically (the filtered dataset yield — pool size >= 5k games, top-bot level — is measurable from the episodes dataset, the imitation locus's own mind-changer ii), so the search here is for external cross-checks, with the local dataset measurement covered by G1."
+    }
+  ]
+}

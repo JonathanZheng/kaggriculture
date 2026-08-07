@@ -1,0 +1,55 @@
+# Draft A — must_read_note_ids (n=46)
+Angle: STRONGEST-THESIS. The evidence supports a heuristic-first stack (handcrafted policy → CMA-ES tuning on frozen CRN pools → day-granular rollout planning with analytic value + exact market DP), with BC warm-start as the backbone of a conditional learned branch and deep RL demoted to a measured, late-stage option. Argue this forcefully; engage the RL-success counter-evidence explicitly with compute footnotes.
+
+- interim-rl-feasibility-vs-heuristics-on-mac-3: measured throughput 774-982 steps/s; RL feasible but not primary
+- interim-search-under-one-second: day-plan rollout planning; measured forward-model costs; market DP
+- interim-self-play-value-under-market-coupling: measured town drains; league-not-pure-self-play
+- interim-imitation-warmstart-value: BC warm-start protocol; never terminal
+- interim-blackbox-optimizer-and-fitness: CMA-ES + frozen CRN pools
+- interim-evaluation-protocol-under-noise: mirrored CRN gates, S=400 promotion
+- 160400772-the-cma-evolution-strategy-a-tutorial: CMA-ES canonical tutorial
+- 170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni: ES as RL alternative
+- 12062944-practical-bayesian-optimization-of-machine-learning-algorithms: BayesOpt (and its limits)
+- 250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2: CMA-ES ≈ PPO at 2.6x less wall-clock
+- 200312331-rolling-horizon-evolutionary-algorithms-for-general-video-game-playi-2: RHEA vs MCTS; untuned RHEA < random
+- 170406942-population-seeding-techniques-for-rolling-horizon-evolution-in-gener-2: population seeding
+- 210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2: MCTS branching-factor limits; abstraction fixes
+- 240806202-strategy-game-playing-with-size-constrained-state-abstraction: abstraction in strategy games
+- build-order-optimization-in-starcraft: beam/portfolio search in RTS
+- comparative-analysis-of-multi-agent-reinforcement-learning-policies-for-crop: planning beats reactive Q-learning in market-coupled farming sim
+- pegasus-a-policy-search-method-for-large-mdps-and-pomdps: frozen CRN policy-search theory
+- cma-es-with-learning-rate-adaptation-can-cma-es-with: CMA-ES fails under strong noise (GECCO'23)
+- cma-es-with-adaptive-reevaluation-for-multiplicative-noise: multiplicative-noise covariance mis-sizing
+- improving-cma-es-convergence-speed: AS-CMA beats BO on noisy >=10-dim
+- confidence-based-ranking-with-adaptive-sampling-for-noisy-black-box: noise-aware sampling
+- 10110686-a-reduction-of-imitation-learning-and-structured-prediction-to-no-regre: DAgger; BC compounding
+- github-0zetahaliteiv-bot: Halite IV 4th, 100% rule-based, RL abandoned
+- github-digitalspecialistshalite4: Halite IV 8th, IL with 5-20h GPU footnote; top-4 non-ML
+- github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle: Lux S2 top-4% pure heuristic
+- github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2: Kore 2022 4th, RL dropped
+- kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu: SA beats RL in Santa 2025
+- rank-33395-the-hardest-optimization-competition-ever-on-kaggle: SA + compression, rank 3/3395
+- pdf-document-6: SA 1st place Santa 2015 writeup
+- github-hidenori24kaggle_kaggriculture: field snapshot — rule-based agent, CI
+- github-gnr8trai-stackkaggriculture: adaptive heuristic, seeded-deterministic gating
+- github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co: kaggriculture heuristic agent with self-play measurements
+- github-kenkenkengo0421kaggriculture: kaggriculture heuristic agent
+- github-loubaliberkaggriculture-loubal-documentation-on-the-kaggriculture-competi: kaggriculture docs/analysis
+- connectx_gen2researchkaggle-analysismd-at-main-darkmatter2222connectx_gen2-githu: ConnectX top repos — minimax/AB dominate, no MCTS
+- connect-four-bot-for-kaggle-connectx-article: ConnectX top-30 bot
+- github-sidhantagarconnectx: ConnectX RL+DP hybrid repo
+- 1st-place-solution-scaling-reinforcement-learnin: Orbit Wars 1st — RL counter-evidence (engage with GPU footnote)
+- github-sahebkaggle-orbit-wars-a-self-play-rl-agent-: Orbit Wars self-play PPO repo — BC warm-start + league caveats
+- kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github: Orbit Wars write-up — 13B samples B200 footnote
+- deep-reinforcement-learning-doesnt-work-yet: RL critique
+- 170906560-deep-reinforcement-learning-that-matters: RL reproducibility critique
+- github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season: Lux S2 JAX GPU env — infra not transferable
+- github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season: Lux S3 JAX batching 16384 instances
+- github-glmcdonaluxpythonenvgym-matching-python-environment-code-for-lux-ai-2021: 45x faster gym port precedent
+- using-common-random-numbers-for-simulation-based-planning-with-rollouts: CRN for rollouts
+- noise-free-comparison-of-stochastic-agent-based-simulations: CRN spurious sign-flips
+- kaggriculture-episodes: ladder replay dataset
+- profiling-apple-silicon-performance-for-ml-training: MPS vs NVIDIA gap
+- github-apoorvanandtorch-mps-bench: MPS vs CPU benchmarks
+- github-rishabhmannureinforcement-learning-experiments-training-rl-agents-from-cl: MacBook multi-seed RL training log (engage)
+- introducing-accelerated-pytorch-training-on-mac-pytorch: Apple's MPS claims (engage)

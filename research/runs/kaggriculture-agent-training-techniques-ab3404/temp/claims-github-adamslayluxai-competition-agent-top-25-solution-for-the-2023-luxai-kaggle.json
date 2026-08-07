@@ -1,0 +1,58 @@
+[
+{
+  "claim": "A pure hand-crafted heuristic agent (Dijkstra pathfinding weighted by rubble cost + GOAP decision trees, zero ML) placed 23rd of 637 teams (top 4%, peaked 6th) in Lux AI Season 2, a large multi-unit resource-management competition structurally similar to Kaggriculture.",
+  "stance": "supports",
+  "stance_target": "handcrafted heuristic policies are competitive in Lux-scale multi-unit resource games",
+  "evidence_type": "anecdotal",
+  "scope_conditions": "Lux AI Season 2 (2023), 637-team field, full information (both players see the whole map), 3-second per-turn budget",
+  "quoted_support": "my agent finished in 23rd place of 637 teams (top 4%), reaching a peak of 6th place at the end of the final sprint.",
+  "numbers": ["23rd of 637 teams", "top 4%", "peak 6th place", "3 seconds per turn"],
+  "entities": ["AdamSlay", "Lux AI Season 2", "GOAP", "Dijkstra's algorithm"],
+  "time_period": "2023",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle"
+},
+{
+  "claim": "The agent uses a queueing system built on GOAP where each robot descends a decision tree to build the longest feasible action queue possible, specifically to avoid the game's per-update queue-modification energy cost.",
+  "stance": "neutral",
+  "stance_target": "how competitors handle action-queue update costs under compound action spaces",
+  "evidence_type": "anecdotal",
+  "scope_conditions": "Lux AI Season 2",
+  "quoted_support": "The game treats all actions as part of a queue and puts a cost on updating the queue. This forced the most successful agents to develop a queueing system that creates the longest queue possible so that they can avoid updating it and incurring the update cost.",
+  "numbers": [],
+  "entities": ["GOAP", "Lux AI Season 2"],
+  "time_period": "2023",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle"
+},
+{
+  "claim": "Lux AI Season 2 gives each competitor 3 seconds per turn to submit actions, with excess time not saved across turns, and full (not partial) information for both teams.",
+  "stance": "neutral",
+  "stance_target": "per-turn timeout comparability across Lux seasons vs Kaggriculture's 1-second budget",
+  "evidence_type": "empirical",
+  "scope_conditions": "Lux AI Season 2 rules",
+  "quoted_support": "Each turn, each agent gets 3 seconds to submit their actions, excess time is not saved across turns... Both teams have complete information about the entire game state.",
+  "numbers": ["3 seconds per turn", "1000 turns"],
+  "entities": ["Lux AI Season 2"],
+  "time_period": "2023",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle"
+},
+{
+  "claim": "Successful Lux S2 agents placed factories using a weighted-tile scoring heuristic combining resource proximity (weighted toward ice), distance from other factories, and local rubble density, since factory position cannot change after placement.",
+  "stance": "neutral",
+  "stance_target": "heuristic feature engineering for irreversible early-game placement decisions",
+  "evidence_type": "anecdotal",
+  "scope_conditions": "Lux AI Season 2 factory placement phase",
+  "quoted_support": "I used a set of heuristics to determine where to place factories based on a total score for each tile which consisted of the following components: nearness to resources(with an emphasis on ice), nearness to other factories, and how much rubble was in the surrounding area.",
+  "numbers": [],
+  "entities": ["Lux AI Season 2"],
+  "time_period": "2023",
+  "region": null,
+  "confidence": "medium",
+  "source_note_id": "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle"
+}
+]

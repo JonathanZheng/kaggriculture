@@ -1,0 +1,134 @@
+{
+  "findings": [
+    {
+      "id": "width-missing-two-sigma-halite-postmortem",
+      "severity": "major",
+      "draft_quote": "**Halite (II 2017, III 2018, IV 2020)** — the canonical heuristic-first series. Halite IV (1,139 teams, 2-second turns): top 4 were all non-ML; the ML bots finished 5th and 8th, the latter needing 5–20 hours on a strong consumer GPU and a 120 GB dataset for its imitation-learning model [[github-digitalspecialistshalite4-full-code-for-our-teams-top-ten-result-in-kaggl]][[github-0zetahaliteiv-bot-4th-place-solution-for-the-2020-halite-ai-programming-c]]. Halite III's head-to-heads are the cleanest in-family experiments: a genetically-tuned rule-based bot beat both the behavior-cloned SVM and the DQN at every map density",
+      "problem": "The competition-record cluster is missing the single most on-point practitioner postmortem in the vault: Two Sigma's own Halite postmortem (best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma). It documents (a) that replacing their trained network's outputs with random numbers left bot performance essentially unchanged — the surrounding hand-coded heuristics were doing the real work; (b) that 100+ competitors used ML but the best ML bot reached only 41st place while the official ML starter sat at 640/5800; and (c) an explicit rejection of AlphaGo-style self-play RL as requiring 'vast amounts of computational power for training'. This is direct, load-bearing evidence for the draft's two central theses — heuristic-first and 'self-play RL is a compute-footnote proposition' — and it is the 4th source of consensus claim #1 ('Handcrafted heuristic and scripted agents remain strongly competitive'). Its absence is the largest single hole in the Halite paragraph.",
+      "evidence": [
+        "best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma"
+      ],
+      "suggested_edit": "In Section 3, end the Halite paragraph (after the Halite III sentence) with: 'The series' own postmortem is even more direct: Two Sigma's starter-bot team found replacing the trained network's outputs with random numbers left performance essentially unchanged — the hand-coded translation heuristics were doing the real work — and rejected self-play RL as requiring \"vast amounts of computational power\", while across the competition 100+ ML entries peaked at 41st place [[best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma]].' Optionally add the same citation to Section 2's handcrafted paragraph where the Halite IV tuning-collapse is discussed."
+    },
+    {
+      "id": "width-missing-minerl-sample-efficiency",
+      "severity": "major",
+      "draft_quote": "Why BC warm-start: at Mac-scale budgets the warm start *is* the majority of the budget — the random-start catch-up window pure self-play spends fumbling is what a 100M-step Mac run cannot afford [[interim-imitation-warmstart-value]][[kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github]].",
+      "problem": "MineRL — explicitly part of this run's competition-record cluster — is entirely absent from the draft. The 2019 MineRL retrospective (200305012-retrospective-analysis-of-the-2019-minerl-competition-on-sample-effici) is the canonical competition whose design was built around exactly the constraint the draft identifies as the Mac's binding one: a hard sample-efficiency cap (4M interaction steps, 8 hours on one machine). Its documented lesson is that the sample cap drove the winning meta toward imitation-from-human-data plus fine-tuning rather than RL from scratch — the same conclusion the draft reaches for BC warm-start, with a real competition outcome instead of inference. It is also the counterweight the draft should name when it claims RL is 'mechanically feasible' at 10M–100M steps: MineRL shows that even at 4M steps, scratch RL was not competitive in a constrained competition setting.",
+      "evidence": [
+        "200305012-retrospective-analysis-of-the-2019-minerl-competition-on-sample-effici"
+      ],
+      "suggested_edit": "In Section 5, after the 'Why BC warm-start' sentence, add: 'The one competition built around this exact constraint — MineRL 2019, with a 4M-interaction-step cap — produced the same verdict empirically: the sample cap drove the winning meta to imitation from human demonstrations plus fine-tuning, not RL from scratch [[200305012-retrospective-analysis-of-the-2019-minerl-competition-on-sample-effici]].' A one-clause mention in Section 4's terminal-reward paragraph (where 10M–100M steps is established) also works."
+    },
+    {
+      "id": "width-action-space-cluster-under-cited",
+      "severity": "major",
+      "draft_quote": "**The compound variable-length action space.** For the heuristic/planner families this is native: the day-executor compiles plans into exactly this structure. Any learned family must factorize: a farmer head, a shared per-hand head (hands are permutation-invariant), and an autoregressive market head with an END token, with validity masking of the categorical-invalid-only variety and the masked-logits gradient rule as a hard requirement [[interim-imitation-warmstart-value]][[200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2]].",
+      "problem": "Consensus claim #2 ('Compound/large discrete action spaces are the central obstacle for learned policies') is carried by four independent sources; the draft cites only the masking paper (200614171). Action-space shaping (200400980 — shrinking/modifying the action space changes learning dynamics, is standard practice but must be done carefully) and the large-discrete-action literature (151207679 — Wolpertinger, embedding-based structured outputs for huge discrete action sets) are absent, as is the MAXQ hierarchical-decomposition literature (cs9905014 — the exact formal treatment of decomposing a compound MDP into sub-MDPs with safe state abstraction, converging to recursively optimal policies; also maxq-hierarchical-reinforcement-learning). This matters twice: (1) the draft's factorization prescription (farmer head / per-hand head / market head) is textbook hierarchical decomposition and should carry the MAXQ citation; (2) the derived claim in the RL section — 'the compound ordered action space is a hard structured-output problem for policy heads' — is stated with no provenance at all, while the cluster supplies it. The compound action space is a hard constraint in the query, so the family's strongest academic support should be on the page.",
+      "evidence": [
+        "200400980-action-space-shaping-in-deep-reinforcement-learning-2",
+        "151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2",
+        "cs9905014-hierarchical-reinforcement-learning-with-the-maxq-value-function-decom",
+        "maxq-hierarchical-reinforcement-learning"
+      ],
+      "suggested_edit": "In Section 4's compound-action-space paragraph, extend the factorization sentence: '...an autoregressive market head with an END token — the MAXQ-style hierarchical decomposition whose convergence and safe state-abstraction conditions are proven in the hierarchical-RL literature [[cs9905014-hierarchical-reinforcement-learning-with-the-maxq-value-function-decom]] — with validity masking of the categorical-invalid-only variety...' And in Section 2's deep-RL paragraph, attach provenance to the structured-output claim: 'the compound ordered action space is a hard structured-output problem for policy heads — the large-discrete-action and action-space-shaping results document both the difficulty and the standard mitigations [[151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2]][[200400980-action-space-shaping-in-deep-reinforcement-learning-2]]'."
+    },
+    {
+      "id": "width-missing-sample-factory-throughput",
+      "severity": "major",
+      "draft_quote": "**Training compute: one Apple Silicon Mac.** The environment is the bottleneck at 774–982 steps/s single-process; 8-process multiprocessing gives ~2.5× (~9M steps/hr) [[interim-rl-feasibility-vs-heuristics-on-mac-3]].",
+      "problem": "The throughput cluster's flagship source — Sample Factory (200611751-sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with-as, full text at sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with) — is not cited anywhere. It is the canonical demonstration of the draft's own thesis that 'the environment is the bottleneck': 10^5+ FPS on a single machine achieved not by distributed compute but by throughput engineering (asynchronous GPU sampling, off-policy correction, small per-step overhead). It is also contradiction-graph side B's key source for 'env throughput can be engineered'. The draft's JAX-rewrite lever (Section 4) would read stronger with Sample Factory named as the proof that engineering the sampling loop — not only JAX vectorization — shifts the budget math; and its async-sampling/off-policy-correction playbook is a cheaper lever than a JAX rewrite for the learned branch.",
+      "evidence": [
+        "200611751-sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with-as",
+        "sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with"
+      ],
+      "suggested_edit": "In Section 4's Mac-compute paragraph, after the multiprocessing figure, add: 'Sample Factory demonstrates the same thesis at scale — 10^5+ frames/s on a single machine via asynchronous sampling and off-policy correction, throughput engineering rather than hardware [[sample-factory-egocentric-3d-control-from-pixels-at-100000-fps-with]].' Optionally cite it in the JAX-rewrite lever sentence as the evidence that a sampler-level rewrite (not just JAX vectorization) is a viable Mac lever."
+    },
+    {
+      "id": "width-jax-cluster-partial",
+      "severity": "minor",
+      "draft_quote": "The one lever that would change the throughput math is a JAX/MLX-class rewrite of the simulator: Lux S2/S3 batch 16,384 instances by design [[github-lux-ai-challengelux-design-s3-repository-for-the-lux-ai-challenge-season]], Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].",
+      "problem": "The throughput cluster is engaged but three of its named members are missing: Jumanji (published-as-a-conference-paper-at-iclr-2024 — the canonical JAX env suite, 30+ environments replacing Gym for vectorized training, the direct precedent for the proposed rewrite); JAX-LOB (jax-lob-a-gpu-accelerated-limit-order-book-simulator-to — a market simulator, the exact counterpart of Kaggriculture's order-driven market slice, vectorized in JAX at ~7× speedup); and the PureJaxRL lineage (discovered-policy-optimisation — hundreds of RL agents per minute, the ceiling the JAX approach unlocks). JAX-LOB is the most pointed omission: the draft solves the market slice exactly as a DP, but if the market were ever simulated rather than solved, JAX-LOB is the precedent for vectorizing exactly that component.",
+      "evidence": [
+        "published-as-a-conference-paper-at-iclr-2024",
+        "jax-lob-a-gpu-accelerated-limit-order-book-simulator-to",
+        "discovered-policy-optimisation"
+      ],
+      "suggested_edit": "In the same sentence, extend: '...Craftax demonstrates ~250× env-speedups via JAX vectorization [[craftax-a-lightning-fast-benchmark-for-open-ended-reinforcement-learning]], Jumanji and JAX-LOB — the latter a limit-order-book market simulator, the direct counterpart of Kaggriculture's market slice — show the rewrite is standard practice across env suites and financial simulators [[published-as-a-conference-paper-at-iclr-2024]][[jax-lob-a-gpu-accelerated-limit-order-book-simulator-to]], and MLX-native RL claims >1M steps/s on Apple Silicon [[github-noahfarrrlx-a-reinforcement-learning-framework-based-on-mlx-github]].' The DPO note may be folded into the same sentence or omitted."
+    },
+    {
+      "id": "width-offline-rl-thin",
+      "severity": "minor",
+      "draft_quote": "no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]]",
+      "problem": "The offline-RL cluster has two named sources in the vault; the draft cites only the survey (220301387 / a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems) and drops the Levine tutorial (200501643-offline-reinforcement-learning-tutorial-review-and-perspectives-on-ope), which is the canonical articulation of the distribution-shift obstacle the draft's one-clause rejection relies on. Because Kaggriculture ships a daily-refreshed replay dataset, offline RL from that data is one of the first ideas a reader will have; the rejection is load-bearing for the stack and deserves the canonical citation.",
+      "evidence": [
+        "200501643-offline-reinforcement-learning-tutorial-review-and-perspectives-on-ope"
+      ],
+      "suggested_edit": "In Section 5's 'What the stack is not' list, change 'no offline RL from static replays (distribution shift is unsolved) [[a-survey-on-offline-reinforcement-learning-taxonomy-review-and-open-problems]]' to append '[[200501643-offline-reinforcement-learning-tutorial-review-and-perspectives-on-ope]]' after the survey citation."
+    },
+    {
+      "id": "width-dota-alphastar-footnotes-unmamed",
+      "severity": "minor",
+      "draft_quote": "**The transferability rule, stated plainly.** In-envelope wins are heuristic: Lux S2 top-4%, Kore 2022 4th, Halite IV top-4, ConnectX minimax, Santa both years. Out-of-envelope wins are learned: Hungry Geese, Orbit Wars — each with a training-compute footnote two to three orders above one Mac",
+      "problem": "The two canonical out-of-family RL wins — Dota 2 (191206680-dota-2-with-large-scale-deep-reinforcement-learning: 10 months of continuous training on a distributed system ingesting ~2M frames per 2s) and StarCraft II grandmaster (grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur, AlphaStar's TPU fleet) — appear in the contradiction graph's side B but nowhere in the draft. The draft's 'compute footnote' argument is its sharpest weapon against the learned branch; naming the two biggest footnotes in the field would preempt the 'you ignored the biggest RL wins' objection and is consistent with the draft's own rule that out-of-family wins transfer recipes, not infrastructure. Scaling-laws-with-board-games (210403113) is the supporting sample-budget datum for the same argument.",
+      "evidence": [
+        "191206680-dota-2-with-large-scale-deep-reinforcement-learning",
+        "grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur",
+        "210403113-scaling-scaling-laws-with-board-games"
+      ],
+      "suggested_edit": "In Section 3's transferability paragraph, after 'Out-of-envelope wins are learned: Hungry Geese, Orbit Wars', add: '— the canonical instances being Dota 2 (ten months of fleet-scale training) and StarCraft II (AlphaStar's TPU self-play), both two to three orders of compute above one Mac [[191206680-dota-2-with-large-scale-deep-reinforcement-learning]][[grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur]].'"
+    },
+    {
+      "id": "width-aibirds-absent",
+      "severity": "minor",
+      "draft_quote": "It also inverts the comparative-advantage argument that made deep RL win the closest analog competition... Any method that treats the environment as unknown dynamics — MuZero-style learned models — is paying to relearn what the engine already gives away [[interim-search-under-one-second]].",
+      "problem": "AIBIRDS (180305156-the-2017-aibirds-competition-2), named in this run's competition-record cluster, is absent. It is the sharpest available contrast case for the draft's perfect-forward-model argument: the 2017 AIBIRDS competition gave agents a sophisticated physics engine — a forward model — yet planning remained unreliable because the action space is continuous and object parameters are unknown, and no learned/planning method dominated. The contrast sharpens the draft's claim: what makes Kaggriculture's forward model decisive is that it is exact, discrete, and cheap — the AIBIRDS case shows a simulator alone does not guarantee search wins. It also documents that deep RL entries were present in 2017 and did not win, an in-cluster datum for Section 3's record.",
+      "evidence": [
+        "180305156-the-2017-aibirds-competition-2"
+      ],
+      "suggested_edit": "In Section 1, after the 'perfect forward model' measurement block, add one sentence: 'The contrast case is AIBIRDS, where agents had a physics engine yet planning stayed unreliable — continuous actions and unknown object parameters — evidence that a simulator alone does not make search decisive; Kaggriculture's model is exact, discrete, and cheap, which is what changes the arithmetic [[180305156-the-2017-aibirds-competition-2]].'"
+    },
+    {
+      "id": "width-farming-domain-rl-missing",
+      "severity": "minor",
+      "draft_quote": "**Phase 4 — The learned branch, conditional (weeks 3–4+).** The timing dispute resolves into a measurement. The learned branch does not wait for a vague plateau probe; it is already warm from Phase 2's BC checkpoint",
+      "problem": "For a query about a farming simulation, the learned-branch discussion never engages the farming-domain RL literature present in the vault: gym-DSSAT (issn-0249-6399) — RL matching or beating expert irrigation schedules in the DSSAT crop simulator at daily decision granularity (with a GPU-cluster compute footnote) — and FarmGym (github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni), an active Inria RL platform for stochastic farming. gym-DSSAT is the strongest in-domain evidence that learned policies can be competitive on agronomic control when compute is available, which is exactly the conditional-promotion regime the draft commits to; its daily-granularity framing mirrors the draft's 'the day, not the turn, is the natural decision horizon' finding.",
+      "evidence": [
+        "issn-0249-6399",
+        "github-farm-gymfarm-gym-farming-environment-gym-factory-for-reinforcement-learni"
+      ],
+      "suggested_edit": "In Section 5, item 5 (conditional learned branch), add one clause: '— the farming-domain literature supports the conditional, not the primary, reading: in the gym-DSSAT crop simulator, RL matches or beats expert schedules at daily decision granularity, but only with cluster compute [[issn-0249-6399]].'"
+    },
+    {
+      "id": "width-bayesopt-rejection-misses-bocrn",
+      "severity": "minor",
+      "draft_quote": "Bayesian optimization is built for evaluations costing minutes to hours (GP inference is cubic in N); a candidate batch here costs seconds [[12062944-practical-bayesian-optimization-of-machine-learning-algorithms]]",
+      "problem": "The BayesOpt rejection engages the wrong literature. The draft's entire search design is CRN-based (frozen seed pools make the objective deterministic), and the vault contains the paper built for exactly that setting: Bayesian optimization allowing for common random numbers (191009259-bayesian-optimization-allowing-for-common-random-numbers) — a knowledge-gradient acquisition that jointly models per-seed and averaged output and 'overcomes the need to evaluate inputs in batches or measuring differences of pairs'. The draft's rejection (GP-inference cost) still stands, but it should engage BO+CRN explicitly rather than only the minutes-long-evaluation framing, since BO+CRN is the variant a reader would expect the CRN-based stack to consider.",
+      "evidence": [
+        "191009259-bayesian-optimization-allowing-for-common-random-numbers"
+      ],
+      "suggested_edit": "In Section 2's parameter-search paragraph, after the BayesOpt sentence, add: 'The CRN-specific variant — Bayesian optimization with common random numbers — exists and removes the noise objection [[191009259-bayesian-optimization-allowing-for-common-random-numbers]], but it does not remove the per-evaluation GP inference cost that loses the cost race at seconds-per-candidate.'"
+    },
+    {
+      "id": "width-crn-cluster-corroboration-missing",
+      "severity": "minor",
+      "draft_quote": "CRN can theoretically *increase* variance when returns are negatively correlated across shared samples (Prop. 1 of the rollouts literature), so measure the within-pair correlation on each pool revision and fall back to unpaired sampling with doubled S if ≤ 0 [[using-common-random-numbers-for-simulation-based-planning-with-rollouts]][[interim-evaluation-protocol-under-noise]].",
+      "problem": "The CRN hygiene paragraph rests on a single academic source plus the interim note, but the vault's CRN cluster has two more members that are directly on point: Klein et al.'s noise-free comparison of stochastic agent-based simulations (noise-free-comparison-of-stochastic-agent-based-simulations — misaligned random streams produce spurious sign-flips and near-zero impact results; CRN-aligned streams eliminate them, though CRN 'can partially break when scenarios diverge in stochastic interaction', the exact failure mode the fallback rule manages) and Wright & Ramsay 1979 (on-the-effectiveness-of-common-random-numbers-management-science — the foundational empirical study of CRN in simulation comparison). The hygiene paragraph is load-bearing for the whole evaluation protocol; it should carry the cluster's full evidence.",
+      "evidence": [
+        "noise-free-comparison-of-stochastic-agent-based-simulations",
+        "on-the-effectiveness-of-common-random-numbers-management-science"
+      ],
+      "suggested_edit": "In Section 7's CRN-hygiene paragraph, after 'fall back to unpaired sampling with doubled S if ≤ 0', append: 'The failure mode is documented in agent-based simulation: misaligned streams manufacture spurious sign-flips, and CRN can break when scenarios diverge mid-episode — the within-pool correlation check is the stated cure [[noise-free-comparison-of-stochastic-agent-based-simulations]]; the effectiveness of the whole device is the foundational empirical result of the CRN literature [[on-the-effectiveness-of-common-random-numbers-management-science]].'"
+    },
+    {
+      "id": "width-bc-collapse-mechanism-paper-missing",
+      "severity": "minor",
+      "draft_quote": "One measured hazard: warm-started policies collapse during online fine-tuning unless anchored — Saheb's warm-started self-play 'drifted back into the spray Nash' and was only fixed by a ratcheted teacher-KL anchor plus an opponent league [[github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com]].",
+      "problem": "The warm-start-collapse claim — load-bearing for Phase 4's anti-collapse kit — is carried by competition-repo evidence only, while the vault holds the mechanism paper: adaptive behavior-cloning regularization (adaptive-behavior-cloning-regularization-for) documents the offline-to-online collapse of BC-pretrained agents under sudden distribution shift and proposes adaptive BC regularization for stability — the exact failure and the exact cure (a retained BC/KL anchor) the draft prescribes. Naming it turns the Phase-4 anti-collapse kit from repo folklore into a mechanism with a citation.",
+      "evidence": [
+        "adaptive-behavior-cloning-regularization-for"
+      ],
+      "suggested_edit": "In the BC section (or Phase 4's anti-collapse-kit sentence), after the Saheb clause, add: '— the collapse mechanism is documented academically: BC-pretrained policies degrade abruptly under offline-to-online distribution shift, and adaptive BC regularization is the standard stabilization [[adaptive-behavior-cloning-regularization-for]].'"
+    }
+  ]
+}

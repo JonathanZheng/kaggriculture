@@ -1,0 +1,123 @@
+{
+  "findings": [
+    {
+      "id": "dialectic-01",
+      "severity": "major",
+      "draft_quote": "The hidden shed and seeds add nothing: the public inventory is a sufficient statistic for price, and the visible farm is a sufficient statistic for imminent opponent supply [[interim-self-play-value-under-market-coupling]]. The POMDP formalism is technically accurate and practically empty.",
+      "problem": "Over-commitment that contradicts both the draft's own source and its own architecture. The cited source (interim-self-play-value-under-market-coupling) does not say 'add nothing' — it says the hidden shed/seeds add 'a short-horizon dump-timing lead indicator worth a few percent'. More importantly, the engine itself (kaggriculturepy) caps the shed at 100 units — the same scale as the premium-crop crash thresholds the draft itself quotes (~100 units of strawberry excess collapses price to $1; melon ~300). A full-shed dump is a single-turn SELL of up to 100 units of a premium crop launched from hidden inventory — the exact event that destroys the 'race to the crash threshold' payoff the draft describes. The visible farm is a sufficient statistic for PRODUCTION, not for imminent SUPPLY: harvested-but-unsold units sit in the hidden shed. The draft's own Section 2 design ('opponent sales enter as fixed-policy scenarios (worst/median/best)') only makes sense if shed state carries real uncertainty — if the shed truly 'added nothing', the scenario distribution would collapse to a point estimate. Treating the POMDP as 'practically empty' while simultaneously building worst/median/best opponent-sales scenarios is internally inconsistent.",
+      "counter_evidence": [
+        "interim-self-play-value-under-market-coupling",
+        "kaggriculturepy"
+      ],
+      "suggested_edit": "Replace 'The hidden shed and seeds add nothing: the public inventory is a sufficient statistic for price, and the visible farm is a sufficient statistic for imminent opponent supply. The POMDP formalism is technically accurate and practically empty.' with: 'The hidden shed and seeds add little, not nothing: the public inventory is a sufficient statistic for current price and the visible farm for production, but up to 100 units of finished goods can sit off-market in the shed — the scale of a premium-crop crash threshold (~100-300 units) — so a full-shed dump is the one opponent event the search cannot see coming. The self-play locus's own calibration is 'a short-horizon dump-timing lead indicator worth a few percent', which is exactly why opponent sales enter the market DP as worst/median/best scenarios rather than a point estimate. The POMDP formalism is technically accurate and nearly empty.' Mirror the change in Section 4's 'Partial observability of the opponent' bullet ('strategically irrelevant' -> 'strategically near-irrelevant, excepting the full-shed dump scenario'), and in the Section 2 search paragraph make the worst-case sales scenario explicitly bound a full-shed dump."
+    },
+    {
+      "id": "dialectic-02",
+      "severity": "major",
+      "draft_quote": "fitness = mean raw bank over the pool — deterministic given the pool, never win rate [[interim-blackbox-optimizer-and-fitness]]",
+      "problem": "The optimizer's fitness (mean bank) is a different quantity than everything that gates it: the promotion gate (Section 7) is win-rate-based (55%/2σ sign test on D_s) and the ladder 'ranks on win/loss only'. The draft's own in-competition evidence is a documented case of exactly this mismatch: alpeshkumar9's commit log records 'three independent changes have raised self-play bank while head-to-head stayed at 50%, 52%, and 23%' and that they retired their bank-based gate 'because the ladder ranks on win/loss only', replacing it with win rate vs an adversarial dumper fixture that beat them 58-2. The draft uses that evidence only to reject self-play as a promotion gate, never to question the bank fitness function; but a bank-greedy candidate (e.g., one that floods the premium market) can maximize mean bank over a weak fixed pool while losing head-to-head against a flood-resilient opponent — the identical mechanism. The 'never win rate' rationale (win rate is a hard-thresholded, lower-information statistic) is sound for the noisy search loop but unsound at the champion-selection stage where the ladder's own statistic is win/loss.",
+      "counter_evidence": [
+        "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+        "interim-blackbox-optimizer-and-fitness"
+      ],
+      "suggested_edit": "In Section 2's fitness-protocol sentence, add: '— with one in-competition caveat that binds at the champion stage: the ladder ranks on win/loss only, and alpeshkumar9's measured 50/52/23% (bank up, head-to-head flat) plus the 58-2 dumper-fixture loss show bank-optimized candidates can fail head-to-head. Mean bank stays the search-loop fitness (smoother signal), but the k>=64 fresh-pool champion selection must score win rate against the fixed evaluation pool with bank margin as tiebreaker, and the search opponent pool (currently '2-4 fixed diverse opponents', optionally a ladder agent) must include a dumper-style flood adversary, not only diverse-but-weak opponents.' Also append one sentence to the Section 7 'Self-play is never a promotion gate' paragraph noting the same mechanism applies to bank fitness, not just self-play gates."
+    },
+    {
+      "id": "dialectic-03",
+      "severity": "major",
+      "draft_quote": "Evo-Sparrow's 200 games per candidate existed only because they lacked CRN; with CRN, k=8–32 suffices, and the 15k–30k candidate evaluations a Mac compute-day affords make a complete multi-restart search a 1–2 day job",
+      "problem": "Unstated-transfer over-commitment when this sentence is reused for the learned branch. The k=8-32-with-CRN claim is valid for the DETERMINISTIC heuristic (seed-fixing removes all fitness noise). But stack item 5 ('a small policy optimized by CMA-ES-on-weights (Evo-Sparrow pattern) at <=~34k parameters') optimizes a STOCHASTIC policy: action sampling is internal to the policy, so fixed seeds cannot remove that noise component. Evo-Sparrow's own text says '200 games were chosen to balance the statistical significance' — a noise control that CRN cannot replace for the policy-sampling component. The draft applies the k=8-32 claim to the learned branch without the greedy-evaluation caveat, silently shrinking the learned branch's budget math. At Evo-Sparrow's real 200 games/candidate, a 50-generation lambda=16 run is ~160k episodes, ~33 h single-process at the measured 1.36 ep/s — roughly a day and a half, not the implied 1-2-day total search budget, and it changes Phase 4's '~one compute-day' head-to-head arithmetic.",
+      "counter_evidence": [
+        "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+        "interim-blackbox-optimizer-and-fitness"
+      ],
+      "suggested_edit": "Qualify the sentence: 'Evo-Sparrow's 200 games per candidate existed only because they lacked CRN; with CRN, k=8-32 suffices — for the deterministic heuristic. A learned policy that samples actions carries internal stochasticity that seed-fixing cannot remove, so CMA-ES-on-weights must either evaluate with greedy (argmax) actions — restoring seed-level determinism, in which case k=8-32 applies — or budget Evo-Sparrow's 200 games/candidate, which at lambda~16 x 50 generations is ~160k episodes (~33 h single-process) and roughly doubles the learned branch's compute-day cost. Specify greedy evaluation in stack item 5 and Phase 4 to keep the stated budget.'"
+    },
+    {
+      "id": "dialectic-04",
+      "severity": "major",
+      "draft_quote": "Third, the problem structure: the compound ordered action space is a hard structured-output problem for policy heads",
+      "problem": "Strawman of the strongest opposing precedent in the draft's own vault. MimicBot (the draft cites it for the BC warm-start point, line 49, but never engages it here) won Bot Bowl III with 8,117 possible actions and turn-wise branching ~1,050 — 10-100x Kaggriculture's measured per-turn branching of ~10-100 — a compound, per-piece multi-action space with harsh stochastic punishment, solved with exactly the recipe the draft itself prescribes (masking invalid actions to zero probability, BC+RL hybrid, scripted action overrides), at 'few milliseconds' on a low-end CPU. yijieyuan's per-head pointer/fraction/value decode and Saheb's per-head masked policies are the same precedent. The draft's own Section 4 factorization (farmer head + shared per-hand head + autoregressive market head with END token + categorical masking) IS the MimicBot recipe. Presenting the compound action space as a structural failure ground of learning, while simultaneously recommending the exact decomposition that has already won a competition on a harder version of the problem, overstates the case: the disqualifier for RL here is the training-compute footnote and the 5-submissions/day iteration cost, not the action space.",
+      "counter_evidence": [
+        "journal-of-machine-learning-research-1-2021-1-48",
+        "210809478-mimicbot-combining-imitation-and-reinforcement-learning-to-win-in-bot",
+        "interim-imitation-warmstart-value"
+      ],
+      "suggested_edit": "Reframe the third ground in Section 2: replace 'Third, the problem structure: the compound ordered action space is a hard structured-output problem for policy heads, and the market coupling makes...' with 'Third, the problem structure is an engineering cost, not a wall: the compound ordered action space needs the three-head masked autoregressive decode the draft itself specifies in Section 4 — the exact recipe MimicBot used to win Bot Bowl III with 8,117 actions and ~1,050 branching on a low-end CPU, and yijieyuan's and Saheb's per-head masked policies. It is a solved-with-known-recipe problem whose price is implementation surface under a 5-submissions/day loop. The structural ground that remains is the market coupling: pure self-play is the least representative training distribution available — it concentrates on the symmetric regime and systematically mis-values premium crops...'"
+    },
+    {
+      "id": "dialectic-05",
+      "severity": "major",
+      "draft_quote": "The superiority question fails on three structural grounds.",
+      "problem": "Missed in-vault counter-evidence from the closest domain analog. gym-DSSAT (Inria RR-9460, fetched this run, tagged to this vault) benchmarks PPO/DQN against expert schedules in a high-fidelity crop simulator with stochastic weather: 'PPO ended with the highest mean cumulated return compared to the null and expert policies', and the related CropGym RL agent 'performed better than the two expert fertilization policies'. This is daily-granularity RL matching/beating expert heuristics in a farming-simulation control task — the closest domain analog to Kaggriculture's production layer — and it cuts against the 'structural grounds' framing in two ways: (1) it supports the draft's day-granularity thesis from the RL side, and (2) it shows the RL disadvantage in Kaggriculture is compute-constrained (the paper's own footnote is GPU-cluster training days), not structural to farming sims. Section 3's competition survey also omits it while advertising completeness. The draft's core thesis survives (compute footnote, no market/opponent channel in DSSAT), but 'structural' overstates what the corpus supports — the interim RL locus itself rates the superiority verdict only MEDIUM.",
+      "counter_evidence": [
+        "issn-0249-6399"
+      ],
+      "suggested_edit": "Add one sentence to the Section 2 RL family (end of the 'superiority question' paragraph): 'The closest-domain counter-case is gym-DSSAT and CropGym: daily-granularity PPO/DQN matched or beat expert crop-management schedules in high-fidelity crop simulators under stochastic weather — with GPU-cluster training days as the footnote, and no market/opponent channel. RL is competitive with expert heuristics in farming-simulation control when a day is the decision horizon and compute is cheap; the disqualifier here is the compute footnote and the absent self-play structure, not the domain — supporting the day-granularity thesis from the RL side.' Alternatively append the same point to Section 3's survey list."
+    },
+    {
+      "id": "dialectic-06",
+      "severity": "minor",
+      "draft_quote": "At the measured Mac rate, 15B steps is ~400+ days of pure simulation",
+      "problem": "Numeric overstatement not derivable from the cited rates. The draft's own measurements (interim-rl-feasibility-vs-heuristics-on-mac-3): 774-982 steps/s single-process (~2.8-3.2M steps/hr) and ~9M steps/hr at 8 processes. 15e9 steps at those rates is ~177-224 days single-process, ~69-75 days with 8-process multiprocessing — about half to one-fifth of the stated '400+ days'. Even a full-episode-rollout interpretation (720 steps per ~0.4-0.6 s) gives ~120 days. The headline 'two to three orders short' conclusion survives unchanged (real budget 10M-100M steps vs 15B is the actual argument), so this is a credibility fix, but the report's Section 2 dismisses RL with this number twice (also line 112) and the report preaches precision in its own Section 7.",
+      "counter_evidence": [
+        "interim-rl-feasibility-vs-heuristics-on-mac-3"
+      ],
+      "suggested_edit": "Replace 'At the measured Mac rate, 15B steps is ~400+ days of pure simulation' with 'At the measured Mac rate (774-982 steps/s single-process; ~9M steps/hr with 8 processes), 15B steps is ~180-220 days of pure simulation single-process — ~70 days with multiprocessing — two to three orders above the 10M-100M real budget.' Keep the orders-of-magnitude framing, drop the unsupported day count."
+    },
+    {
+      "id": "dialectic-07",
+      "severity": "minor",
+      "draft_quote": "Measured: ~100 units of player strawberry supply moved a $318 price by 2–10% ($318 → $287)",
+      "problem": "Measurement misattribution. The source table (interim-self-play-value-under-market-coupling) reports: one weak farmer (~35-100 units sold) moved strawberry $318 -> $311 (-7, ~2%); TWO weak farmers (~200 units total) moved it $318 -> $287 (-31, ~10%). The draft compresses both rows into '~100 units ... 2-10% ($318 -> $287)', attaching the two-farmer endpoint ($287) to the one-farmer quantity (~100 units). The 2-10% range spans one-to-two farmers, not ~100 units alone. This matters because the crash-threshold reasoning ('strawberry's crash threshold is ~100 units') is the load-bearing coupling claim in Section 1 and the market-DP design; the threshold is also relative to the I0=10,000 reference inventory (P(I0+T)=$1), not to the observed in-season price level, which the market DP must encode against the current inventory gap.",
+      "counter_evidence": [
+        "interim-self-play-value-under-market-coupling"
+      ],
+      "suggested_edit": "Replace 'Measured: ~100 units of player strawberry supply moved a $318 price by 2-10% ($318 -> $287)' with 'Measured: ~100 units of player strawberry supply moved a $318 price by ~2% ($318 -> $311); two farmers' ~200 units moved it ~10% ($318 -> $287)'. Optionally append: '— and the crash threshold (+1T excess, P(I0+T)=$1) is measured from the reference inventory I0=10,000, so in-season the operative headroom is the town-drain gap plus the threshold, which the per-resource market DP must encode against current inventory, not as an absolute +T number.'"
+    },
+    {
+      "id": "dialectic-08",
+      "severity": "minor",
+      "draft_quote": "Per-turn vanilla MCTS is out on arithmetic, not taste. ... so per-turn tree search gets ~50–66 depth-24 simulations against branching 10–100 — statistically empty at 720 turns of depth",
+      "problem": "The stated arithmetic contradicts the draft's own committed engine. The recommended day-plan search runs ~30-50 full-day (depth-24) rollouts per turn — the same 'statistically empty' simulation count the draft uses to kill per-turn MCTS. What actually distinguishes the two is granularity and value scaffolding: day-plan macro-actions compiled by the executor (turning 24 turns of movement micro-ops into one decision), plus the exact market DP and analytic V doing the value work — not the number of simulations. 'Out on arithmetic' overclaims; it is out on granularity, and the MCTS survey's own cure (action abstraction) is precisely the day-plan move. This also matters because the same sentence should concede that MCTS over day-plan macros with the analytic V is a legitimate in-family variant, which the draft does for beam/RHEA but not for macro-MCTS.",
+      "counter_evidence": [
+        "interim-search-under-one-second"
+      ],
+      "suggested_edit": "In the Section 2 MCTS paragraph, replace 'Per-turn vanilla MCTS is out on arithmetic, not taste.' with 'Per-turn vanilla MCTS is out on granularity, not arithmetic: at 30-50 day-rollouts per second the simulation count alone cannot distinguish ~10-100-turn-level actions, but the same count of day-plan macro-rollouts is effective because the executor compiles plans, the market DP solves the price channel, and the analytic V carries the tail — the search budget is not the binding quantity, the action abstraction is.' And append: 'MCTS over day-plan macros with the analytic V is a legitimate in-family variant alongside beam and RHEA-over-day-plans, chosen by measurement, not prior.'"
+    },
+    {
+      "id": "dialectic-09",
+      "severity": "minor",
+      "draft_quote": "the live Kaggriculture field is 100% heuristic — a 97-repo scan found zero learned agents",
+      "problem": "Unverifiable provenance for a specific number. No vault source documents a 97-repo scan: grep across all interim notes and the cited repo notes (github-kenkenkengo0421kaggriculture-github, github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem) finds no '97' anywhere; the documented basis is interim-rl-feasibility-vs-heuristics-on-mac-3's 2026-08-07 field snapshot, which enumerates a handful of repos (kenkenkengo0421, alpeshkumar9, loubaliber, gnr8trAI-stack) and reports 'all zero RL keyword hits'. The underlying claim (100% heuristic field) is supported; the '97-repo scan' count is an asserted-but-unsearched number, exactly the provenance class this run's inference discipline flags.",
+      "counter_evidence": [
+        "interim-rl-feasibility-vs-heuristics-on-mac-3",
+        "github-kenkenkengo0421kaggriculture-github",
+        "github-gnr8trai-stackkaggriculture-kaggle-agriculture-hackathon-agent-ecosystem"
+      ],
+      "suggested_edit": "Replace 'a 97-repo scan found zero learned agents' with 'the 2026-08-07 field snapshot (interim-rl-feasibility-vs-heuristics-on-mac-3) found zero learned agents across the public Kaggriculture agent repos examined (kenkenkengo0421, alpeshkumar9, loubaliber, gnr8trAI-stack, all zero RL keyword hits)'. If the 97-repo number is real, state the search query, date, and repository list — otherwise drop it."
+    },
+    {
+      "id": "dialectic-10",
+      "severity": "minor",
+      "draft_quote": "Bayesian optimization is built for evaluations costing minutes to hours (GP inference is cubic in N); a candidate batch here costs seconds",
+      "problem": "Wrong stated rationale; the draft's own Section 5 gives the correct one. At the draft's numbers, a candidate batch is k=16 episodes ~= 12-20 s and a compute-day yields N~300-1,000 evaluations; GP inference cubic in N at N=1,000 is milliseconds-to-seconds — not the binding cost, and 'costs seconds' per batch undercuts the 'minutes-to-hours' premise. The actual reasons (per interim-blackbox-optimizer-and-fitness and the EVCO'26 evidence noted in comparisons.md) are: 10-50 dims is beyond GP comfort, noisy landscapes degrade GP acquisition, and sequential acquisition underuses the Mac's cores versus CMA-ES's batch-parallelism. The conclusion (BayesOpt loses the main-loop slot) is right; the stated mechanism is wrong and internally inconsistent with Section 5's own 'loses on noisy >=10-dim landscapes'.",
+      "counter_evidence": [
+        "interim-blackbox-optimizer-and-fitness",
+        "12062944-practical-bayesian-optimization-of-machine-learning-algorithms"
+      ],
+      "suggested_edit": "Replace 'Bayesian optimization is built for evaluations costing minutes to hours (GP inference is cubic in N); a candidate batch here costs seconds' with 'Bayesian optimization's GP surrogate is uncomfortable at 10-50 dimensions and degrades on noisy >=10-dim landscapes; its sequential acquisition underuses the Mac's cores, and a candidate batch here costs only seconds, so the minutes-per-evaluation cost model it is built for does not bind.' — aligning Section 2's rationale with Section 5's."
+    },
+    {
+      "id": "dialectic-11",
+      "severity": "minor",
+      "draft_quote": "Promote only if: sign-test 95% CI lower bound > 0.50 (at p̂=0.55, 400 seeds ⇒ 2σ), paired Wilcoxon p<0.05 on D_s, and no intransitivity flag (3c).",
+      "problem": "Missing tail-risk control with in-competition precedent. All promotion statistics in the draft are mean/aggregate-based (sign test, Wilcoxon on mean D_s). The draft's own competition evidence shows the failure mode: alpeshkumar9's G3 gate is explicitly per-seed — 'no seed loses by >20% margin to the adversary' — because the dumper fixture 'beats us 58-2 (median bank $83,366 vs $70,254), matching the ladder loss rate': a candidate can pass mean-based gates while a single opponent dump-timing (a premium-crop crash is decided by ~100-300 units on a few seeds) destroys specific episodes. With crash-threshold discontinuities in the payoff, a high-mean/fragile-tail candidate is a plausible outcome of CMA-ES on mean bank; the protocol should screen for it before promotion.",
+      "counter_evidence": [
+        "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+        "interim-evaluation-protocol-under-noise"
+      ],
+      "suggested_edit": "Append to the promotion-gate sentence in Section 7: '— plus a per-seed tail control with in-competition precedent (alpeshkumar9's G3: no seed loses by more than ~20% of the opponent's bank to any pool member). Premium-crop crash thresholds (~100-300 units) make single-seed dump-timing fragility a real failure mode that mean-based statistics will not catch; screen the candidate's worst-case per-seed D_s against each pool member before promotion.'"
+    }
+  ]
+}

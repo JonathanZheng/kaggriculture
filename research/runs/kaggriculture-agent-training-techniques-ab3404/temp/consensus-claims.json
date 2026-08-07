@@ -1,0 +1,54 @@
+[
+  {
+    "claim": "Handcrafted heuristic and scripted agents remain strongly competitive in Kaggle simulation competitions under tight compute and time budgets",
+    "sources": [
+      "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle",
+      "best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma",
+      "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2",
+      "github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2"
+    ],
+    "independence_sum": 4.0,
+    "evidence_note": "Four independent voices: Lux S2 top-4% heuristic agent (empirical placement), Two Sigma Halite postmortem (practitioner), MCTS review on commercial-game practice (academic survey), Kore 2022 4th-place heuristic repo (empirical placement)."
+  },
+  {
+    "claim": "Compound/large discrete action spaces are the central obstacle for learned policies and are addressed by factorization, invalid-action masking, and action abstraction",
+    "sources": [
+      "200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2",
+      "200400980-action-space-shaping-in-deep-reinforcement-learning-2",
+      "151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2",
+      "210304931-monte-carlo-tree-search-a-review-of-recent-modifications-and-applica-2"
+    ],
+    "independence_sum": 4.0,
+    "evidence_note": "Four independent academic sources converge: masking fixes illegal-action exploration; action-space shaping and factorization change learning dynamics; large discrete spaces need structured outputs; MCTS needs action abstraction under large branching factors."
+  },
+  {
+    "claim": "Evaluation under noisy two-player play is a statistical problem (skill rating, paired comparisons, variance control), and naive win-rate estimates mislead",
+    "sources": [
+      "196-nips-2006-trueskill-a-bayesian-skill-rating-system",
+      "210500839-elo-ratings-for-large-tournaments-of-software-agents-in-asymmetric-gam",
+      "190909849-multiagent-evaluation-under-incomplete-information",
+      "220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach",
+      "170906560-deep-reinforcement-learning-that-matters"
+    ],
+    "independence_sum": 5.0,
+    "evidence_note": "Five independent sources: TrueSkill (Bayesian), Elo for asymmetric tournaments, multiagent evaluation under incomplete info, dueling bandits for top-k identification, reproducibility critique demanding proper statistics. Underpins the report's evaluation-protocol section."
+  },
+  {
+    "claim": "Kaggriculture has a perfect deterministic local forward model (the exact simulator), which enables seed-deterministic paired evaluation and forward-model planning",
+    "sources": [
+      "kaggriculture-episodes",
+      "kaggle-environmentskaggle_environmentsenvskore_fleetskore_fleetspy-at-master-kag",
+      "github-kagglekaggle-environments-github"
+    ],
+    "independence_sum": 3.0,
+    "evidence_note": "Environment-level facts: replays dataset documents the sim; kaggle-environments repo and kore_fleets source confirm the deterministic-given-seed engine. Grounded further in the competition README (scaffold domain grounding)."
+  },
+  {
+    "claim": "Behavior cloning from public ladder replays is a live, author-endorsed option for Kaggriculture, with known data-quality caveats (no split, incomplete crawl)",
+    "sources": [
+      "kaggriculture-episodes"
+    ],
+    "independence_sum": 1.0,
+    "evidence_note": "Single-source consensus candidate; corroborated by the Orbit Wars BC-warm-start winners as practice evidence. Not yet at 3-voice threshold — flag for the draft to hedge."
+  }
+]

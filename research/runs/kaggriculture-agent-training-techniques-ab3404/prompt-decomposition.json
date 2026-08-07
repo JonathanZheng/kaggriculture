@@ -1,0 +1,111 @@
+{
+  "sub_questions": [
+    "What class of sequential decision problem is Kaggriculture, formally characterized (horizon, observability, stochasticity, action structure, reward sparsity, opponent coupling)?",
+    "How well do handcrafted heuristic policies fit this problem, and what is their realistic ceiling?",
+    "How well does parameter search over heuristic policies fit, specifically CMA-ES, evolutionary strategies, and Bayesian optimization?",
+    "How well do forward-model rollout planning and MCTS variants fit, given a perfect local simulator but a 1 second per-turn budget?",
+    "How well do imitation learning and behavior cloning fit, and where would the demonstration data come from?",
+    "How well does deep reinforcement learning fit, specifically PPO and its relatives?",
+    "How well do hybrid learned-evaluation-plus-search designs fit?",
+    "How should these seven technique families be ranked against the stated hard constraints?",
+    "What does a 1 second per-turn action timeout rule in or out, and how many forward-model rollouts does it actually buy?",
+    "What does CPU-only inference on 1.6 vCPU with 6.5 GiB RAM rule in or out?",
+    "What does the 100 MiB submission size limit constrain, for model weights and for precomputed tables?",
+    "How does a 720-turn episode with terminal-only reward affect credit assignment and technique choice?",
+    "How should the compound variable-length action space be handled: factorization, action masking, autoregressive heads, or hierarchical decomposition?",
+    "How does partial observability of the opponent's shed and seeds affect technique choice?",
+    "Does indirect coupling through a shared market, rather than direct conflict, change the value of self-play and opponent modeling?",
+    "What does training compute limited to a single Apple Silicon Mac with no GPU cluster rule out?",
+    "How does possessing a perfect, deterministic, locally runnable forward model change the calculus relative to competitions with a hidden or expensive engine?",
+    "What technique stack is recommended, and why that one over the strongest rejected alternative?",
+    "What is the concrete build order from a baseline agent to a strong agent?",
+    "What evaluation protocol reliably detects a real improvement given high episode-to-episode variance in two-player play?",
+    "How does the 5-submission-per-day limit with only the most recent 2 active constrain the improvement loop, and what must therefore be measured locally?",
+    "What does evidence from prior Kaggle simulation competitions show about which technique families actually win, and how transferable is that evidence to an economy simulation with a 1 second action timeout?"
+  ],
+  "entities": [
+    {
+      "name": "Handcrafted heuristic policies",
+      "type": "technique-family",
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base"]
+    },
+    {
+      "name": "Parameter search over heuristic policies",
+      "type": "technique-family",
+      "sub_entities": ["CMA-ES", "OpenAI-ES and natural evolution strategies", "genetic algorithms", "population-based training", "Bayesian optimization", "random and grid search baselines"],
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base"]
+    },
+    {
+      "name": "Forward-model rollout planning and MCTS variants",
+      "type": "technique-family",
+      "sub_entities": ["MCTS", "flat Monte Carlo rollout", "beam search", "rolling horizon evolutionary algorithms"],
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base"]
+    },
+    {
+      "name": "Imitation learning and behavior cloning",
+      "type": "technique-family",
+      "sub_entities": ["behavior cloning", "DAgger", "learning from replays"],
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base", "demonstration data source"]
+    },
+    {
+      "name": "Deep reinforcement learning",
+      "type": "technique-family",
+      "sub_entities": ["PPO", "recurrent PPO", "A2C and A3C", "IMPALA", "DQN family and R2D2", "SAC", "AlphaZero-family", "MuZero-family", "offline RL from replays"],
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base", "sample efficiency on CPU"]
+    },
+    {
+      "name": "Hybrid learned-evaluation-plus-search designs",
+      "type": "technique-family",
+      "required_fields": ["fit to constraints", "training compute demand", "inference cost", "expected strength ceiling", "failure modes", "evidence base"]
+    },
+    {"name": "Kaggriculture", "type": "environment", "required_fields": ["problem class", "action structure", "reward structure", "opponent coupling"]},
+    {"name": "Prior Kaggle simulation competitions", "type": "evidence-base", "sub_entities": ["Halite", "Lux AI", "Kore Fleets", "ConnectX", "Hungry Geese", "Santa"], "required_fields": ["winning technique", "compute used", "transferability to Kaggriculture"]}
+  ],
+  "required_formats": [
+    "ranked comparison of technique families against a fixed constraint set",
+    "committed recommendation of a single technique stack, not a menu",
+    "concrete ordered build order from baseline to strong agent",
+    "evaluation protocol with explicit variance control"
+  ],
+  "required_sections": [],
+  "required_section_headings": [
+    "## 1. What Kind of Decision Problem Kaggriculture Actually Is",
+    "## 2. Technique Families Evaluated",
+    "## 3. Evidence from Prior Kaggle Simulation Competitions",
+    "## 4. Constraint Analysis: Where the One Second Timeout and CPU-Only Inference Bind",
+    "## 5. Committed Recommendation: The Stack",
+    "## 6. Build Order, Baseline to Strong Agent",
+    "## 7. Evaluation Protocol and Variance Control",
+    "## 8. What Evidence Would Change the Recommendation"
+  ],
+  "time_horizons": [],
+  "time_periods": [],
+  "scope_conditions": [
+    "1 second per-turn action timeout at submission",
+    "CPU-only inference on 1.6 vCPU with 6.5 GiB RAM, no GPU at submission",
+    "100 MiB submission size limit",
+    "720-turn episodes, 24 turns per day across 30 days, terminal-only reward",
+    "compound variable-length action space: one farmer op, one op per hired hand where hand count is itself a purchased decision, plus up to 10 ordered market orders",
+    "partial observability: opponent farm tiles, money, and unit positions are public; their shed and seed slots are hidden",
+    "indirect two-player coupling through shared market inventory and prices only, with no mechanism to act on opponent tiles",
+    "training compute limited to a single Apple Silicon Mac with no GPU cluster and no cloud budget",
+    "a perfect forward model exists: the exact simulator is local, pure Python, and deterministic given a seed",
+    "leaderboard feedback rate limited to 5 submissions per day with only the most recent 2 active",
+    "excludes Kaggriculture game strategy itself (crop selection, hiring cadence, sale timing)",
+    "excludes LLM-as-agent approaches at inference time"
+  ],
+  "pipeline_tier": "full",
+  "response_format": "argumentative",
+  "citation_style": "wikilink",
+  "levers": {
+    "register": "analyze",
+    "register_confidence": "high",
+    "domain_notes": "Sourcing runs on two legs that must be weighted differently. Leg one is academic: arXiv cs.LG / cs.AI / cs.NE, Semantic Scholar and OpenAlex citation chains for the canonical method papers (PPO, MuZero, CMA-ES, MCTS surveys, behavior cloning and DAgger, rolling horizon evolutionary algorithms). Leg two is practitioner gray literature, and for the decisive question of what actually wins it outranks leg one: Kaggle competition writeups and forum threads, public winning-agent repositories on GitHub, and postmortems from Halite, Lux AI, Kore Fleets, and Hungry Geese. Evidence norm: a documented competition placement with a public repository and a stated compute budget beats a paper's benchmark claim, because published RL results are almost never optimized for a 1 second CPU-only action budget. Whenever citing a paper as evidence that a method is feasible here, check and report its compute footnote (env steps, wall clock, hardware); papers that assume GPU fleets and hundreds of millions of environment steps are evidence about the method, not evidence about feasibility on a single Mac. Recency: core method papers are stable and 2015 onward remains canonical, but competition evidence should skew recent (Lux AI S2 and S3, Kore 2022 onward) since tooling and baselines moved. Also seek adversarial sources explicitly: critiques of deep RL sample efficiency, reports of heuristics beating learned policies in constrained competitions, and negative results on MCTS under tight time budgets.",
+    "inference_depth": "deep",
+    "rationale": {
+      "register": "The query says evaluate the full spectrum, rank them by fit, and commit to a recommendation. That is the analyze signature (compare and determine, which is most effective) rather than advocate; the recommendation is the conclusion of an evaluation, not a persuasion brief.",
+      "inference_depth": "The decisive evidence is unlikely to sit in peer-reviewed venues. Nobody publishes a paper on what wins a Kaggle farming simulation under a 1 second CPU turn budget. The answer has to be assembled from competition writeups, public repositories, and inference over absences, notably why strong teams in comparable competitions did or did not reach for deep RL.",
+      "tier": "Seven technique families each with real literature, an argumentative ranking requirement, and a high cost of being wrong since the user will act on the recommendation. Light tier would skip depth investigations and adversarial critics, which are exactly the guards against a plausible but constraint-blind answer."
+    }
+  }
+}

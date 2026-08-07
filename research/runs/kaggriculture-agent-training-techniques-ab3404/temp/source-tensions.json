@@ -1,0 +1,201 @@
+{
+  "tensions": [
+    {
+      "name": "Heuristic+search beats deep RL under 1s CPU constraints",
+      "side_a": {
+        "position": "Under tight per-turn and training budgets, handcrafted/optimized heuristic stacks win outright; deep RL's victories all carry compute footnotes Kaggriculture cannot pay.",
+        "evidence": "A pure heuristic agent (Dijkstra + GOAP, zero ML) placed 23rd of 637 (top 4%, peaked 6th) in Lux AI S2 on 3s turns; Kore 2022's 4th-place agent is rule-based with RL explicitly 'dropped and not used at the end', winning via numpy vectorization, precomputed routes and LRU caching under 3s/step; Two Sigma's own Halite bot showed replacing the neural net with random numbers left performance unchanged because surrounding heuristics did the real work, and they rejected self-play RL as needing 'vast amounts of computational power for training' (best ML player reached only 41st); Santa 2025 (2/2026) top-100 used simulated annealing, not neural nets, and rank-33395's 3rd place is SA+Sparrow+C++ with zero RL; the only in-competition Kaggriculture artifacts found (alpeshkumar9's opponent-aware heuristic with market telemetry; kenkenkengo0421's rules bot scoring 492-625) are heuristic-first.",
+        "proponents": [
+          "github-adamslayluxai-competition-agent-top-25-solution-for-the-2023-luxai-kaggle",
+          "github-qihuazhongkore-2022-this-is-the-4th-place-winning-solution-for-the-kore-2",
+          "best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma",
+          "kaggle-santa-2025-why-reinforcement-learning-is-failing-by-himanshu-dhiman-mediu",
+          "rank-33395-the-hardest-optimization-competition-ever-on-kaggle",
+          "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+          "github-kenkenkengo0421kaggriculture-github"
+        ]
+      },
+      "side_b": {
+        "position": "Deep RL wins at the top of the leaderboard whenever training scale permits; the winners' compute notes define the real question.",
+        "evidence": "Orbit Wars 1st place (4,730 teams) trained a 200M-parameter transformer for 15 BILLION self-play steps, explicitly concluding 'spending time scaling training (and having the requisite compute) worked better than spending that time designing a domain-specific, smaller-scale solution'; the 13th-place writeup (yijieyuan) abandoned heuristics because a strong heuristic's per-turn physics computation 'usually needed seconds per turn' at inference, then trained ~1.2M-param transformers by self-play PPO on a B200 (~36k samples/s, ~13B samples, ~100h, ~$630); OpenAI Five and AlphaStar reached grandmaster level with thousands of GPUs over ~10 months; Saheb's PPO self-play agent beat every public heuristic 85-99% in local panels.",
+        "proponents": [
+          "1st-place-solution-scaling-reinforcement-learnin",
+          "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+          "dota-2-with-large-scale-deep-reinforcement-learning",
+          "grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning-natur",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com"
+        ]
+      },
+      "resolution": "Side A wins for THIS budget, because every side-B success carries a compute footnote (13B-15B samples; A6000/B200/GPU fleets; 100-200 training hours) that the local simulator's measured 774-982 steps/s puts out of reach: 15B samples is ~400+ days of pure simulation on the Mac, and the interim RL-feasibility measurement already bounds the real budget at ~10M-100M steps (1-3.5h to 11-34h). The yijieyuan inversion (heuristics too SLOW at inference in Orbit Wars) is the one transferable warning: the heuristic must be engineered for 1s CPU inference, not left unoptimized. Evidence norm applied: documented placements inside or near Kaggriculture's envelope (Lux S2 top-4%, Kore 2022 4th, Halite, Santa) outrank GPU-fleet benchmark claims. Lux S2/S3 JAX batching (16,384 parallel envs) confirms the disanalogy: RL pipelines there assumed hardware the user does not have. Stack: heuristic + CMA-ES + search first; RL only as a conditionally-triggered learned branch.",
+      "origin": "comparisons + contradiction-graph",
+      "decision_relevance": "high"
+    },
+    {
+      "name": "Self-play training value vs misleading self-play evaluation",
+      "side_a": {
+        "position": "Self-play is the engine of every modern winner and the training distribution must include it, ideally inside a diverse league.",
+        "evidence": "Orbit Wars 1st place used pure self-play for 15B steps with no imitation; yijieyuan used self-play PPO with league training; Saheb's phase-3 doc shows self-play drift/cycling was only fixed by 'a ratcheted teacher-KL anchor + opponent league'; AlphaZero/MuZero and OpenAI Five (99.4% vs 7,000 games) are self-play success cases; Czarnecki et al. prove populations of strategies are necessary for consistent transitive progress in real-world games ('Real World Games Look Like Spinning Tops').",
+        "proponents": [
+          "1st-place-solution-scaling-reinforcement-learnin",
+          "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "real-world-games-look-like-spinning-tops",
+          "dota-2-with-large-scale-deep-reinforcement-learning",
+          "191108265-mastering-atari-go-chess-and-shogi-by-planning-with-a-learned-model-2"
+        ]
+      },
+      "side_b": {
+        "position": "Mirror self-play is a broken evaluation device and can overfit the symmetric regime; under Kaggriculture's indirect market coupling the opponent channel is concentrated, not adversarial-uniform.",
+        "evidence": "alpeshkumar9's in-competition measurement: 'three independent changes have raised self-play bank while head-to-head stayed at 50%, 52%, and 23%, proving self-play (a mirror match) cannot separate real improvement from symmetric lifts' - they retired the self-play gate and re-gated on win rate vs an adversarial 'dumper' fixture that matched ladder losses (58-2); Saheb found 2p self-play strength does not predict 4p, documented a measurement ghost (an invalid 256/256 panel from a __file__ bug) and a 17.2pp seat asymmetry; the Kaggriculture simulator source (kaggriculture.py) shows the coupling is via shared market prices - town demand dominates staples (wheat) while premium crops (strawberry above_target 1.60, melon 3.60, wool 3.20) crash to the $1 floor on modest oversupply, so the opponent matters exactly where money is made (sell timing), not uniformly; multiagent-evaluation notes Elo/ranking break under non-stationary opponents and strategy cycling.",
+        "proponents": [
+          "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "kaggriculturepy",
+          "190909849-multiagent-evaluation-under-incomplete-information-2",
+          "real-world-games-look-like-spinning-tops"
+        ]
+      },
+      "resolution": "Both sides are right at different layers: self-play (inside a LEAGUE of frozen checkpoints + hand-built crop-mix opponents) is a legitimate training distribution, but self-play win-rate is NEVER a promotion gate - alpeshkumar's measured 50/52/23% head-to-head under symmetric lifts and Saheb's measurement-ghost are the decisive in-competition evidence. The evaluation protocol must use mirrored-CRN pairs against a fixed executable opponent pool (random baseline, own champions, top open-source ladder agents), with the ladder only as confirmation (>=30 games, per-seat ratings). Reframes the coupling question as 'who controls the premium crop supply line' rather than combat.",
+      "origin": "comparisons + contradiction-graph",
+      "decision_relevance": "high"
+    },
+    {
+      "name": "Elo/TrueSkill reliability for agent gating",
+      "side_a": {
+        "position": "Elo (and TrueSkill) are the standard, statistically grounded tools for ranking agents; the ladder rating is the natural ground truth.",
+        "evidence": "The Elo system is a stochastic-gradient/Bayesian estimator under the Bradley-Terry model with proven Markov-chain convergence and consistency (elo-rating-system); TrueSkill adds explicit per-player uncertainty (196 TrueSkill); the Kaggriculture episodes dataset exposes rating_after per game as the ladder's own measure; Elo is the accepted scale for AI agents (AlphaGo's 5185); Elo ratings of paired agents 'predict the outcome of a match' in scaling-scaling-laws.",
+        "proponents": [
+          "elo-rating-system-principles-and-applications",
+          "196-nips-2006-trueskill-a-bayesian-skill-rating-system",
+          "kaggriculture-episodes",
+          "scaling-scaling-laws-with-board-games"
+        ]
+      },
+      "side_b": {
+        "position": "Elo is unreliable for AI-scale tournaments: it assumes transitivity, needs many games for accurate top-k identification, and its ladder dynamics are visibly noisy in these competitions.",
+        "evidence": "multiagent-evaluation: 'Elo has no predictive power in intransitive games' (RPS) and noisy outcomes require sample-complexity-aware ranking; elo-ratings-for-large-tournaments: classic Elo 'behaves poorly' at AI scale and breaks for asymmetric games (revised SC-Elo needed); dueling-bandits: accurate top-k Elo 'often requires many rounds of competitions, which can be expensive', motivating active pair sampling; yijieyuan on the Orbit Wars evaluation phase: 'the rank never really converges, so the last few dozen games swing the final standing a lot' (with community posts by CPMP and Ascalon disputing ranking); alpeshkumar9 notes the Kaggriculture ladder scores win/loss only, discarding margin; scaling-scaling-laws names transitivity the 'central limitation' of Elo.",
+        "proponents": [
+          "190909849-multiagent-evaluation-under-incomplete-information-2",
+          "elo-ratings-for-large-tournaments-of",
+          "220104480-learning-to-identify-top-elo-ratings-a-dueling-bandits-approach-2",
+          "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+          "github-alpeshkumar9kaggriculture-agent-to-play-in-this-farming-simulation-and-co"
+        ]
+      },
+      "resolution": "Side B's caveats win for GATING decisions: use per-seat TrueSkill-style ratings with uncertainty, treat ladder deltas as noisy (>=30 games), and never promote on a single ladder snapshot - the Orbit Wars evaluation phase showed final standings swinging on the last few dozen games. Local mirrored-CRN evaluation against a FIXED pool (sign test + paired Wilcoxon) is the primary gate; the ladder is confirmation. Two concrete upgrades from the corpus: rank locally on final-bank margin (available in episodes) instead of win/loss for power, and borrow dueling-bandits' insight (220104480) to concentrate ladder confirmation games on high-uncertainty matchups rather than uniform random pairing. Decision-relevant because the 5-submissions/day limit forces spending evaluation budget before ladder confirmation arrives.",
+      "origin": "orphan-scan",
+      "decision_relevance": "high"
+    },
+    {
+      "name": "CMA-ES/ES policy search vs PPO for learned branch",
+      "side_a": {
+        "position": "Evolutionary policy optimization (CMA-ES on network weights) matches or beats PPO in partially observable stochastic games at a fraction of the wall-clock, and maps directly onto multi-process CPUs.",
+        "evidence": "Evo-Sparrow (250807522): CMA-ES-trained LSTM matched PPO with the identical architecture (win rate 22.80% vs 22.62%, chi-square p=0.0001 favoring Evo) in a stochastic partially-observable game, trained in ~40 min vs ~107 min per run (10 runs), consistent across 100 training runs, with CMA-ES parallelization cited as the reason; Evolution Strategies (170303864): linear CPU scaling (1,440 workers solved humanoid in 10 min), scalar-only communication, 'invariant to action frequency and delayed rewards', 'tolerant of extremely long horizons', no discounting or value function needed - all directly relevant to 720-turn episodes; lnmangione's Halite III head-to-head: a genetically-tuned rule-based bot beat BOTH the DQN and the behavior-cloned SVM across every map density ('both machine learning bots performed significantly worse than the genetically-trained rule-based bot'); Tessler (deep-reinforcement-learning-works-now-what) explicitly calls Evolution Strategies 'under-rated'.",
+        "proponents": [
+          "250807522-evolutionary-optimization-of-deep-learning-agents-for-sparrow-mahjon-2",
+          "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+          "github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo",
+          "deep-reinforcement-learning-works-now-what-reinforcement-learning-research-labs",
+          "160400772-the-cma-evolution-strategy-a-tutorial"
+        ]
+      },
+      "side_b": {
+        "position": "PPO is the proven competition baseline; ES is data-hungrier, brittle without reparameterization, and CMA-ES's covariance machinery caps the network size it can optimize.",
+        "evidence": "Every top Orbit Wars pipeline used PPO (1st place 15B steps, yijieyuan, Saheb), and HandyRL (V-trace/UPGO) powered the 1st-place Hungry Geese solution; PPO (170706347) is the standard robust on-policy choice; ES (170303864) concedes 'perceived as less effective at solving hard RL problems', needed virtual batch normalization and other reparameterizations or 'ES proved brittle', and is 3-10x data-inefficient (offset by ~3x less compute); Evo-Sparrow's own limitations section: 'covariance matrix updates can become memory-intensive in high-dimensional parameter spaces' and each generation needs 200 games/solution evaluations; Henderson et al. seed-variance applies to PG methods but ES fitness is likewise noisy without CRN.",
+        "proponents": [
+          "1st-place-solution-scaling-reinforcement-learnin",
+          "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "170706347-proximal-policy-optimization-algorithms",
+          "170303864-evolution-strategies-as-a-scalable-alternative-to-reinforcement-learni",
+          "170906560-deep-reinforcement-learning-that-matters"
+        ]
+      },
+      "resolution": "Side A is the better bet for THIS machine if a learned policy is trained at all: Sparrow is the closest published analogue to Kaggriculture (stochastic, partially observable, hidden info, CPU-friendly training) and shows CMA-ES matching PPO at 2.6x lower wall-clock with documented run-to-run consistency - the exact property Henderson et al. showed gradient RL lacks. Scope it honestly: ES optimizes small networks only (covariance memory), inherits sample hunger (budget 200+ full-episode fitness evals per generation at ~1-2s each on the Mac), and does NOT replace the heuristic+search core - it competes for the conditional learned branch where it is lower-risk than PPO (no reward shaping, no critic, no seed-cherry-picking). Use CRN frozen-seed pools for fitness (already in the optimizer locus plan) to denoise ES evaluations. PPO stays the fallback if BC-warm-start + league infra is built anyway.",
+      "origin": "orphan-scan",
+      "decision_relevance": "high"
+    },
+    {
+      "name": "Invalid-action masking and action-space shaping",
+      "side_a": {
+        "position": "Masking and hand-shrinking the action space is mandatory for learning in large compound action spaces; masking beats invalid-action penalties and is theoretically sound.",
+        "evidence": "invalid-action-masking (200614171): masking corresponds to a valid policy gradient (state-dependent renormalization) and 'scales well' as the invalid space grows, while invalid-action PENALTY 'struggles to explore even the very first reward'; action-space-shaping (200400980): 'all top participants modified the actions' in Doom/Minecraft competitions and removal+discretization 'can be crucial for successful learning'; large-discrete-action-spaces (151207679): full softmax over huge spaces is intractable - sub-linear action selection (embedding + nearest-neighbor, Wolpertinger) is needed; every learned competition agent used per-component masks: Isaiah switched from raw angle to target-based actions; Saheb ships action masks per head; fkaneko's Lux agent used an autoregressive per-unit decode with fixed unit ordering; Kaggriculture's own compound space (1 farmer op + 1 op per hired hand + up to 10 ordered market orders) is exactly this regime.",
+        "proponents": [
+          "200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2",
+          "200400980-action-space-shaping-in-deep-reinforcement-learning-2",
+          "151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2",
+          "1st-place-solution-scaling-reinforcement-learnin",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "github-fkanekokaggle_lux_ai-lux-ai-challenge-at-kaggle-github",
+          "kaggriculturepy"
+        ]
+      },
+      "side_b": {
+        "position": "Aggressive masking removes decisions the policy should make itself; hardcoded action filters measurably cap performance, and naive mask implementations break the gradient.",
+        "evidence": "Saheb's measured finding: hardcoded commit gates 'computed a verdict from features the model already saw, then deleted ~80% of the commit options it might have disagreed with' - releasing the gates 'recovered strong play' (98.0% vs Ajay, ~2x prior best vs the rank-13 opponent), proving 'the binary lineage's earlier Yijie regression was the hardcoded commit gates, not the binary action space itself'; invalid-action-masking (200614171) shows the naive implementation (masked sampling + UNmasked gradient) is broken and must backprop through the mask; action-space-shaping (200400980) concedes removals 'risk limiting the agent's performance' - the tradeoff is real and some transforms hurt; large-discrete-action-spaces (151207679) argues for generalization over actions, not elimination.",
+        "proponents": [
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "200614171-a-closer-look-at-invalid-action-masking-in-policy-gradient-algorithm-2",
+          "200400980-action-space-shaping-in-deep-reinforcement-learning-2",
+          "151207679-deep-reinforcement-learning-in-large-discrete-action-spaces-2"
+        ]
+      },
+      "resolution": "Synthesis, with a clear boundary: mask out only what is categorically invalid in every state (impossible moves, seed/animal counts you cannot afford, market orders beyond 10) - never strategy-level restrictions like commit gates, planting targets, or 'spray' vetoes, which Saheb showed cost real Elo. Kaggriculture's variable-length compound action naturally decomposes into masked per-component decisions (farmer op, per-hand op, market order list) with the masking paper's correctness rule (gradient through masked logits) as a hard implementation requirement. For the search/planning layer, RHEA's convention (illegal actions become 'do nothing' in the forward model) is the matching side of the same design. Decision-relevant mainly if the learned branch is exercised, but the day-plan candidate abstraction needs the same discipline.",
+      "origin": "orphan-scan",
+      "decision_relevance": "medium"
+    },
+    {
+      "name": "BC warm-start vs BC ceiling; skip true offline RL",
+      "side_a": {
+        "position": "Imitation from ladder replays is a proven, cheap warm-start: every recent competitive learned agent used it, and the full replay dataset makes it immediately available.",
+        "evidence": "kaggriculture-episodes exposes every ladder replay's observations and actions, and the dataset author explicitly proposes training an imitation model on (observation, action) pairs; yijieyuan used BC initialization for the 4p Orbit Wars model (rank 13) and Saheb warm-started from 'behaviour cloning of top-leaderboard replays' before self-play; MimicBot won Bot Bowl by combining imitation and RL; Pommerman's IL acceleration (191104947) shows warm-start speedups; fkaneko's Lux agent found the IL baseline (~1350 rating) beat training-from-random RL (~1200); Two Sigma chose supervised learning on logs as the lightweight path over self-play RL.",
+        "proponents": [
+          "kaggriculture-episodes",
+          "kaggle-orbitwarwrite-upmd-at-main-yijieyuankaggle-orbitwar-github",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com",
+          "210809478-mimicbot-combining-imitation-and-reinforcement-learning-to-win-in-bot",
+          "github-fkanekokaggle_lux_ai-lux-ai-challenge-at-kaggle-github",
+          "best-practices-from-building-a-machine-learning-bot-for-halite-two-sigma",
+          "accelerating-training-in-pommerman-with-imitation"
+        ]
+      },
+      "side_b": {
+        "position": "BC compounds errors quadratically and inherits demonstrator weakness; true offline RL from static replays fails distributional shift - the dataset is raw, uncurated, and polluted by validation games.",
+        "evidence": "DAgger (10110686): a classifier with error rate eps under the expert's state distribution makes up to T^2*eps mistakes under its own induced distribution - BC is theoretically bounded by compounding; the offline RL tutorial (pdf-document): 'many commonly used RL methods cannot learn effectively from entire offline data, without any additional on-policy interaction' - distributional shift is the central unsolved challenge; kaggriculture-episodes itself: 'a log collection to dig into, not a supervised benchmark: no train/test split', includes EPISODE_TYPE_VALIDATION self-play checks that must be filtered for strength analysis, and the ladder's weak-bot tail caps the demonstrator ceiling; lnmangione's Halite experiment: behavior-cloned SVM (from top-player replays) 'matched or underperformed the simple rule-based bot', while the DQN needed dense reward shaping to learn at all; Saheb's trajectory shows BC-warm-start alone was far from top - 100M steps of subsequent self-play were needed to beat the shaped lineage.",
+        "proponents": [
+          "10110686-a-reduction-of-imitation-learning-and-structured-prediction-to-no-regre",
+          "pdf-document",
+          "kaggriculture-episodes",
+          "github-lnmangionehalite-iii-in-this-paper-we-apply-machine-learning-to-create-bo",
+          "github-sahebkaggle-orbit-wars-a-self-play-rl-agent-for-the-orbit-wars-kaggle-com"
+        ]
+      },
+      "resolution": "Side A for BC-as-warm-start, side B for BC-as-terminal and for offline RL proper. The corpus's competitive evidence uses BC only as initialization into self-play RL or search priors - never as the final agent (compounding error); and the offline RL tutorial's distribution-shift result, with zero successful offline-RL-from-replays writeups in this genre, means true offline RL should be skipped entirely. The actionable content: (1) filter the dataset hard (drop EPISODE_TYPE_VALIDATION, keep demonstrators at ~75th-percentile rating_after or better, winner-weighted, time-based holdout so training never leaks the current meta); (2) use BC immediately as a standalone baseline submission (beat ladder median cheaply) and as candidate-generation priors for day-plan search; (3) do not attempt value-based offline RL from replays.",
+      "origin": "contradiction-graph + orphan-scan",
+      "decision_relevance": "high"
+    },
+    {
+      "name": "Apple Silicon MPS: usable training accelerator or marginal?",
+      "side_a": {
+        "position": "MPS makes Mac training genuinely viable: PyTorch MPS is stable, Apple reports multi-x speedups, and practitioners train RL agents on Apple Silicon.",
+        "evidence": "PyTorch's MPS backend (introducing-accelerated-pytorch-training-on-mac-pytorch) enables GPU-accelerated training on Apple silicon, positioned for 'prototyping and fine-tuning locally, right on Mac', with measured speedups over CPU (ResNet50/BERT/VGG on M1 Ultra); Apple ML Research (leveraging-ml-compute) reports 'up to 7x faster training' on M1 via ML Compute; a practitioner's MacBook M4 Pro multi-seed RL training log (github-rishabhmannure) demonstrates CPU/Mac training is practical for small agents; MLX and MiniConv extend the ecosystem.",
+        "proponents": [
+          "introducing-accelerated-pytorch-training-on-mac-pytorch",
+          "leveraging-ml-compute-for-accelerated-training-on-mac-apple-machine-learning-res",
+          "github-rishabhmannureinforcement-learning-experiments-training-rl-agents-from-cl"
+        ]
+      },
+      "side_b": {
+        "position": "Independent profiling shows a significant MPS-vs-CUDA gap driven by system-level overheads (page faults, kernel launch, power), with PyTorch lacking training-side optimizations - and none of it matters if the env is the bottleneck.",
+        "evidence": "profiling-apple-silicon-performance-for-ml-training (2025, UVA): end-to-end LLM training shows 'a significant performance gap between Apple Silicon and NVIDIA GPUs' attributed to page faults, power consumption and kernel launch time, with BLAS-level analysis; 'Pytorch still lacks support for some training-related optimizations, which are already very complete on the support for CUDA devices' - the gaps are worst for small-step workloads where kernel launch overhead dominates; the measured Kaggriculture constraint is the single-threaded Python simulator itself (774-982 steps/s), so a ~1M-param policy's forward/backward is a tiny fraction of episode wall-clock regardless of backend; training throughput is CPU-env-bound, not tensor-bound.",
+        "proponents": [
+          "profiling-apple-silicon-performance-for-ml-training",
+          "kaggriculturepy"
+        ]
+      },
+      "resolution": "Side B for the engineering question: MPS is usable but marginal here because the binding cost is the simulator, not the network - the profiling paper's kernel-launch/page-fault findings predict MPS gains shrink exactly in the small-model regime Kaggriculture needs, and neither Apple's marketing numbers nor the academic gap numbers change the feasibility math (10M-100M steps at ~800 steps/s). Infrastructure conclusion: multi-process CPU training with the cheap Python sim is the default; use MPS only if a policy net grows large enough to dominate per-step cost (it should not), and treat MPS's missing training optimizations (e.g., some fused ops) as a reason to keep the policy small and simple. Decision relevance is medium because it changes the training infrastructure choice, not the method stack.",
+      "origin": "orphan-scan",
+      "decision_relevance": "medium"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+{
+  "claim": "Lux AI Season 2's headline new feature was a 'GPU/TPU optimized environment via Jax,' with a separate installable GPU package (juxai-s2) explicitly requiring a compatible GPU, indicating that competitive RL pipelines for this competition depended on hardware acceleration of the environment itself, not just the policy network.",
+  "stance": "refutes",
+  "stance_target": "Lux S2 RL results transfer directly to a CPU-only, single-threaded simulator environment",
+  "evidence_type": "empirical",
+  "scope_conditions": "Lux AI Season 2 (NeurIPS 2023) official engine",
+  "quoted_support": "Key features this season! GPU/TPU optimized environment via Jax ... pip install juxai-s2 # installs the GPU version, requires a compatible GPU",
+  "numbers": [],
+  "entities": ["Lux AI Season 2", "JAX", "juxai-s2"],
+  "time_period": "2023",
+  "region": null,
+  "confidence": "high",
+  "source_note_id": "github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season"
+},
+{
+  "claim": "Lux Season 1 (2021) alone drew 22,000+ submissions from 1,100+ teams ranging from scripted agents to deep RL, indicating that scripted/heuristic agents remained numerous and competitive participants even as the RL-oriented tooling matured.",
+  "stance": "neutral",
+  "stance_target": "prevalence of heuristic vs learned agents across the Lux competition series",
+  "evidence_type": "statistical",
+  "scope_conditions": "Lux AI Season 1, 2021",
+  "quoted_support": "Interested in Season 1? Check out last year's repository where we received 22,000+ submissions from 1,100+ teams around the world ranging from scripted agents to Deep Reinforcement Learning.",
+  "numbers": ["22,000+ submissions", "1,100+ teams"],
+  "entities": ["Lux AI Season 1"],
+  "time_period": "2021",
+  "region": null,
+  "confidence": "medium",
+  "source_note_id": "github-lux-ai-challengelux-design-s2-repository-for-the-lux-ai-challenge-season"
+}
+]
