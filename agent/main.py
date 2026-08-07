@@ -1,0 +1,446 @@
+"""Kaggriculture submission agent — route-replay floor.
+
+Provenance:
+- Route: 719-step action tape transcribed from the public "44/46 Strict-Future
+  Top-30 | v22 Price Impact" artifact (kaitofukami, kaggle.com/code/kaitofukami/
+  44-46-strict-future-top-30-v22-price-impact), itself derived from a recorded
+  trajectory of team roma (submission 55299523, episode 90473746, seat 0).
+- Wrapper: agent/route_lib.py RouteAgent (weed repair, hand alignment,
+  shed-safe SELL clamp, exact-price impact SELL slot ranking, terminal
+  liquidation; buy-retry disabled — measured harmful). Behavior verified
+  equivalent to the artifact's own wrapper in mirror matches (margin ~0).
+- Engine target: kaggle-environments 1.32.4.
+"""
+"""Route-replay agent library for Kaggriculture.
+
+Core design (validated against the 2026-08-07 top-meta notebooks):
+- A 719-step action TAPE transcribed from a strong public replay.
+- Tiny reactive wrappers: weed repair, hand alignment, shed-safe SELL clamping,
+  price-impact SELL slot ranking (order-slot safety: never move non-SELL orders),
+  terminal liquidation.
+Everything is stdlib-only so it ships in the 100 MiB single-file submission.
+"""
+import copy
+import math
+
+# ---------------------------------------------------------------------------
+# Market price function (transcribed from kaggriculture.py MARKET_PARAMS).
+# ---------------------------------------------------------------------------
+PRICE_FLOOR = 1
+MARKET_I0 = 10_000
+
+MARKET_PARAMS = {
+    "WHEAT":      {"base":  25, "I0": MARKET_I0, "T": 400, "below_func": "sqrt",   "below_target": 0.80, "above_func": "log",    "above_target": 0.20},
+    "CARROT":     {"base":  35, "I0": MARKET_I0, "T": 450, "below_func": "log",    "below_target": 0.20, "above_func": "sqrt",   "above_target": 0.70},
+    "TOMATO":     {"base":  60, "I0": MARKET_I0, "T": 200, "below_func": "linear", "below_target": 0.40, "above_func": "sqrt",   "above_target": 0.60},
+    "STRAWBERRY": {"base": 120, "I0": MARKET_I0, "T": 100, "below_func": "sqrt",   "below_target": 0.70, "above_func": "linear", "above_target": 1.60},
+    "MELON":      {"base": 250, "I0": MARKET_I0, "T": 300, "below_func": "log",    "below_target": 0.20, "above_func": "sq",     "above_target": 3.60},
+    "EGG":        {"base":  50, "I0": MARKET_I0, "T": 332, "below_func": "linear", "below_target": 0.40, "above_func": "log",    "above_target": 0.20},
+    "MILK":       {"base": 160, "I0": MARKET_I0, "T": 122, "below_func": "sqrt",   "below_target": 0.60, "above_func": "linear", "above_target": 1.60},
+    "WOOL":       {"base": 200, "I0": MARKET_I0, "T": 105, "below_func": "log",    "below_target": 0.20, "above_func": "sq",     "above_target": 3.20},
+    "FERTILIZER": {"base": 100, "I0": MARKET_I0, "T": 200, "below_func": "linear", "below_target": 0.40, "above_func": "linear", "above_target": 0.40},
+}
+
+
+def _shape(f, x):
+    x = max(0.0, x)
+    if f == "linear":
+        return x
+    if f == "sq":
+        return x * x
+    if f == "sqrt":
+        return math.sqrt(x)
+    if f == "log":
+        return math.log(1.0 + x)
+    return x
+
+
+def market_price(item, inventory, params=None):
+    """Exact quote (both sides of equilibrium), matching the engine's function."""
+    p = (params or MARKET_PARAMS)[item]
+    base, I0, T = p["base"], p["I0"], p["T"]
+    if inventory < I0:
+        f = p["below_func"]
+        amp = p["below_target"] * base / _shape(f, T)
+        price = base + amp * _shape(f, I0 - inventory)
+    else:
+        f = p["above_func"]
+        amp = p["above_target"] * base / _shape(f, T)
+        price = base - amp * _shape(f, inventory - I0)
+    return max(PRICE_FLOOR, int(round(price)))
+
+
+def sell_impact(item, quantity, inventory):
+    """I = q * max(0, p(s) - p(s+q)) — self-induced quote damage of one order."""
+    p0 = market_price(item, inventory)
+    p1 = market_price(item, inventory + max(0, quantity))
+    return quantity * max(0, p0 - p1)
+
+
+# Item unit costs (from kaggriculture.py CROPS / ANIMALS tables)
+_ITEM_COST = {
+    "WHEAT": 10, "CARROT": 20, "TOMATO": 50, "STRAWBERRY": 100, "MELON": 80,
+    "COW": 400, "SHEEP": 500, "GOOSE": 300,
+}
+
+
+def _item_cost(item, qty):
+    return max(0, int(qty or 0)) * _ITEM_COST.get(item, 10 ** 9)
+
+
+# ---------------------------------------------------------------------------
+# Tape extraction
+# ---------------------------------------------------------------------------
+def extract_tape(steps, seat):
+    """steps: list of [seat0_state, seat1_state]; returns 719-entry action tape."""
+    tape = []
+    for t in range(min(len(steps), 719)):
+        state = steps[t][seat]
+        action = (state or {}).get("action") or {}
+        tape.append({
+            "farmer": list(action.get("farmer") or ["PASS"]),
+            "hands": [list(h or ["PASS"]) for h in (action.get("hands") or [])],
+            "market": [list(o) for o in (action.get("market") or [])],
+        })
+    return tape
+
+
+# ---------------------------------------------------------------------------
+# Reactive wrappers
+# ---------------------------------------------------------------------------
+def _get(obj, key, default=None):
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+
+def _step(obs):
+    value = _get(obs, "step", 0)
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _farm(obs):
+    seat = 1 if int(_get(obs, "player", 0) or 0) == 1 else 0
+    farms = _get(obs, "farms", []) or []
+    return seat, farms[seat] if seat < len(farms) else {}
+
+
+def _tile_at(farm, position):
+    try:
+        x, y = int(position[0]), int(position[1])
+        return (_get(farm, "tiles", []) or [])[y][x]
+    except (IndexError, TypeError, ValueError):
+        return "LOCKED"
+
+
+def _shed_access(size):
+    half = size // 2
+    return {(half - 1, half - 1), (half, half - 1), (half - 1, half), (half, half)}
+
+
+def _projected_shed(obs, action):
+    """Shed contents after this turn's DROP/PLACE actions (best-effort)."""
+    _seat, farm = _farm(obs)
+    private = _get(obs, "private", {}) or {}
+    projected = {
+        key: max(0, int(value or 0))
+        for key, value in dict(_get(private, "shed", {}) or {}).items()
+    }
+    inventories = list(_get(private, "inventories", []) or [])
+    positions = [_get(farm, "farmer", [0, 0])] + [h for h in (_get(farm, "hands", []) or [])]
+    actions = [action.get("farmer", ["PASS"])] + [h for h in (action.get("hands") or [])]
+    tiles = list(_get(farm, "tiles", []) or [])
+    access = _shed_access(len(tiles) or 10)
+    for index, unit_action in enumerate(actions):
+        if index >= len(positions) or index >= len(inventories):
+            continue
+        position = positions[index]
+        if not isinstance(position, (list, tuple)) or len(position) < 2:
+            continue
+        x, y = int(position[0]), int(position[1])
+        if (x, y) not in access or not (0 <= y < len(tiles) and 0 <= x < len(tiles[y])):
+            continue
+        inventory = {
+            key: max(0, int(value or 0))
+            for key, value in dict(inventories[index] or {}).items()
+        }
+        if unit_action and unit_action[0] == "DROP":
+            deposits = inventory.items()
+        elif unit_action and unit_action[0] == "PLACE" and len(unit_action) >= 2:
+            item = unit_action[1]
+            tile = tiles[y][x]
+            structure = {"COW": "PASTURE", "SHEEP": "PASTURE", "GOOSE": "COOP"}.get(item)
+            if structure and isinstance(tile, dict) and tile.get("kind") == structure and not tile.get("animal"):
+                continue
+            try:
+                requested = int(unit_action[2]) if len(unit_action) >= 3 else 1
+            except (TypeError, ValueError):
+                continue
+            deposits = ((item, min(max(0, requested), inventory.get(item, 0))),)
+        else:
+            continue
+        for item, quantity in deposits:
+            room = max(0, 100 - sum(projected.values()))
+            amount = min(max(0, int(quantity or 0)), room)
+            if amount:
+                projected[item] = projected.get(item, 0) + amount
+    return projected
+
+
+def _align_hands(action, obs):
+    action = copy.deepcopy(action)
+    _seat, farm = _farm(obs)
+    expected = len(_get(farm, "hands", []) or [])
+    hands = list(action.get("hands") or [])
+    if len(hands) < expected:
+        hands.extend([["PASS"] for _ in range(expected - len(hands))])
+    action["hands"] = [list(h or ["PASS"]) for h in hands[:expected]]
+    return action
+
+
+def _safe_market(obs, action):
+    """Clamp every SELL quantity to what the shed can actually cover."""
+    action = _align_hands(action, obs)
+    remaining = _projected_shed(obs, action)
+    market = []
+    for raw in action.get("market", []) or []:
+        order = list(raw)
+        if len(order) >= 3 and order[0] == "SELL":
+            item = order[1]
+            try:
+                requested = max(0, int(order[2]))
+            except (TypeError, ValueError):
+                requested = 0
+            quantity = min(requested, max(0, int(remaining.get(item, 0) or 0)))
+            if quantity <= 0:
+                continue
+            order[2] = quantity
+            remaining[item] = max(0, int(remaining.get(item, 0) or 0) - quantity)
+        market.append(order)
+    action["market"] = market[:10]
+    return action
+
+
+def _impact_rank(obs, action):
+    """Reorder ONLY the SELL slots by self-induced price impact, descending.
+
+    Order-slot safety contract: non-SELL orders keep their exact positions;
+    no order is created, resized, or removed. Market orders resolve
+    index-by-index across both players, so slot order is worth real money.
+    p0 uses the OBSERVED price (scarcity-side premium included) — matches the
+    v22 artifact's key; recomputing from inventory alone understates impact
+    when inventory sits below I0.
+    """
+    action = _align_hands(action, obs)
+    market = list(action.get("market") or [])
+    inventory = dict(_get(_get(obs, "market", {}) or {}, "inventory", {}) or {})
+    prices = dict(_get(_get(obs, "market", {}) or {}, "prices", {}) or {})
+    sell_indexes = [i for i, o in enumerate(market) if len(o) >= 3 and o[0] == "SELL"]
+    if len(sell_indexes) < 2:
+        return action
+    sells = []
+    for i in sell_indexes:
+        order = market[i]
+        item = order[1]
+        try:
+            qty = max(0, int(order[2]))
+        except (TypeError, ValueError):
+            qty = 0
+        inv = max(0, int(inventory.get(item, MARKET_I0) or MARKET_I0))
+        p0 = float(prices.get(item, market_price(item, inv)) or 0)
+        p1 = market_price(item, inv + qty)
+        sells.append((qty * max(0, p0 - p1), i, order))
+    sells.sort(key=lambda t: (-t[0], t[1]))
+    for new_pos, (impact, old_i, order) in enumerate(sells):
+        market[sell_indexes[new_pos]] = order
+    action["market"] = market[:10]
+    return action
+
+
+def _terminal_liquidate(obs, action):
+    """Last step: sell everything left in the shed, price-sorted, capped at 10 orders."""
+    action = _align_hands(action, obs)
+    shed = _projected_shed(obs, action)
+    existing = [list(o) for o in (action.get("market") or []) if o]
+    existing_sell = {o[1] for o in existing if len(o) >= 3 and o[0] == "SELL"}
+    prices = _get(_get(obs, "market", {}) or {}, "prices", {}) or {}
+    rows = []
+    for item, quantity in shed.items():
+        quantity = max(0, int(quantity or 0))
+        if quantity > 0 and item not in existing_sell:
+            rows.append((float(prices.get(item, 1) or 1), -len(rows), item, quantity))
+    rows.sort(reverse=True)
+    action["market"] = existing + [["SELL", item, quantity] for _, _, item, quantity in rows]
+    action["market"] = action["market"][:10]
+    return action
+
+
+# ---------------------------------------------------------------------------
+# Route agent factory
+# ---------------------------------------------------------------------------
+class RouteAgent:
+    """Replays a tape with the reactive wrappers applied in the field-proven order.
+
+    Upgrades over the raw notebook wrappers:
+    - buy-retry: failed scheduled BUY_ANIMAL/BUY_SEED orders are re-issued on
+      later steps when cash allows (fixes the cash-cascade failure mode).
+    - weed-under-actor repair: PASS slots on a weed tile become DIG (zero
+      movement — moving actors invalidates the tape, per boatlee's negative
+      result).
+    """
+
+    def __init__(self, tape, impact=True, terminal=True, retry_buys=False,
+                 safe_market=True, weed_sweep=True):
+        self.tape = tape
+        self.impact = impact
+        self.terminal = terminal
+        self.retry_buys = retry_buys
+        self.safe_market = safe_market
+        self.weed_sweep = weed_sweep
+        self._weed = {0: {"last": -1, "active": {}}, 1: {"last": -1, "active": {}}}
+        self._pending = {0: {}, 1: {}}  # seat -> {item: qty}
+        self._name = "route"
+
+    def _trace(self, step, actor):
+        t = min(max(0, step), len(self.tape) - 1)
+        action = self.tape[t] or {}
+        if actor == "farmer":
+            return list(action.get("farmer") or ["PASS"])
+        hands = action.get("hands") or []
+        return list(hands[actor] if actor < len(hands) else ["PASS"])
+
+    def _weed_repair(self, obs, action, step):
+        action = _align_hands(action, obs)
+        seat, farm = _farm(obs)
+        game = self._weed[seat]
+        if step == 0 or step < int(game.get("last", -1)):
+            game = {"last": step, "active": {}}
+            self._weed[seat] = game
+        game["last"] = step
+        positions = [_get(farm, "farmer")] + [h for h in (_get(farm, "hands", []) or [])]
+        unit_actions = [action.get("farmer", ["PASS"])] + [h for h in (action.get("hands") or [])]
+        active = game["active"]
+
+        for actor, tx in list(active.items()):
+            index = 0 if actor == "farmer" else int(actor) + 1
+            if index >= len(unit_actions):
+                active.pop(actor, None)
+                continue
+            age = step - int(tx["start"])
+            if age == 1:
+                unit_actions[index] = list(tx["intended"])
+            elif 2 <= age <= 3:
+                unit_actions[index] = self._trace(step - 1, actor)
+            else:
+                active.pop(actor, None)
+
+        for index, (position, intended) in enumerate(zip(positions, unit_actions)):
+            actor = "farmer" if index == 0 else index - 1
+            if actor in active or not isinstance(intended, list) or not intended:
+                continue
+            if intended[0] in ("BUILD_PASTURE", "BUILD_COOP", "PLANT"):
+                tile = _tile_at(farm, position)
+                if isinstance(tile, dict) and tile.get("kind") == "WEED":
+                    active[actor] = {"start": step, "intended": list(intended)}
+                    unit_actions[index] = ["DIG"]
+                    continue
+            # zero-movement weed sweep: PASS on a weed tile becomes DIG
+            if intended[0] == "PASS" and self.weed_sweep:
+                tile = _tile_at(farm, position)
+                if isinstance(tile, dict) and tile.get("kind") == "WEED":
+                    unit_actions[index] = ["DIG"]
+
+        action["farmer"] = unit_actions[0] if unit_actions else ["PASS"]
+        action["hands"] = unit_actions[1:]
+        return _align_hands(action, obs)
+
+    def _retry_buys(self, obs, action, step):
+        """Re-issue failed scheduled buys when cash allows."""
+        if not self.retry_buys:
+            return action
+        seat, farm = _farm(obs)
+        money = int(_get(farm, "money", 0) or 0)
+        market = list(action.get("market") or [])
+        pending = self._pending[seat]
+        # collect this step's buy orders (they are issued fresh each step)
+        this_step_buys = {}
+        for o in market:
+            if len(o) >= 3 and o[0] in ("BUY_ANIMAL", "BUY_SEED"):
+                this_step_buys[o[1]] = this_step_buys.get(o[1], 0) + max(0, int(o[2]))
+        # if tape orders are unaffordable, queue them for retry
+        for item, qty in this_step_buys.items():
+            cost = _item_cost(item, qty)
+            if cost > money:
+                pending[item] = max(pending.get(item, 0), qty)
+        # re-issue queued buys if affordable (only items not already ordered this step)
+        if pending and len(market) < 10:
+            to_issue = []
+            for item, qty in list(pending.items()):
+                if item in this_step_buys:
+                    continue
+                cost = _item_cost(item, qty)
+                if cost <= money:
+                    to_issue.append((item, qty))
+            for item, qty in to_issue:
+                market.append(["BUY_ANIMAL" if item in ("COW", "SHEEP", "GOOSE") else "BUY_SEED", item, qty])
+                money -= _item_cost(item, qty)
+                del pending[item]
+        if len(market) > 10:
+            market = market[:10]
+        action["market"] = market
+        return action
+
+    def __call__(self, obs):
+        try:
+            step = _step(obs)
+            t = min(max(0, step), len(self.tape) - 1)
+            action = copy.deepcopy(self.tape[t])
+            action = self._weed_repair(obs, action, step)
+            if self.safe_market:
+                action = _safe_market(obs, action)
+            action = self._retry_buys(obs, action, step)
+            if self.impact:
+                action = _impact_rank(obs, action)
+                if self.safe_market:
+                    action = _safe_market(obs, action)
+            if self.terminal and step >= len(self.tape) - 1:
+                action = _terminal_liquidate(obs, action)
+            return _align_hands(action, obs)
+        except Exception:
+            _seat, farm = _farm(obs)
+            return {
+                "farmer": ["PASS"],
+                "hands": [["PASS"] for _ in (_get(farm, "hands", []) or [])],
+                "market": [],
+            }
+
+
+class ReplayAgent:
+    """Plays a recorded tape verbatim (no wrappers) — strict-future opponents."""
+
+    def __init__(self, tape):
+        self.tape = tape
+        self._name = "replay"
+
+    def __call__(self, obs):
+        step = _step(obs)
+        t = min(max(0, step), len(self.tape) - 1)
+        return copy.deepcopy(self.tape[t])
+
+import base64
+import json
+import zlib
+
+_ACTIONS = json.loads(zlib.decompress(base64.b85decode("c-rk<U2hymlKd-%p7%lXK}xzeS(;r7OG}16me?~0!@%w0fWzK{@7@mk-%nbaoSx~(jEJo4rey1l5;@aVSy|PUk&%%<{@<g&|NP58{`SkGfBWXgM?XA&_wLcnAHI3?pFjWifBes<|N8WgfBgK*fBo%$KmF^+N8i1Ad-(Jh`cL0}`0G#4U%&eP`PHM3-}Uah!{LXIKWxG8Uc9+J`OUk-;pM0Qzy9v<{Qbutp3Hvp{o(4(>yJNdwl_Eb{KGe=b9wdR&mVp`{odoeetdL&c=!Hxgs<PcegEC<k9P)`e*AREw;ww<%cnv8@b=Bi4=>(NM+}Db?T1%aFMs;@ocAAYEi@g|WF%xz$0tnw_;gfri(EZ_akw*x`Q-WU$;0l<JAKG(?!m+2zatM#jeA`1kA`?XS*LR&-<j!l;hPM6|IAyTz4fK%?+<U!AOFWszI{5(Uq4c?_~Z$b>EA!=#q&G+{`!Z__MOc2_|W6up}izc3oRftCh(;5&+;`rdz4{c<Vu>Q@4vWW;iC(UTbQ})(S=NRoj<`a?8Jv!%^4jCb6Y5eoxe^E!%qLxv@CdRvpwO=QiFltPB(AaoX}pW5ygF<&k+37Y(w-@XxIM9oLjShGG{+M^aJh=viR;BT=I6=-ShZIg>MGe$GfAw<GbeP{^v2S@=Ad3y1!rkmM3|5-nWpQ<9hMt>gw>~{ZD^9ynX-b>eauWzk=)E{O-+%zGYo*m@nVH`C+}?`tES`uQ+-#k7+o)urEo+;HK%DKih51R%y`r{Eg84Kny{YoYFy%%5Fh{9xb$=`^d@HO`;(4i|6O<=@-M*nqNC3vrji(Xvxiu6cbK{1!D+w>m45nvi#(BiY&j3Nyb-7Gmv{?7jPfVK=wfLAbY@Px=jK@#jiGbD;;5r8zqTHyGJs=?F5!M{&f41RR;3Awg|hYhzQ0S_Q?nGyE0D|rulNlvCyNw^sk+T1$#d%*jr%%4G{KWj#<5Cswv{TZ<V2Ja+idUn~g?{QvKU~<?$^BJ<Fet#85LdelcU>pp#s{&wpKiJhC&IC(PvsZ-KF(D1Ul&>h`;s+*(E-p4(kX6?KBN#<Ls3^j-gb#C;LF;{!n1Ll5b5HyPvwe6^U1KYle?nj>h=>wXy{`VHpKmw$knR8K;T@P5-8e_SL?*53HzG)i790%0W3r9+S-udO2l$qA9e6NEvDgh8)iUo`m%ZBV@<y4e~+LLJZBh?iwKIutFjTOnt2{PlOw-~PpkAa)`Ie-}?ttC(E6`|(DP!+^tVvkVfT(VQkjQ`xe}awlICVH*);nLH3*D#6zs?I}mwVrqsMappHZX<_o8CqKf6C=<yODwxU~WN<|~XHFEqfAoo~py>s>+g_@i)EuU(y{(PRe7dKQr6&ul8CQs6z-*x(-Ep$+e_e5;<D}p-W;4~^9|2dUU=6mJqSe<-QU&|(Ux*j+ba!d_SP0)EEPlTK%J;=G09|-x-F{hNsAy3O1DAra1nDS@yhzX%KN!Qrg`uKst~Aub>eP*#Ria5VNZ``pqq<;;7>XQ!ag2c*Uq9Fb%v|&VGr^Z!E(E&l7KB<J0$=IR>!LT>I#5cl{m3-y<|A{#_FIC_nxkV&(E$r_`!b}e0$UR;`oow+^OBvL1VknwK%#ee?Fy6%b;sMdm&(U=!^A8M9viYsIqYD1R&H)+^p&95Mv>4rtJsPaVK-R{tw+Ah*F96oAEKHJ4WHLU3|VY`7rW4Kh&OMpZdGGK7~=BeSM_`7)$`Xct2#JZ=nQ0TqMIJR6B$?NXS0mvyZ3LOUw?ae`}VIN|MgV6WDpscG^@Er8gfoUoV*rNS)h_qPK+{yUpzUc?Z=5LGI<30?fs~Z*}JnpTX9Wdm6Z(ZlwOi#agI-!<)(v-*<`~strRRn#8;1nNdNG<2CW2Ben%^<S6c(u<7`~{u9(fLd)P*#7%NttAFkXD8%k4v-yRqK_|uGUAmkFq0~*U4V4*2Kh{a6LKCf7Cy#U!2za2_T?~ay0U6Y$;WN|nR(G@OoHr7a1F>wt1<0L*1VH0=sF#btz2B-F&j8Hqk`pt`Xl4A5(_|-l5ocugbV2?3E7w}v()(-OOh^;zgnv9v}1+?aa3Aft`bsvKGdO5&t<wC3{Vc_14Tu<LN!Og{yJ{`^#Z60gywux9L)VhggQ}|Jgr=H#zB!l>&$BDr!d&fwh-I&o9e&}%~>@UmgTH6_bhU@HIc9>t>;8;6HoqGa|9+4xU!SUOgF;1qolScG`Drvj`ka)Yai?ExyKuA=U!ped^u3R)I=0E_fWCqQi9&j+Hcew+NPa<+-r_o`~1e__D>KM{5L)}%WKvaL<1axocDAUVf%2$<%+~T;wH8yAPMw<~I+KHM@$R8L;2SOhvbOlxeQRdvM)MD)@hc1AA-I7hED#EyOpgtZaZH9JhKqr?K((9uPg7<U?a&`U^Sw~V;BS)-Fx!uYj$jGFW#$1$?J|S`MXehT&i9*xwUtRqfQ}TkBNB;nGw1ZLb3r6G!L7s@u2OL|poF%`zq3i~r1K!=`1Uh&UXXH0kRAFnO3Y!j8;r6EyA}Ev=8pjgm-&=UUpSPC?gIFIr7|WWUSCR_prv8ED*)No}yH9EBP)3;Dn|$NY%EAk!6_2thlq)dMD(5Sor5Dp+uUwacuoA_3umspbFzQ$~8wU;Kb1$f0G@&P<6<3n_Iy<9y)zj1VrbBoMGD1&~yckyzW{9eF$8Wkv<K2Dm_jyygCI_)~X4k^qO(a(oTvWNV76u%|0k|e7>y@+UT61_*UeKjhzCrk`eN1`uw8oHTWZ?bs(pl|h92aPNfDQ50W{Y);s)gw)<Ux{hYJj~9{{O;^wxfK?){eUoyE{zc!wlZijC67dKaPo|^@m5NN@|e={W4^JS?LKO80i0K?Zn`+qKN5eF0`x`uX~JZOzREM!U8>|G&{F!5o?g6fm_GOpD)6f$2Nu+ZR`%IjMX@A8r~z>NZD!Wb9~)l3paG;E(mG}J|z3OOROe=F9Tf(u(uF*-6=i92OB(XF!^>F4zsaUNe(_ZBbOPrBg=(<M7%FVGFfBf^z||s7`y=y6mmZ5OH)Wh7YW0IrYwl_pZEj{yOGnPFd{fPDuaoTZ1BI@8P5uG<H+0)5ajqf(L&Q4UpqLUOFD}`6R*>ads@-_Yr0r{&!e&M%(nag$JvowH=fe{|GEW=ikLz_1}9^verdr%b@O)?-aU?igJ%O|0lirMjyy0qIW&+ls5#(8=h0u_<9Mvj;)D{hl^W~rg~EhWGvbVn7NSd3>CqAlQLig3Ku@y(<a$FaLJ*IoF^!Wl%Cz*I;0E$Ev1!Wl6cvw9K?O88TSF2s*JfvWr%;jr87fk3GG#o%$!68fz0HXjNtzW`W2x{v%iO*Nbi>grp&Z?G=z1MjJr~-ria}U-m-ApI1_dSCzy5X&y@QiYGdt;o6;{e@&_$4)j3e?IHiVU8ocW<K-5R=gppRQ6Rk>LEII;vU^bjwXYIUrN17_yMWeXtZ-JwHy+k@4z2rr)uFYAV4RAuY}k%}FqK~)B-agw-v3t7k#w<A<Qxts_dDHZ|F7S(@}+2zU2P%V?N%g~IA{3KQ&qL-76TWLP6Ff?)YmP~~52%PyMXjrQ4N2tV1@O4cUlM>!0GZi3zwPNSg7#NAuO+=H4!pe@4{s?b0#^k#FC90Plcxe>~h7;>gaM<GEX4q+lNPEV!^kC$@mMh1wV=J+=XA?%r%F7B_6PV(@kqht^qz=O5Q^Dz%noGVgJwKVcN{h=4-B%#SF9=-N_qbJ>s8}U<F_;HH)WHFz-OawPIitdvi_sMk=s6h_7D4eUF~?vf^uC82f{ee^i|LbvMEt-iJ8@fIMFF}_M2wbNMB#2tw2c}lbM`tTC*%yY28i)uOy<YFmnzFM3dCQU0HWR=M=x&8TPK>Jr{A4~sE3URt8Pu}1`!R>5<~GAYOLCASEBoq(${^lCBAjtg|{~(5s<PQ@1oo8gn&RoB#aIZ3BVlRS1F$d0-EL~-i*id>KNT+8E#@i9bU_ek9GzLNT2E!lZZhz29^$Blb~t0h!-&lA^LW$sNm$5Jg4{(4LDM?`BdaI)_PJFgK@Ir%%)Xx9*U`Fht<9iY8M0QT{)oMh>aE-Rd`Babcy@bp~=b$JGx0sBwR*$_omUPYXu`c))C>_e2>X11zuKco$Qypx=w-g2y&}93o^7yx|mFQ2h~jj$svpqlK*Ey3~JMxWaFxkkL)&u`50KomV+nuBR5wfoWUN`5Q!A*oG=jqjYHaP3`lNf^>C8za{0hv{3yDiQ=?Ya>!50W!G%lD=1wUXLOJYK)nfHhdWWv0ZC7JQN?F7WMWaJwvp7I;W8y40T-$_@9HjS3ASi94JspA6dRd<<eH_H$IZ@=qFKe-7OFz`TlevAC<Y-}K=15N&G3U92#Oqd6plQ)>Jq>DSQPT<y>Jy=uUL6=F_HZ7V^(IiI44-ZI?MUh<mU8LMgp%qgX7?pDSXkv5-3X&a6Ii$*&5O+#0IP_2<N==FMzFcTBr()7<sGbqjNI)tkLu_M2=Op<xz`-ZW%3hIDUPR%=hiQ8><%SNs6kskcT}>jL88jF3R4_I3XZ6jJ^)!50X@G-zgOV#$i*?*stbxA@I^`(^0$}b?O-ERH=ZFMrK5EkE?{JpTNAR(%P5#2oFf;iEfi4!NepQC-&H1Vjhvj3o~tr;gDG_7@o+xGX#?TrwVG0X>kqssJ4l5t**ZN;BGE~lkz7fypRgg2tCovEuaum0?$r!PT{(}LU*p&k9y|cOE#KLvYq4%>luQ<0GUeEMxg2WA+@!#CiHvKki71>XOvz9(Id4tD@{E+3Lh^rE)_IvUWi8X2@#9X}fU-iTDO^a-L%8oqaUrWBb(6DEf+-)bS5MB?Bx)agKL1X}F=I*SeTLvNAf~C*LUHFpe{e$tq-D7$uP^^tb2BTs?dXij^INj{j_fxs>H-gj&dE^)XYLkIEH*E59-%=uRsoFap^mb-ySl^<mQruFG$a4ORnuFwZHoTUeN!Kp{Y`8Bek)Zmuh$5M!4s!_!SAPY;zJklv`_wSw+2xFK}zU;$W06d3A)nRxyW1uzRLVzC&isR2n6QP=vCTx->OH)b3VHJzn+KQ_rF+|+Q7O~FqlazzU}Y2A>8>exTw`utebd`AP5-6o%ztoXAL*9XOI{0qDn>>66IQ-(>h31d9o0V(jS?a@AY^msGVEI9T9~I5&O(v@Nc>*y5oXY0pl8A_A}r!2a*dNwA@;U5M_i-)8ZX&<;U&%ZXkUa)Yq5P1H_^T2i{{aqrzYZh{tGT8$h!GdGKVp=O3+fqE(kq5y6F{CLLScnsC->2%dK`3{tQlp)d({%VbV{yE%=>IL3u_D#Z$rg<7+mRd_?lV8!C^eLLl3`z26L=#N2iV_`~37}jg7jKz2Y;0{6f8L3s1scsgfl92l(qZ9O!MiNSG)~c1U^w*_`@J@7k09t2+=r2>&$5H?*n&}^DyUDo2g`2{Mfs9yi9F9lnRB4u)7fLVSe_92n{@s{V_vkHxtJW-BS#pew-r!H_HUfl?RoT~lpxRXjPasPA*8Mg=P#F~i-(8#~ks_5#?RLe(cy?k+b1F3Jw0H};tW4w?x!im;IJ8O~DA6@<c1Panl~bga%(ptKsxxWO46t6hU|1;gRp}9P(n=D_rCoMr5Q1rA+%P!o;UQp>4M=Lt=(t<$+p#Qb2f2r|CKmZ+gc@<$!&KDitMVmI9+pVWKfxPd<w~4Uoq|=WZ`48Vio6Idl|M-M=+H>eC=y$lO2JB#mX`*ope+pj6s)qC+ylr0<>@JXUghPn=^8MKgJcsu2uv?|4@BwVBHH;yfa!8AE@uI}4QJ?84XZ4QSf3k0i{T(0#EOCA^xZ-YGf9;@-1#JhMXvNovc7wAFzm~ZeOkX3huowpVa)}E-baK@v3H}~UC0>{Nlva51nY>$@A(Xa=4A?XIdgrUqq3IxBsyCoSpFX?-1jNKRTL~Val@p!*)rf(j!&?1DPs3>#Q=O*)#?gGusnLgi(qLcQX7ifQQJ}aNz=u1g^I0AKnXn6>+fsa4E>2_Q6gF?4v8=YYe%cH=yN^P7r0f6YBNH$ZNXn%Ehp06H1A7s{AtABP7ta6(j6(J)AsbIu4ArBSUNLMt(Hlx!}>~EvWYYgg3Sd45JNJjR7pGx?c`ZnbfV<Y2z%v^Pr~k27&(235S735J2BA$YwD~h1Qygq{G<oL-U`WBVY!%ojNL@A1Ba8lq(=M~0cuQ8$DuxnTN~G4BDyxkaI_|;L-1DS7(^&VaS0cywuADyx_}O|2K>tbbg@H;S5Bz}P)4wTGCimpUCdiZT9t2B!HiVf)h&aI{FQ2z5HNy&eqc2(5jL^eo709#9Sfe2jw80v0rIXlVSEbv`aQWBL;ct*R8R_v{y!(osu!WX2$(Be*Q6qgQ^UqPekNR%ponLQzLpTF6_z<NaH<+5z;n0Tdf!X%plJi>0IV}qVRk}s)~0RA5jQN+7j((N1G-w;3@wrAqDq>jS&bd0U93t^DIYZLsRF}~fqlRJIb)+c&~QG7*xO7D_HrS%;pP&%b*DH}Qqj4(B>46rq0W?MM(Z6fEsh=|K!UH<f#FTrT7xggT)xQQZt|MTT^9*-i~*U;X(M5$0ye(R^w5?-WWkVH4<SEE?qsy>^(babn2@x-6$fUp!dFr4>;-U1@h<XFsa*|MleZDh4*V#PHac-V4q68h$JzH-g&eZ#`8W*2uY;7XcTjb(8Sq$At6!#h71;?4SS7_=WTgR&wMxUMpobY^#&QAl_;XSmZ-|NM=}|}FS{IjB+yG4{m)R;5ZRg5ktVWjvd%Ai8-RI}ytd#bf6}rM|o_$!lf}~RUh0;K!77@8kGI6DqMxVR^5g23ubb$XH_<NeQuyAYiA^4*xe`eYyg4<o|N+<~S9$X%Bim^43nEL^WRaTng_`A-F)Y@`L6Pg*YQ4}JMltf~u06Y4hV0bms6EO8rI6*%b>!I}P;4(j^Ojlf51U|;6MUJ~Vkf^O)n6Ft*heb*QbzOZ21Gd)GN}KI(+WI%1l!gl>?e}QL<4z{)#rjOv?dQg19jv$BN|~-o`SJp-Az2l@P6pNfv%fDSf~u(W4Q=!jY5FbNDH4ji8~SR@=ay;}2|Y*QU+F_{XiSH1Y{-2ale4RPy)7M~o1T_YVvLfST>z|ANP-Yc1M3UywSyrr7yXIrNwtzui-i~z3t&wKUb618L`#&VYmbye|A=yP%#DK2j;Q5=ygo5Nr1yxCo1;mc43xSPXKyPq7h~#gOz}Vn<Au$gD)kjwQ=oI8Q45h$#Ekh!HKyL%fz>k+u3Bj^K({Dd)xpn-V23Fs*m5<LZUPryMazdmXxQ6S6&sX6GTfahja|P#T)lZ6v8hY-sln@q$f}^KI7NbyqYt72qIAPX)xg0u0{!V^=Hx$<UrY1ZZQv?zODigAfpCBaLTL_>CJ96e(Gsq{j0iFm0+T7havzDdHXtt9)w}v1XC~gva@bK@&=!j3K4xf!Y=u?mo4fVto4YRr-`ltZw3LKM8kBZ(F)x}SK(UiY`pYkdugR*JbE6dro2D1`QaI(JX7M&(<7@gwSvRd{C7gR06ObCzV3kt>%p#7PGBRVX7E`n%?MONbWp_9A#wptHtbBluD-KauZJr`gaAj={Vl>O?Krzl$ycppslH@}e&NGR|yf136yFU>N(b%$Z2^-q^LZ>%s3;)!0czNL+^h|Py6ak|P9!&A+job2+vg8ES0`_CVw3W!nYE)>5MAJHcsZ_+>)kExB{m>ODT51ka#PJ8ZXmKSJ^W{PcOgRTji`ii&g7DY5n1rJdOSTr+yqyxN@g@-pa*4t;yG~^ZHFMvo>@xZ~$TEK13<PCk$^9AD{j?@(>fq7A2cx7~>?CBuV#(H~ResWHk86=0^J_pLG3)PTndvH@hjOF%3_L|ss^_NM)f3i?-u0|j&Xt+7Y?jkkNE0c&d(Q50+&E}<zQmN#$BnS^#roLsQYxnoKHesPs#8J-A>$4x7^<E!v@gXpOGVrr3{h0b&6}!@mY;X{QQpHw;rg_UywDU}Q8XoRPN^5q04J1QvJe6ntwCM`Z*zHcekf)WE7wLI1(7mV4?7@yQRc*C&s%iecwU8z9p8!)U6S#Zvv_2PFfI8C+?y|7{VBO&Q@J)cV>5!xwI8ge9mpw6L1xa(u!-W-<Ct;-K}Bk-RDX5f`wZFICZk%%e(L=Eq>eQoCnv9Q*OJ5B@gB%b4|u-+mDxszU`C@HYtaz`eq@5Q#M_O02|22Uxks-ZK7VPo#2U|Xn<4^28WNI(1NvZ%ZXoZnOn^sB;ND(LqPiOg8{yhP?bGN4Y-<X=c{WT^C8DiDiO(Wku(j*;{Ru7HM<%psaId2d+AxLrOIPDw!j{|5h?HR;Ot#rt>Y0phx{j7+dxP)1V{ZTy?XzEAH1RXHyu<i|X=S2n)EYl?`x%N!=2#4AuG-1H?3mxK-nrtsP<6#xUW)somuMNFd`#|AZzs+aQfWtnE|tu@8#m$RvC4C;Bg?uvnRZWfk7t)}23{as?7QM<U{cbY*>%MF4C4)3hS;<)ObJFW#ME;0CDG%z9V|nkREh0hU5cupkvhb&)hoHk&Uc%3N8UhEFL5<yz5RDVD>E$C!x8vhd}MS6lf7PZViKYW3*!^m%6Pd)v54UagoTr7g!Dv~Zh`V^Y{tYo?is&%Y_p2P`4aG&9)5ZvE&cp3zc^++QAviljFdyxBf1P0YA85tk@3d<vqiC!rmF-6hP*=G7GI|to^=Y`{VA-8#0sxbxv`SCnj^)_>h8=-Xne8JYavr%CT3^<$zv-mi=k9maTh)NEOLT8*Di~)0)pWf6TRLC3o4p$U>zApZnY(ChwV~roVEhP^Z4pVEh!sO>&wqa7+}W;_0@T+ki6QK9FQElv;|T$vjR>p1wYpcz}Mh{Lckbdc113zC@M3=>?6p+Fe_Bcn-9@LWl!RxH9LXY;YL$_g0hwXU_fr$y<WxG6ucrO4}z^yRkuZm+`=cX_~+SshT$ZLSz!(YC8ryPMFr8C9(~d5V!(Q}z-gfEqEP!tPtttHm>z~}@DDnPR1!hHw>y!O)Qi2zrRh>s8{mhjSGnc!Xi;TWf*DtQ)D28xT*>NT3<5Un5bh*#@$<o;l>%S9c39~Lp|rBIwF^7zBs9R8mpK`y3&^#HVUP<Urr_eEIOU#EEc(W*auv!zi^{o7j`{kaHBWEqdydD;*q?;8DiQ1Wnn7ON2x!art(J~E{Dv~A^>VC{z2L7_q~)v2cC(dHC-vs;I!5INswgQlMbXrp7DCslwl2AejLam02KNZ=+bsk{?zb_x7?S(e;mclp&Zy+W%9SoghyAT6lx`$m<rgkKTAN;m`YbOrD$`#_C$}*Bm6X5}>MIr6Gbwb-dnJL<<$C~=-836w@ADVcfTSpGUCve$F~cN$k<EE$@?J@?y%fPq0w9(`fFuQM^?cupq))nt>bd1`J8S4&Q9@RbW)vlZ^YtS%&ah|KGBTn$u@#FQ3k{0~g*ELDRbWl{vQ&iL5?M`B%n%{Be)Bj&WAwmhD>Il=B2^f4NKlkios-uk;auvjN&a%6?Ks{_A`=WHsA@gya=#cu+0nwu$~n5M4W44mxEn_}f%PT%S|KN&8ZX(bg|mcY2%|F%tGdYFMS>diZtRrn2#<Ki8`Wj?3Hz|TUR<1)&EfbuQr>~g3=(&8r;$X3`hSf-9K3!lO*5FHu-n2ro%T?#`+6@Zr+XGOk<$?V9v^rbBbJ+mK-y;rqkR&$nZmVlJ&5ho&$)@zl3da4+UlT#O@bC6h6c1r8<&m5P8ULH%b?d$GNn(6KrG;I(i6?^p0x%~dd__@g;BD}40X(w84&I$Wq%O&Vlb;8&~`MY55i-Lmh$Rgv&YFmvy$LIL!2l(c7+0D3ca_Wr|OB3-OUb-=D5D3eFyD?(z0$js7Fu>E>0{<UI<*Xk=82=#}Jgoc(oMPnmAGvszSIhzrbtw1`s^5EY~?M*|SiL)K7`l!kS(m{DvF_c4c}X<S!Do0Qv&8sNw2a8j3iwjYFnm;viIDDe@Lp&T(DXKWG;9H4)H<c&18%Ml7xI(Sj(tJPivUYf%)xE_t0$u16TY5f&p6?yf7%izd~}Da+1m3g4y<x`)8Yeo#lKQnVh>V$mU!%fHr0-hdy5)6r#(01|)l8gVpjTQhcCDi>NKGoK}9bDX5~9)K^>iKpDZ;@2>Z(;2A%hwe6d@qC8X?&F3^3kab8rg^GG<gTgGeJOHjVbE(qlWJKdOHQua-bih@J38tzwt$Q|QTCb7i0H1kqL>c=G?H3rrfO+7Ws=L&QG1Y(QpR*jbsd3WsI5S)%&9+&EsO$+itn?KINb=ujVLVahMKHvIIt~EWO=36MD(<VNCTB8v=4;1*aE0zd8~o1^_1RjP_Bi-<^eatro;8MJZ&MIS%i*MbERv!A%_4uGY4Yb<c7dJY<U4obsFueDi4i|f#=1cb4Po?-VqQlc4|cpOqe!W%5BlqQryB;4e3nCuOj64JB$FuvO9};6gZ+PD99wE^j1w)%PSLzY7!#IQF5p4k6H&&(ff5eZ<BUWyk;Fvnqrfzkv2k$&IA`Bf$g%x^*J;OU@{J*TSQC9Y9yZ<j7aK>vB&sjxD?OuF1_f0)R6O=Eo_OXJ|L<Y@DhTjRivn?MVk<sn({|dj;<bY=Bc3JHQaVJK)9}ld1i+>#iI+x$0eYqGtjubdM9(*Pq;9FY5(Z4>7~6fDNcp&Y<j*$4dZ(M2e0^z=;<lN4f*S}5$B?4|JZ996N=IVc^X#mT4|XDNi(i;^#re%;kO9+t`8$snEqsq#ueHFd|IA?M{6pjQ=et3IJm+?D}_rlz42s9iSY~V61Pf58g!ZzOqfecjSTm<`6!frzxn6Q{{v$I@4^")).decode("utf-8"))
+_AGENT = RouteAgent(_ACTIONS, impact=True)
+
+
+def agent(obs):
+    return _AGENT(obs)
+
+
+def _kaggle_submission_entrypoint(obs):
+    return agent(obs)

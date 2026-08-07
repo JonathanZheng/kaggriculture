@@ -111,25 +111,54 @@ fresher/stronger routes (boatlee v13-r3, v22 roma route — both current top-met
 Aug 7) out-produce our Aug 5 candidate by 4x live. The counterfactual screening
 rewarded routes that break recorded opponents (an artifact), not routes that win live.
 
-## 5. Plan when resuming (ordered)
+## 5. Status update (2026-08-07, second session)
 
-1. **Re-run the round-robin** (`agent/roundrobin.py`, ~40 min, 6 routes × 5 opponents ×
-   10 seeds × 2 seats) to rank base routes LIVE. Expect boatlee/v22 routes to top it.
-2. **Pick the base route empirically**, then test wrapper deltas on the winner:
-   impact on/off, buy-retry on/off (retry currently looks negative — consider removing
-   or restricting to BUY_ANIMAL only, retry window 10–20 steps), weed-under-actor on/off.
-3. **Ship the floor:** generate `agent/main.py` = best route + best wrapper config,
-   single file, stdlib-only, with provenance docstring (route source episode/seat,
-   wrapper credits — the notebooks' attribution norms). Verify: latency <1s/turn,
-   DONE status, beats starter both seats, 100 MiB fine.
-4. **Strict-future validation of the shipped artifact** on the newest episodes
-   (seat-paired), like kaitofukami's protocol (development/outer/post-freeze splits).
-5. **Then the differentiator phase** (report's stack): CMA-ES tuning of wrapper
-   parameters + day-plan search — the copy-meta's only escape is a genuinely different
-   production basin. Also consider transcribing routes from NEWER episodes once the
-   dataset crawl catches up (Aug 6 top-30 replays were missing from the parquet).
+**FLOOR AGENT COMPLETE — `agent/main.py` is the shippable submission.**
 
-## 6. Open questions / risks
+What happened this session:
+1. **Round-robin (live, full 10 seeds × 2 seats × 5 opponents, parallel):** route_44/
+   romanrozen (the v22 roma route) is the winning base: 60-40 (60%), +3,243, bank 116k.
+   Our original 55281029 candidate: 0-100 (its counterfactual screening success was an
+   artifact of the protocol). boatlee/flexonafft routes: 20-80. rahuljiwane (v21.1): 0-100.
+2. **Wrapper ablation (7 configs, parallel):** buy-retry is harmful (60% → 27%);
+   safe-market / weed-sweep / terminal are neutral; impact ranking neutral on the
+   already-impact-ordered v22 tape.
+3. **Two real bugs found & fixed:**
+   - `env.run()` on plain callable instances → ERROR (must wrap in lambdas).
+   - **One-sided price function**: `market_price` returned `base` below I0, understating
+     sell impact for scarce goods → mirror games lost −2,270 vs the original artifact.
+     Fixed to the exact two-sided engine function (below/above funcs + targets).
+     Mirror margin went −2,270 → −16 (dead tie). This was the decisive fix.
+4. **`agent/main.py` generated** (29 KB, stdlib-only): v22 tape embedded zlib+base85 +
+   route_lib RouteAgent (impact on, retry off, exact price). Verified:
+   - 195,882 bank vs starter/random/pass (matches the artifact's live score);
+   - mirror vs the original v22 artifact: margin −24 (behaviorally identical);
+   - vs boatlee/flexonafft/rahuljiwane: 20-0 each (+7.5k / +7.7k / +12.5k);
+   - TOTAL live validation: **60/100 (60%), +5,512 mean margin, 0 errors**;
+   - latency 0.069 ms/turn; DONE status everywhere.
+5. **Parallel tooling:** `roundrobin.py` (--short/--seeds/--workers), `wrapper_ablation.py`,
+   `validate_main.py` — multiprocessing pool with per-worker module cache. Effective
+   speedup ~2.7x (CPU-bound games + M3 thermal throttling).
+
+New artifacts: `agent/routes/v22_route.json`, `agent/routes/roundrobin.json`,
+`agent/routes/wrapper_ablation.json`, `agent/build_main.py`, `agent/validate_main.py`,
+`agent/main.py`.
+
+## 6. Remaining plan
+
+1. **(Optional) Strict-future counterfactual validation** of main.py on the newest
+   episodes (kaitofukami-style dev/outer/post-freeze splits) — live validation above is
+   the stronger evidence; counterfactual replay has known engine-drift limitations.
+2. **Submit** `agent/main.py` (or a tar.gz with main.py at root) via
+   `kaggle competitions submit kaggriculture -f main.py -m "v22 route floor"`.
+3. **Differentiator phase** (the actual competitive work): the floor ties the current
+   meta; to beat it, run the report's program — CMA-ES tuning of wrapper/route parameters
+   + day-granular search — and/or build a genuinely different production basin (the only
+   defense against the copy-meta's correlated price crashes). Route refresh pipeline:
+   re-pull the episodes dataset daily, re-screen, re-ship (meta decays in days).
+4. Keep the second active slot intentionally different from the route family.
+
+## 8. Open questions / risks
 
 - **Route freshness is the meta's lifeblood:** the top-11 changed six teams in one day
   (raykkretzschmar). Any route we ship decays within days — the pipeline to refresh
@@ -145,14 +174,24 @@ rewarded routes that break recorded opponents (an artifact), not routes that win
 - **Kaggle browser-lane escalations** (6 items) still queued in hyperresearch — not
   relevant to this build, can be drained later via the research browser profile.
 
-## 7. Useful commands
+## 9. Useful commands
 
 ```bash
 # re-screen routes (counterfactual) — ~15 min
 python3 agent/screen.py
 
-# live round-robin — ~40 min (was aborted; rerun to resume)
-python3 agent/roundrobin.py
+# live round-robin (parallel; --short for debug rounds)
+python3 agent/roundrobin.py --short
+python3 agent/roundrobin.py --seeds 10
+
+# wrapper-config ablation (parallel)
+python3 agent/wrapper_ablation.py --seeds 6
+
+# validate the shipped main.py (parallel, 10 seeds)
+python3 agent/validate_main.py
+
+# rebuild main.py from v22 route + route_lib
+python3 agent/build_main.py
 
 # head-to-head vs notebook agents — ~15 min
 python3 agent/h2h.py

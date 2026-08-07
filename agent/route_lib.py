@@ -17,15 +17,15 @@ PRICE_FLOOR = 1
 MARKET_I0 = 10_000
 
 MARKET_PARAMS = {
-    "WHEAT":      {"base":  25, "I0": MARKET_I0, "T": 400, "above_func": "log",    "above_target": 0.20},
-    "CARROT":     {"base":  35, "I0": MARKET_I0, "T": 450, "above_func": "sqrt",   "above_target": 0.70},
-    "TOMATO":     {"base":  60, "I0": MARKET_I0, "T": 200, "above_func": "sqrt",   "above_target": 0.60},
-    "STRAWBERRY": {"base": 120, "I0": MARKET_I0, "T": 100, "above_func": "linear", "above_target": 1.60},
-    "MELON":      {"base": 250, "I0": MARKET_I0, "T": 300, "above_func": "sq",     "above_target": 3.60},
-    "EGG":        {"base":  50, "I0": MARKET_I0, "T": 332, "above_func": "log",    "above_target": 0.20},
-    "MILK":       {"base": 160, "I0": MARKET_I0, "T": 122, "above_func": "linear", "above_target": 1.60},
-    "WOOL":       {"base": 200, "I0": MARKET_I0, "T": 105, "above_func": "sq",     "above_target": 3.20},
-    "FERTILIZER": {"base": 100, "I0": MARKET_I0, "T": 200, "above_func": "linear", "above_target": 0.40},
+    "WHEAT":      {"base":  25, "I0": MARKET_I0, "T": 400, "below_func": "sqrt",   "below_target": 0.80, "above_func": "log",    "above_target": 0.20},
+    "CARROT":     {"base":  35, "I0": MARKET_I0, "T": 450, "below_func": "log",    "below_target": 0.20, "above_func": "sqrt",   "above_target": 0.70},
+    "TOMATO":     {"base":  60, "I0": MARKET_I0, "T": 200, "below_func": "linear", "below_target": 0.40, "above_func": "sqrt",   "above_target": 0.60},
+    "STRAWBERRY": {"base": 120, "I0": MARKET_I0, "T": 100, "below_func": "sqrt",   "below_target": 0.70, "above_func": "linear", "above_target": 1.60},
+    "MELON":      {"base": 250, "I0": MARKET_I0, "T": 300, "below_func": "log",    "below_target": 0.20, "above_func": "sq",     "above_target": 3.60},
+    "EGG":        {"base":  50, "I0": MARKET_I0, "T": 332, "below_func": "linear", "below_target": 0.40, "above_func": "log",    "above_target": 0.20},
+    "MILK":       {"base": 160, "I0": MARKET_I0, "T": 122, "below_func": "sqrt",   "below_target": 0.60, "above_func": "linear", "above_target": 1.60},
+    "WOOL":       {"base": 200, "I0": MARKET_I0, "T": 105, "below_func": "log",    "below_target": 0.20, "above_func": "sq",     "above_target": 3.20},
+    "FERTILIZER": {"base": 100, "I0": MARKET_I0, "T": 200, "below_func": "linear", "below_target": 0.40, "above_func": "linear", "above_target": 0.40},
 }
 
 
@@ -43,14 +43,18 @@ def _shape(f, x):
 
 
 def market_price(item, inventory, params=None):
-    """Exact glut-side quote (above I0) — what a SELL order moves toward."""
+    """Exact quote (both sides of equilibrium), matching the engine's function."""
     p = (params or MARKET_PARAMS)[item]
     base, I0, T = p["base"], p["I0"], p["T"]
     if inventory < I0:
-        return base  # scarcity side not needed for sell-impact ranking
-    f = p["above_func"]
-    amp = p["above_target"] * base / _shape(f, T)
-    return max(PRICE_FLOOR, int(round(base - amp * _shape(f, inventory - I0))))
+        f = p["below_func"]
+        amp = p["below_target"] * base / _shape(f, T)
+        price = base + amp * _shape(f, I0 - inventory)
+    else:
+        f = p["above_func"]
+        amp = p["above_target"] * base / _shape(f, T)
+        price = base - amp * _shape(f, inventory - I0)
+    return max(PRICE_FLOOR, int(round(price)))
 
 
 def sell_impact(item, quantity, inventory):
@@ -213,10 +217,14 @@ def _impact_rank(obs, action):
     Order-slot safety contract: non-SELL orders keep their exact positions;
     no order is created, resized, or removed. Market orders resolve
     index-by-index across both players, so slot order is worth real money.
+    p0 uses the OBSERVED price (scarcity-side premium included) — matches the
+    v22 artifact's key; recomputing from inventory alone understates impact
+    when inventory sits below I0.
     """
     action = _align_hands(action, obs)
     market = list(action.get("market") or [])
     inventory = dict(_get(_get(obs, "market", {}) or {}, "inventory", {}) or {})
+    prices = dict(_get(_get(obs, "market", {}) or {}, "prices", {}) or {})
     sell_indexes = [i for i, o in enumerate(market) if len(o) >= 3 and o[0] == "SELL"]
     if len(sell_indexes) < 2:
         return action
@@ -229,8 +237,9 @@ def _impact_rank(obs, action):
         except (TypeError, ValueError):
             qty = 0
         inv = max(0, int(inventory.get(item, MARKET_I0) or MARKET_I0))
-        impact = sell_impact(item, qty, inv)
-        sells.append((impact, i, order))
+        p0 = float(prices.get(item, market_price(item, inv)) or 0)
+        p1 = market_price(item, inv + qty)
+        sells.append((qty * max(0, p0 - p1), i, order))
     sells.sort(key=lambda t: (-t[0], t[1]))
     for new_pos, (impact, old_i, order) in enumerate(sells):
         market[sell_indexes[new_pos]] = order
@@ -270,11 +279,14 @@ class RouteAgent:
       result).
     """
 
-    def __init__(self, tape, impact=True, terminal=True, retry_buys=True):
+    def __init__(self, tape, impact=True, terminal=True, retry_buys=False,
+                 safe_market=True, weed_sweep=True):
         self.tape = tape
         self.impact = impact
         self.terminal = terminal
         self.retry_buys = retry_buys
+        self.safe_market = safe_market
+        self.weed_sweep = weed_sweep
         self._weed = {0: {"last": -1, "active": {}}, 1: {"last": -1, "active": {}}}
         self._pending = {0: {}, 1: {}}  # seat -> {item: qty}
         self._name = "route"
@@ -323,7 +335,7 @@ class RouteAgent:
                     unit_actions[index] = ["DIG"]
                     continue
             # zero-movement weed sweep: PASS on a weed tile becomes DIG
-            if intended[0] == "PASS":
+            if intended[0] == "PASS" and self.weed_sweep:
                 tile = _tile_at(farm, position)
                 if isinstance(tile, dict) and tile.get("kind") == "WEED":
                     unit_actions[index] = ["DIG"]
@@ -374,11 +386,13 @@ class RouteAgent:
             t = min(max(0, step), len(self.tape) - 1)
             action = copy.deepcopy(self.tape[t])
             action = self._weed_repair(obs, action, step)
-            action = _safe_market(obs, action)
+            if self.safe_market:
+                action = _safe_market(obs, action)
             action = self._retry_buys(obs, action, step)
             if self.impact:
                 action = _impact_rank(obs, action)
-                action = _safe_market(obs, action)
+                if self.safe_market:
+                    action = _safe_market(obs, action)
             if self.terminal and step >= len(self.tape) - 1:
                 action = _terminal_liquidate(obs, action)
             return _align_hands(action, obs)

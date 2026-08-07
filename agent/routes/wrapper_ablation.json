@@ -1,0 +1,62 @@
+{
+ "default (impact+safe+weed+term)": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 3032.35,
+  "mean_us_bank": 122409.35
+ },
+ "no-impact": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 4159.716666666666,
+  "mean_us_bank": 121617.48333333334
+ },
+ "no-safe-market": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 3032.35,
+  "mean_us_bank": 122409.35
+ },
+ "no-weed-sweep": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 3032.35,
+  "mean_us_bank": 122409.35
+ },
+ "no-terminal": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 3032.35,
+  "mean_us_bank": 122409.35
+ },
+ "retry-on": {
+  "games": 60,
+  "wins": 16,
+  "losses": 44,
+  "win_rate": 0.26666666666666666,
+  "mean_margin": -5026.033333333334,
+  "mean_us_bank": 112714.08333333333
+ },
+ "minimal (impact only)": {
+  "games": 60,
+  "wins": 36,
+  "losses": 24,
+  "win_rate": 0.6,
+  "mean_margin": 3032.35,
+  "mean_us_bank": 122409.35
+ },
+ "_meta": {
+  "seeds": 6,
+  "wall_seconds": 668
+ }
+}
