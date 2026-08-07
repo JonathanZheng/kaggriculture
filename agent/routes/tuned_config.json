@@ -1,0 +1,18 @@
+{
+  "config": {
+    "preempt": true,
+    "hazard": null,
+    "impact": 1,
+    "terminal": 1,
+    "retry_buys": 0,
+    "feed_insurance": 1,
+    "preempt_threshold": 0.2720787754929308,
+    "preempt_fraction": 2.5123505948350697,
+    "preempt_max_batch": 42,
+    "preempt_cooldown": 2,
+    "preempt_max_clone_distance": 11
+  },
+  "fitness": -2956640.0,
+  "evals": 80,
+  "wall_seconds": 2779
+}

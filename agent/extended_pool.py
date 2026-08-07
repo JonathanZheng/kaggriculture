@@ -166,7 +166,11 @@ def main():
     ours_spec = {"type": "main"}
     if args.config:
         tape = json.loads((AGENT_DIR / "routes" / "v22_route.json").read_text())
-        ours_spec = {"type": "route", "tape": tape, "config": json.loads(args.config)}
+        config = json.loads(args.config)
+        if "impact" in config:
+            ours_spec["impact"] = bool(config.pop("impact"))
+        ours_spec = {"type": "route", "tape": tape, "config": config,
+                     "impact": ours_spec.get("impact", True)}
     ours_spec.setdefault("config", {})
 
     opponents = all_descriptors(include_cf=not args.no_cf)
