@@ -270,6 +270,46 @@ def _terminal_liquidate(obs, action):
 # ---------------------------------------------------------------------------
 PREMIUM = ("STRAWBERRY", "MELON", "MILK", "WOOL")
 
+# Engine constants (from kaggriculture.py) for the day-plan price forecast.
+SHOPS = {
+    "BAKERY":         ["EGG", "WHEAT"],
+    "PIZZA_SHOP":     ["MILK", "TOMATO", "WHEAT"],
+    "BRUNCH_SPOT":    ["EGG", "WHEAT", "STRAWBERRY"],
+    "YARN_STORE":     ["WOOL"],
+    "ICE_CREAM_SHOP": ["STRAWBERRY", "MILK", "WHEAT"],
+    "PET_CAFE":       ["CARROT"],
+    "SMOOTHIE_SHOP":  ["STRAWBERRY", "MILK"],
+    "FARMERS_MARKET": ["WHEAT", "CARROT", "TOMATO", "STRAWBERRY"],
+}
+TOWN_CENTER_PRODUCTS = [p for p in MARKET_PARAMS if p != "FERTILIZER"]
+CENTER_DEMAND_SCHEDULE = [(20, 4), (10, 2), (0, 1)]  # (day_threshold, multiplier)
+TURNS_PER_DAY = 24
+SHOP_INTERVAL = 4
+CENTER_INTERVAL = 12
+
+
+def _town_consumption_per_step(obs, step, horizon):
+    """Expected town inventory consumption per item over steps (step, step+horizon).
+    Shops consume every SHOP_INTERVAL, town center every CENTER_INTERVAL;
+    center multiplier depends on the day."""
+    town = _get(obs, "town", {}) or {}
+    shops = list(_get(town, "unlocked_shops", []) or [])
+    day0 = step // TURNS_PER_DAY
+    per_item = {}
+    for s in range(1, horizon + 1):
+        day = (step + s) // TURNS_PER_DAY
+        if (step + s) % SHOP_INTERVAL == 0:
+            for shop in shops:
+                products = SHOPS.get(shop, [])
+                mult = 2 if len(products) == 1 else 1
+                for item in products:
+                    per_item[item] = per_item.get(item, 0) + mult
+        if (step + s) % CENTER_INTERVAL == 0:
+            mult = next(m for threshold, m in CENTER_DEMAND_SCHEDULE if day >= threshold)
+            for item in TOWN_CENTER_PRODUCTS:
+                per_item[item] = per_item.get(item, 0) + mult
+    return per_item
+
 
 def _public_signature(farm):
     counts = {key: 0 for key in (
@@ -333,7 +373,8 @@ class RouteAgent:
                  feed_repair=True, feed_insurance=True, preempt=False,
                  hazard=None, preempt_threshold=0.5, preempt_fraction=2.0,
                  preempt_max_batch=30, preempt_cooldown=1, preempt_start=120,
-                 preempt_stop=680, preempt_max_clone_distance=6):
+                 preempt_stop=680, preempt_max_clone_distance=6,
+                 dayplan=False, dayplan_horizon=12, dayplan_margin=0.05):
         self.tape = tape
         self.impact = impact
         self.terminal = terminal
@@ -352,6 +393,9 @@ class RouteAgent:
         self.preempt_start = preempt_start
         self.preempt_stop = preempt_stop
         self.preempt_max_clone_distance = preempt_max_clone_distance
+        self.dayplan = dayplan
+        self.dayplan_horizon = dayplan_horizon
+        self.dayplan_margin = dayplan_margin
         self._weed = {0: {"last": -1, "active": {}}, 1: {"last": -1, "active": {}}}
         self._pending = {0: {}, 1: {}}  # seat -> {item: qty}
         self._shift = {0: {"due_step": -1, "due": {}, "last_preempt": -10 ** 9},
@@ -610,6 +654,111 @@ class RouteAgent:
             state["last_preempt"] = step
         return action
 
+    def _future_opp_sells(self, step, horizon):
+        """Expected opponent premium sells over (step, step+horizon] from the
+        hazard prior (probability * median quantity per step)."""
+        opp = {}
+        for s in range(1, horizon + 1):
+            for row in (self.hazard.get(str(step + s), []) or []):
+                if row[0] in PREMIUM:
+                    opp[row[0]] = opp.get(row[0], 0) + float(row[1]) * float(row[2])
+        return opp
+
+    def _dayplan_shift(self, obs, action, step):
+        """Generalized preemption over a multi-step horizon: when the price
+        trajectory (exact price fn + town demand + our planned sells + hazard
+        prior) says the first planned premium SELL would clear at a
+        meaningfully worse price than now, shift a bounded quantity of it to
+        the current step (repayed at the planned slot)."""
+        if not self.dayplan:
+            return action
+        if not (self.preempt_start <= step < self.preempt_stop):
+            return action
+        state = self._shift_state(obs, step)
+        if state.get("due") or step - int(state.get("last_preempt", -10 ** 9)) < self.preempt_cooldown:
+            return action
+        horizon = max(1, min(int(self.dayplan_horizon), 719 - step - 1))
+        market_state = _get(obs, "market", {}) or {}
+        inventory = {k: max(0, int(v or 0)) for k, v in
+                     dict(_get(market_state, "inventory", {}) or {}).items()}
+        prices = _get(market_state, "prices", {}) or {}
+        consumption = _town_consumption_per_step(obs, step, horizon)
+        opp_expected = self._future_opp_sells(step, horizon)
+
+        planned = {}   # item -> {"qty_at_first": qty on first planned step, "first": step}
+        for s in range(1, horizon + 1):
+            t = min(step + s, len(self.tape) - 1)
+            for order in (self.tape[t].get("market") or []):
+                if len(order) >= 3 and order[0] == "SELL" and order[1] in PREMIUM:
+                    qty = max(0, int(order[2]))
+                    if qty <= 0:
+                        continue
+                    if order[1] in planned:
+                        planned[order[1]]["qty_at_first"] += qty
+                    else:
+                        planned[order[1]] = {"qty_at_first": qty, "first": step + s}
+        if not planned:
+            return action
+        if _clone_distance(obs) > self.preempt_max_clone_distance:
+            return action
+
+        # shift only items whose first planned step is the earliest one —
+        # the repay bookkeeping is a single (due_step, due) pair, so shifting
+        # items at different future steps would oversell (repay only hits the
+        # earliest step and the rest would never be repaid).
+        due_step = min(plan["first"] for plan in planned.values())
+        due_items = {item: plan for item, plan in planned.items()
+                     if plan["first"] == due_step}
+        if not due_items:
+            return action
+
+        action = _safe_market(obs, action)
+        market = list(action.get("market") or [])
+        remaining = self._remaining_shed(obs, action)
+        shifted = {}
+        for item, plan in due_items.items():
+            inv_now = int(inventory.get(item, MARKET_I0) or MARKET_I0)
+            p_now = float(prices.get(item, market_price(item, inv_now)) or 0)
+            if p_now <= 1:
+                continue
+            first = plan["first"]
+            inv_future = inv_now + consumption.get(item, 0) + opp_expected.get(item, 0)
+            for s in range(1, min(first, horizon) + 1):
+                t = min(step + s, len(self.tape) - 1)
+                for order in (self.tape[t].get("market") or []):
+                    if (len(order) >= 3 and order[0] == "SELL"
+                            and order[1] == item and s < first):
+                        inv_future += max(0, int(order[2]))
+            p_future = market_price(item, inv_future)
+            if p_now - p_future < self.dayplan_margin * p_now:
+                continue
+            target = min(
+                max(0, int(remaining.get(item, 0) or 0)),
+                plan["qty_at_first"],
+                self.preempt_max_batch,
+            )
+            if target <= 0:
+                continue
+            existing_index = next(
+                (index for index, order in enumerate(market)
+                 if len(order) >= 3 and order[0] == "SELL" and order[1] == item),
+                None,
+            )
+            if existing_index is not None:
+                market[existing_index][2] = int(market[existing_index][2]) + target
+            elif len(market) < 10:
+                market.append(["SELL", item, target])
+            else:
+                continue
+            remaining[item] = max(0, int(remaining.get(item, 0) or 0) - target)
+            shifted[item] = target
+        if shifted:
+            action["market"] = market[:10]
+            state["due_step"] = due_step
+            state["due"] = shifted
+            state["last_preempt"] = step
+        return action
+
     def __call__(self, obs):
         try:
             step = _step(obs)
@@ -626,6 +775,7 @@ class RouteAgent:
                 if self.safe_market:
                     action = _safe_market(obs, action)
             action = self._preempt_shift(obs, action, step)
+            action = self._dayplan_shift(obs, action, step)
             if self.safe_market:
                 action = _safe_market(obs, action)
             if self.terminal and step >= len(self.tape) - 1:

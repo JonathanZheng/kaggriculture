@@ -36,11 +36,28 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preempt", action="store_true",
                     help="enable premium-SELL hazard preemption (embeds gold_hazard.json)")
+    ap.add_argument("--dayplan", action="store_true",
+                    help="enable price-trajectory day-plan shift")
+    ap.add_argument("--config", type=str, default=None,
+                    help="JSON RouteAgent config (defaults from routes/tuned_config.json "
+                         "if present and --preempt given)")
     args = ap.parse_args()
-    preempt = args.preempt
+
+    if args.config:
+        config = json.loads(args.config)
+    elif (ROOT / "routes" / "tuned_config.json").exists():
+        config = json.loads((ROOT / "routes" / "tuned_config.json").read_text())["config"]
+    else:
+        config = {}
+    config.setdefault("impact", True)
+    config.setdefault("preempt", args.preempt)
+    config.setdefault("dayplan", args.dayplan)
+    need_hazard = config.get("preempt") or config.get("dayplan")
+    config = {k: v for k, v in config.items() if k != "hazard"}
 
     hazard_line = (f'_HAZARD = json.loads(zlib.decompress(base64.b85decode("{HZ_BLOB}"))'
-                   f'.decode("utf-8"))' if preempt else '_HAZARD = {}')
+                   f'.decode("utf-8"))' if need_hazard else '_HAZARD = {}')
+    config_json = json.dumps(config)
     tail = f'''
 import base64
 import json
@@ -48,7 +65,9 @@ import zlib
 
 _ACTIONS = json.loads(zlib.decompress(base64.b85decode("{BLOB}")).decode("utf-8"))
 {hazard_line}
-_AGENT = RouteAgent(_ACTIONS, impact=True, preempt={preempt}, hazard=_HAZARD)
+_CONFIG = json.loads(r\'\'\'{config_json}\'\'\')
+_CONFIG["hazard"] = _HAZARD
+_AGENT = RouteAgent(_ACTIONS, **_CONFIG)
 
 
 def agent(obs):
@@ -60,4 +79,5 @@ def _kaggle_submission_entrypoint(obs):
 '''
     out = ROOT / "main.py"
     out.write_text(HEADER + LIB + tail)
-    print(f"main.py written: {out.stat().st_size:,} bytes (preempt={preempt})")
+    print(f"main.py written: {out.stat().st_size:,} bytes "
+          f"(preempt={config.get('preempt')}, dayplan={config.get('dayplan')})")

@@ -127,6 +127,52 @@ Submission `55327558`, validation episode `90738993`:
 - Public score 600.0 = the entry rating for a new submission; zero ladder games
   played yet. Rating moves only as ladder games accumulate.
 
+### 8. Current-meta robustness screen (screen_meta.py, 10 tapes × 3 seeds vs pass)
+
+All 10 current-meta tapes (Wufang Hong, Seb, sleepyai, THUNDER, Keito — pulled
+2026-08-06 via `kaggle competitions replay`, 1.32.4) are **fragile** open-loop:
+best THUNDER ~21k, most 1.2–5.4k, far under the 60k threshold. Confirms the top
+agents are responsive policies; their tapes are NOT reusable as routes. They
+remain usable as counterfactual (recorded-seed) opponents.
+
+### 9. Hazard preemption (C+D) + day-plan shift (F) + CMA-ES tuning (E)
+
+New `extended_pool.py` benchmark: 5 live notebook opponents (10 round seeds × 2
+seats) + 10 current-meta tapes counterfactual (recorded seed × 2 seats).
+
+| Config | Live wins | Total (120 games) | Clone-match margin |
+|---|---|---|---|
+| shipped floor (v22, impact only) | 60/100 (mirror ties −45 vs 44/romanrozen) | 80/120 (66.7%) | −45 |
+| + preemption (hazard table from meta tapes) | 96/100 | 116/120 (96.7%) | +149 |
+| + CMA-ES tuned params (threshold 0.27, fraction 2.5, batch 42, cooldown 2, clone 11) | 96/100 | 116/120 (96.7%) | +149 |
+| **+ dayplan shift (horizon 12, margin 0.05)** | **96/100** | **116/120 (96.7%)** | **+1,157** |
+
+Final `agent/main.py` (rebuilt 2026-08-07, 47.6 KB, preempt+dayplan on):
+- validate_main.py: **96/100 (96.0%), mean margin +5,889, 0 errors** (was 60/100,
+  +5,512).
+- Mirror vs the 44 artifact on seed 90286817: 111,872 vs 111,836 (margin −36,
+  dead tie — behaviorally identical).
+- One-turn latency mean 0.072 ms (budget 1,000 ms).
+- cf leg unchanged (2-0 vs every meta tape).
+
+Mechanism notes:
+- **Hazard table** (`routes/gold_hazard.json`): premium SELL events aggregated
+  from the 10 meta tapes per step → `{step: [[item, prob, median_qty, support]]}`
+  (130 steps, 177 cells). `build_hazard.py` regenerates it.
+- **Preemption** (boatlee's v13-r3 reimplemented): when the hazard prior predicts
+  an opponent premium dump at step+1 and clone-distance says same-basin, sell a
+  bounded part of the next scheduled SELL one turn early; the scheduled SELL is
+  reduced by the same quantity next step (quantity-conserving).
+- **Day-plan shift** (own design): over a 12-step horizon, forecast the price
+  trajectory (exact price fn + town demand schedule from the obs + our planned
+  sells + hazard prior) and pre-sell when the first planned SELL would clear at
+  ≥5% worse price than now. Only items at the earliest planned step are shifted
+  (single-due bookkeeping — shifting items at different steps would oversell).
+- **CMA-ES** (`tune_cma.py`, 96 evals, flat-parallel fitness over the live pool):
+  converged to slightly-more-aggressive-than-boatlee preemption params; wins*1e5
+  + margin fitness (pure-margin fitness drowns the clone signal in constant
+  boatlee/flexonafft margins).
+
 ## Known limitations
 
 1. **Engine drift:** exact replay reproduction of recorded episodes is impossible
@@ -150,4 +196,10 @@ python3 agent/roundrobin.py --seeds 10  # full round (parallel, ~15 min)
 python3 agent/wrapper_ablation.py --seeds 6   # wrapper config ablation (parallel)
 python3 agent/validate_main.py          # shipped-artifact validation (parallel)
 python3 agent/build_main.py             # rebuild agent/main.py from v22 route + route_lib
+python3 agent/pull_top_replays.py --teams 10 --games 2   # refresh meta tapes (cached)
+python3 agent/screen_meta.py            # robustness screen of the meta tapes
+python3 agent/build_hazard.py           # rebuild gold_hazard.json from meta tapes
+python3 agent/extended_pool.py --seeds 10               # extended-pool benchmark
+python3 agent/extended_pool.py --seeds 3 --config '{"preempt": true}'  # config A/B
+python3 agent/tune_cma.py --gens 6 --lambda 16          # CMA-ES wrapper tuning (~45 min)
 ```

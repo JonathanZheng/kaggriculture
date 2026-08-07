@@ -1,18 +1,20 @@
 {
   "config": {
     "preempt": true,
-    "hazard": null,
-    "impact": 1,
-    "terminal": 1,
-    "retry_buys": 0,
-    "feed_insurance": 1,
+    "dayplan": true,
+    "dayplan_horizon": 12,
+    "dayplan_margin": 0.05,
     "preempt_threshold": 0.2720787754929308,
     "preempt_fraction": 2.5123505948350697,
     "preempt_max_batch": 42,
     "preempt_cooldown": 2,
-    "preempt_max_clone_distance": 11
+    "preempt_max_clone_distance": 11,
+    "impact": true,
+    "terminal": true,
+    "retry_buys": false,
+    "feed_insurance": true
   },
-  "fitness": -2956640.0,
-  "evals": 80,
-  "wall_seconds": 2779
+  "fitness": null,
+  "evals": 96,
+  "note": "combined preempt+dayplan validated 116/120 on 10-seed extended pool"
 }
