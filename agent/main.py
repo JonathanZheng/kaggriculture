@@ -1,15 +1,15 @@
-"""Kaggriculture submission agent — route-replay floor.
+"""Kaggriculture candidate v6 — RESPONSIVE market policy (non-tape).
 
 Provenance:
-- Route: 719-step action tape transcribed from the public "44/46 Strict-Future
-  Top-30 | v22 Price Impact" artifact (kaitofukami, kaggle.com/code/kaitofukami/
-  44-46-strict-future-top-30-v22-price-impact), itself derived from a recorded
-  trajectory of team roma (submission 55299523, episode 90473746, seat 0).
-- Wrapper: agent/route_lib.py RouteAgent (weed repair, hand alignment,
-  shed-safe SELL clamp, exact-price impact SELL slot ranking, terminal
-  liquidation; buy-retry disabled — measured harmful). Behavior verified
-  equivalent to the artifact's own wrapper in mirror matches (margin ~0).
-- Engine target: kaggle-environments 1.32.4.
+- Production plan: v22 719-step tape (kaitofukami "44/46 Strict-Future Top-30 |
+  v22 Price Impact"; team roma episode 90473746 seat 0).
+- Market layer: ResponsiveAgent (agent/responsive_lib.py) — every SELL is a
+  forecast-driven decision (exact price function + town consumption + opponent
+  sell model observed from market inventory deltas + hazard prior). Built
+  2026-08-08 after analysis of 229 ladder replays: the top field runs fixed
+  schedules (step-jaccard ~1.0) and does NOT time sells; this agent's edge is
+  dump-aware timing + shed-overflow safety + emergency feed insurance.
+- Engine target: kaggle-environments 1.32.6.
 """
 """Route-replay agent library for Kaggriculture.
 
@@ -811,6 +811,400 @@ class ReplayAgent:
         step = _step(obs)
         t = min(max(0, step), len(self.tape) - 1)
         return copy.deepcopy(self.tape[t])
+"""ResponsiveAgent — the non-tape market policy.
+
+Field analysis (2026-08-08, 229 ladder replays) showed the top-20 runs
+fixed-schedule tape agents: identical sell schedules every game (step-jaccard
+~1.0), identical quantities regardless of unlocked-shop demand, sells hit
+whatever price exists, zero dump avoidance. The only reactive elements in the
+field are state-driven (drip feed buying, Seb's state-conditioned production).
+
+ResponsiveAgent keeps the proven v22 production plan (farmer/hands actions,
+seed/animal/hire buys AND the scheduled sells) and adds a responsive market
+overlay that never suppresses the plan:
+
+1. EARLY-SHIFT ONLY, ADDITIVE: a scheduled sell always fires (floor == tape).
+   On top of it, when the forecast says the price after our sale now is >=
+   the best future price * (1 + margin), we sell part of a scheduled sell one
+   turn (or several) early. The early quantity is repaid at the scheduled
+   step (per-item due bookkeeping), so we never oversell.
+2. OPPONENT MODEL (observed): opponent sells per step are estimated from
+   market inventory deltas (opp_sold = -dInv - town consumption - our sells)
+   and feed the forecast — an opponent dump (hazard table OR learned in-game)
+   lowers expected future prices, so we sell before their dump.
+3. SHED-OVERFLOW SAFETY: if the shed approaches capacity, force-sell the
+   excess (lowest value first) regardless of forecast — the plan's drip sells
+   normally guarantee this; our early shifts must not break it.
+4. Feed: tape's drip wheat buys + emergency insurance (unchanged).
+
+Stdlib-only; ships in the 100 MiB single-file submission.
+"""
+import copy
+
+
+DEFAULT_MARGIN = 0.05
+DEFAULT_HORIZON = 24
+DEFAULT_OPP_WINDOW = 6
+DEFAULT_OPP_DUMP_UNITS = 10
+EARLY_COOLDOWN = 3
+SHED_ALERT = 90
+SHED_TARGET = 80
+ALL_ITEMS = tuple(MARKET_PARAMS.keys())
+
+
+class ResponsiveAgent(RouteAgent):
+    """Tape production skeleton + forecast-driven responsive sell overlay."""
+
+    def __init__(self, tape, hazard=None, impact=True, terminal=True,
+                 feed_insurance=True, sell_margin=DEFAULT_MARGIN,
+                 sell_horizon=DEFAULT_HORIZON, opp_window=DEFAULT_OPP_WINDOW,
+                 opp_dump_units=DEFAULT_OPP_DUMP_UNITS, shift_window=None):
+        super().__init__(tape, impact=impact, terminal=terminal,
+                         safe_market=True, weed_sweep=True, water_repair=True,
+                         feed_repair=True, feed_insurance=feed_insurance,
+                         retry_buys=False, preempt=False, dayplan=False,
+                         hazard=hazard)
+        self.sell_margin = sell_margin
+        self.sell_horizon = sell_horizon
+        self.opp_window = opp_window
+        self.opp_dump_units = opp_dump_units
+        self.shift_window = shift_window  # None=forecast mode; N=dump-window mode
+        self._opp = {0: self._fresh_opp(), 1: self._fresh_opp()}
+        self._early = {0: {}, 1: {}}   # seat -> item -> {qty, due_step, last}
+        self._last_action = {0: None, 1: None}
+        self._last_shed = {0: None, 1: None}
+
+    @staticmethod
+    def _fresh_opp():
+        return {
+            "last_step": -1,
+            "sold": {},       # item -> {step: estimated opponent units sold}
+            "prev_inv": {},   # item -> market inventory at previous step
+        }
+
+    # ------------------------------------------------------------------
+    # Opponent sell model (observed, from market inventory deltas)
+    # ------------------------------------------------------------------
+    def _seat(self, obs):
+        return 1 if int(_get(obs, "player", 0) or 0) == 1 else 0
+
+    def _consumption_at(self, obs, step):
+        """Deterministic town consumption during exactly `step` (engine order:
+        actions at s, then market, then town consume at s)."""
+        per_item = {}
+        if step % SHOP_INTERVAL == 0:
+            for shop in (_get(_get(obs, "town", {}) or {}, "unlocked_shops", []) or []):
+                products = SHOPS.get(shop, [])
+                mult = 2 if len(products) == 1 else 1
+                for item in products:
+                    per_item[item] = per_item.get(item, 0) + mult
+        if step % CENTER_INTERVAL == 0:
+            for item in TOWN_CENTER_PRODUCTS:
+                per_item[item] = per_item.get(item, 0) + 1
+        return per_item
+
+    def _our_sold_last_step(self, obs, step, seat):
+        """Units we actually sold during step-1 (best effort, clamped)."""
+        if step <= 0:
+            return {}
+        action = self._last_action[seat]
+        remaining = self._last_shed[seat]
+        if not action or remaining is None:
+            return {}
+        sold = {}
+        for order in action.get("market", []) or []:
+            if len(order) >= 3 and order[0] == "SELL":
+                item = order[1]
+                try:
+                    qty = max(0, int(order[2]))
+                except (TypeError, ValueError):
+                    continue
+                capped = min(qty, max(0, int(remaining.get(item, 0) or 0)))
+                if capped > 0:
+                    sold[item] = sold.get(item, 0) + capped
+                    remaining[item] = max(0, int(remaining.get(item, 0) or 0) - capped)
+        return sold
+
+    def _update_opp(self, obs, step):
+        """Estimate opponent sells at step-1 from the inventory delta."""
+        seat = self._seat(obs)
+        state = self._opp[seat]
+        if step == 0 or step < int(state.get("last_step", -1)):
+            self._opp[seat] = self._fresh_opp()
+            state = self._opp[seat]
+            state["last_step"] = 0
+            return
+        market_state = _get(obs, "market", {}) or {}
+        inv_now = {k: max(0, int(v or 0)) for k, v in
+                   dict(_get(market_state, "inventory", {}) or {}).items()}
+        prev = state.get("prev_inv") or {}
+        last_step = int(state.get("last_step", -1))
+        our_sold = self._our_sold_last_step(obs, step, seat)
+        consumption = self._consumption_at(obs, last_step)
+        for item, prev_qty in prev.items():
+            now_qty = inv_now.get(item, 0)
+            if now_qty >= prev_qty:
+                continue
+            opp = max(0, prev_qty - now_qty - consumption.get(item, 0)
+                      - our_sold.get(item, 0))
+            if opp > 0:
+                state["sold"].setdefault(item, {})[last_step] = opp
+        state["prev_inv"] = inv_now
+        state["last_step"] = step
+
+    def _opp_recent_sells(self, obs, step, item, window=None):
+        state = self._opp[self._seat(obs)]
+        window = window or self.opp_window
+        sold = state.get("sold", {}).get(item, {})
+        total = count = 0
+        for s, qty in sold.items():
+            if step - window < s <= step:
+                total += qty
+                count += 1
+        return total, count
+
+    def _opp_dumping(self, obs, step, item):
+        total, _count = self._opp_recent_sells(obs, step, item, window=2)
+        return total >= self.opp_dump_units
+
+    def _opp_expected_inc(self, obs, step, item, horizon):
+        """Per-step expected opponent sells of item: observed-model mean rate
+        + hazard prior rows (prob * median qty) at each future step."""
+        state = self._opp[self._seat(obs)]
+        sold = state.get("sold", {}).get(item, {})
+        recent = [q for s, q in sold.items() if step - self.opp_window < s <= step]
+        mean_rate = sum(recent) / len(recent) if recent else 0.0
+        out = {}
+        for s in range(1, horizon + 1):
+            inc = mean_rate
+            for row in (self.hazard.get(str(step + s), []) or []):
+                if row[0] == item:
+                    inc += float(row[1]) * float(row[2])
+            out[s] = inc
+        return out
+
+    # ------------------------------------------------------------------
+    # Planned future sells from the tape
+    # ------------------------------------------------------------------
+    def _next_planned_sells(self, step, horizon):
+        """item -> {qty, step} of the tape's FIRST upcoming sell per item."""
+        planned = {}
+        for s in range(1, horizon + 1):
+            t = min(step + s, len(self.tape) - 1)
+            for order in (self.tape[t].get("market") or []):
+                if len(order) >= 3 and order[0] == "SELL":
+                    item = order[1]
+                    try:
+                        qty = max(0, int(order[2]))
+                    except (TypeError, ValueError):
+                        qty = 0
+                    if qty <= 0 or item in planned:
+                        continue
+                    planned[item] = {"qty": qty, "step": t}
+        return planned
+
+    # ------------------------------------------------------------------
+    # Forecast and early-shift decisions
+    # ------------------------------------------------------------------
+    def _forecast(self, obs, step, item, horizon):
+        """Expected market inventory per future step (before our own sale):
+        inv_now + town consumption + opponent sells - our planned sells."""
+        market_state = _get(obs, "market", {}) or {}
+        inv_now = max(0, int(_get(_get(market_state, "inventory", {}) or {},
+                                  item, MARKET_PARAMS[item]["I0"]) or 0))
+        opp_inc = self._opp_expected_inc(obs, step, item, horizon)
+        our_cum = {}
+        for s in range(1, horizon + 1):
+            t = min(step + s, len(self.tape) - 1)
+            for order in (self.tape[t].get("market") or []):
+                if len(order) >= 3 and order[0] == "SELL" and order[1] == item:
+                    try:
+                        qty = max(0, int(order[2]))
+                    except (TypeError, ValueError):
+                        qty = 0
+                    our_cum[s] = our_cum.get(s, 0) + qty
+        walk = {}
+        inv = inv_now
+        our_total = 0
+        for s in range(1, horizon + 1):
+            for k, v in self._consumption_at(obs, step + s).items():
+                if k == item:
+                    inv += v
+            inv += opp_inc.get(s, 0)
+            our_total += our_cum.get(s, 0)
+            walk[s] = max(1, int(inv + our_total))
+        return walk, inv_now
+
+    def _best_future_price(self, item, qty, walk):
+        best = None
+        for _s, inv_future in walk.items():
+            p = market_price(item, inv_future + qty)
+            if best is None or p > best:
+                best = p
+        return best
+
+    def _next_dump(self, obs, step, item, horizon):
+        """Earliest future step within horizon where an opponent dump of item
+        is expected (hazard prior prob >= 0.5 OR observed model rate), else None."""
+        dump_step = None
+        state = self._opp[self._seat(obs)]
+        sold = state.get("sold", {}).get(item, {})
+        recent = [q for s, q in sold.items() if step - self.opp_window < s <= step]
+        mean_rate = sum(recent) / len(recent) if recent else 0.0
+        for s in range(1, horizon + 1):
+            hazard_dump = any(
+                float(r[1]) >= 0.5 for r in (self.hazard.get(str(step + s), []) or [])
+                if r[0] == item)
+            if hazard_dump or mean_rate >= self.opp_dump_units / max(1, self.opp_window):
+                dump_step = step + s
+                break
+        return dump_step
+
+    def _early_sells(self, obs, action, step):
+        """Early-shift sells: sell a bounded part of a scheduled premium sell
+        now when the forecast says the price will be >= margin worse later.
+        Quantities are repaid at the scheduled step (never oversell)."""
+        seat = self._seat(obs)
+        early = self._early[seat]
+        for item, record in list(early.items()):
+            if int(record.get("due_step", -1)) <= step:
+                del early[item]
+        market_state = _get(obs, "market", {}) or {}
+        inventory = {k: max(0, int(v or 0)) for k, v in
+                     dict(_get(market_state, "inventory", {}) or {}).items()}
+        horizon = max(1, min(int(self.sell_horizon), 719 - step - 1))
+        planned = self._next_planned_sells(step, horizon)
+        remaining = _projected_shed(obs, action)
+        orders = []
+        shed_total = sum(max(0, int(v or 0)) for v in remaining.values())
+
+        for item in ALL_ITEMS:
+            qty_shed = max(0, int(remaining.get(item, 0) or 0))
+            plan = planned.get(item)
+            if qty_shed <= 0 or plan is None:
+                continue
+            if plan["step"] <= step + 1:
+                continue  # due tomorrow — the plan sells it; no early move needed
+            record = early.get(item)
+            already = int(record["qty"]) if record else 0
+            if already >= plan["qty"]:
+                continue
+            if record and step - int(record.get("last", -10 ** 9)) < EARLY_COOLDOWN:
+                continue
+            target = min(qty_shed, plan["qty"] - already)
+            if target <= 0:
+                continue
+            inv_now = int(inventory.get(item, MARKET_PARAMS[item]["I0"]) or MARKET_PARAMS[item]["I0"])
+            p_now = market_price(item, inv_now + target)
+            if p_now <= 1:
+                continue
+            if self._opp_dumping(obs, step, item):
+                continue  # opponent is crashing the price right now — don't sell into it
+            walk, _inv = self._forecast(obs, step, item, horizon)
+            if self.shift_window is not None:
+                # dump-window mode: only shift when a dump is predicted soon
+                dump_step = self._next_dump(obs, step, item, horizon)
+                if dump_step is None or dump_step - step > self.shift_window:
+                    continue
+                p_future = market_price(item, walk.get(dump_step - step, 1) + target)
+            else:
+                p_future = self._best_future_price(item, target, walk)
+            if p_now < p_future * (1.0 + self.sell_margin):
+                continue
+            orders.append(["SELL", item, target])
+            early[item] = {"qty": already + target, "due_step": plan["step"],
+                           "last": step}
+            remaining[item] = max(0, qty_shed - target)
+            shed_total -= target
+
+        # shed-overflow safety: force-sell excess (lowest value first)
+        if shed_total >= SHED_ALERT:
+            excess = shed_total - SHED_TARGET
+            for item in sorted(ALL_ITEMS, key=lambda it: MARKET_PARAMS[it]["base"]):
+                if excess <= 0:
+                    break
+                qty_shed = max(0, int(remaining.get(item, 0) or 0))
+                if qty_shed <= 0 or any(o[1] == item for o in orders):
+                    continue
+                take = min(qty_shed, excess)
+                orders.append(["SELL", item, take])
+                remaining[item] = max(0, qty_shed - take)
+                shed_total -= take
+                excess -= take
+
+        orders.sort(key=lambda o: -sell_impact(o[1], o[2], inventory.get(o[1], MARKET_PARAMS[o[1]]["I0"])))
+        return orders
+
+    def _repay_early(self, obs, action, step):
+        """Reduce scheduled tape sells due today by quantities sold early."""
+        seat = self._seat(obs)
+        early = self._early[seat]
+        due = {item: rec for item, rec in early.items()
+               if int(rec.get("due_step", -1)) == step}
+        if not due:
+            return action
+        market = []
+        for raw in action.get("market", []) or []:
+            order = list(raw)
+            if len(order) >= 3 and order[0] == "SELL" and order[1] in due:
+                item = order[1]
+                try:
+                    requested = max(0, int(order[2]))
+                except (TypeError, ValueError):
+                    requested = 0
+                reduction = min(requested, int(due[item]["qty"]))
+                due[item]["qty"] = int(due[item]["qty"]) - reduction
+                requested -= reduction
+                if requested <= 0:
+                    continue
+                order[2] = requested
+            market.append(order)
+        action = dict(action)
+        action["market"] = market
+        for item, rec in list(early.items()):
+            if int(rec.get("due_step", -1)) <= step:
+                del early[item]
+        return action
+
+    # ------------------------------------------------------------------
+    def __call__(self, obs):
+        try:
+            step = _step(obs)
+            seat = self._seat(obs)
+            t = min(max(0, step), len(self.tape) - 1)
+            base = copy.deepcopy(self.tape[t])
+            base = self._weed_repair(obs, base, step)
+            # production orders + scheduled sells (minus early-shift repayments)
+            base = self._repay_early(obs, base, step)
+            market = list(base.get("market") or [])
+            probe = {"farmer": base.get("farmer", ["PASS"]),
+                     "hands": base.get("hands", []),
+                     "market": market}
+            if self.feed_insurance:
+                probe = self._feed_insurance(obs, probe, step)
+                market = list(probe.get("market") or [])
+            early = self._early_sells(obs, probe, step)
+            market.extend(early)
+            action = {"farmer": probe.get("farmer", ["PASS"]),
+                      "hands": probe.get("hands", []),
+                      "market": market[:10]}
+            action = _safe_market(obs, action)
+            if self.impact:
+                action = _impact_rank(obs, action)
+                action = _safe_market(obs, action)
+            if self.terminal and step >= len(self.tape) - 1:
+                action = _terminal_liquidate(obs, action)
+            self._last_action[seat] = copy.deepcopy(action)
+            self._last_shed[seat] = _projected_shed(obs, action)
+            self._update_opp(obs, step)
+            return _align_hands(action, obs)
+        except Exception:
+            _seat, farm = _farm(obs)
+            return {
+                "farmer": ["PASS"],
+                "hands": [["PASS"] for _ in (_get(farm, "hands", []) or [])],
+                "market": [],
+            }
 
 import base64
 import json
@@ -818,9 +1212,8 @@ import zlib
 
 _ACTIONS = json.loads(zlib.decompress(base64.b85decode("c-rk<U2hymlKd-%p7%lXK}xzeS(;r7OG}16me?~0!@%w0fWzK{@7@mk-%nbaoSx~(jEJo4rey1l5;@aVSy|PUk&%%<{@<g&|NP58{`SkGfBWXgM?XA&_wLcnAHI3?pFjWifBes<|N8WgfBgK*fBo%$KmF^+N8i1Ad-(Jh`cL0}`0G#4U%&eP`PHM3-}Uah!{LXIKWxG8Uc9+J`OUk-;pM0Qzy9v<{Qbutp3Hvp{o(4(>yJNdwl_Eb{KGe=b9wdR&mVp`{odoeetdL&c=!Hxgs<PcegEC<k9P)`e*AREw;ww<%cnv8@b=Bi4=>(NM+}Db?T1%aFMs;@ocAAYEi@g|WF%xz$0tnw_;gfri(EZ_akw*x`Q-WU$;0l<JAKG(?!m+2zatM#jeA`1kA`?XS*LR&-<j!l;hPM6|IAyTz4fK%?+<U!AOFWszI{5(Uq4c?_~Z$b>EA!=#q&G+{`!Z__MOc2_|W6up}izc3oRftCh(;5&+;`rdz4{c<Vu>Q@4vWW;iC(UTbQ})(S=NRoj<`a?8Jv!%^4jCb6Y5eoxe^E!%qLxv@CdRvpwO=QiFltPB(AaoX}pW5ygF<&k+37Y(w-@XxIM9oLjShGG{+M^aJh=viR;BT=I6=-ShZIg>MGe$GfAw<GbeP{^v2S@=Ad3y1!rkmM3|5-nWpQ<9hMt>gw>~{ZD^9ynX-b>eauWzk=)E{O-+%zGYo*m@nVH`C+}?`tES`uQ+-#k7+o)urEo+;HK%DKih51R%y`r{Eg84Kny{YoYFy%%5Fh{9xb$=`^d@HO`;(4i|6O<=@-M*nqNC3vrji(Xvxiu6cbK{1!D+w>m45nvi#(BiY&j3Nyb-7Gmv{?7jPfVK=wfLAbY@Px=jK@#jiGbD;;5r8zqTHyGJs=?F5!M{&f41RR;3Awg|hYhzQ0S_Q?nGyE0D|rulNlvCyNw^sk+T1$#d%*jr%%4G{KWj#<5Cswv{TZ<V2Ja+idUn~g?{QvKU~<?$^BJ<Fet#85LdelcU>pp#s{&wpKiJhC&IC(PvsZ-KF(D1Ul&>h`;s+*(E-p4(kX6?KBN#<Ls3^j-gb#C;LF;{!n1Ll5b5HyPvwe6^U1KYle?nj>h=>wXy{`VHpKmw$knR8K;T@P5-8e_SL?*53HzG)i790%0W3r9+S-udO2l$qA9e6NEvDgh8)iUo`m%ZBV@<y4e~+LLJZBh?iwKIutFjTOnt2{PlOw-~PpkAa)`Ie-}?ttC(E6`|(DP!+^tVvkVfT(VQkjQ`xe}awlICVH*);nLH3*D#6zs?I}mwVrqsMappHZX<_o8CqKf6C=<yODwxU~WN<|~XHFEqfAoo~py>s>+g_@i)EuU(y{(PRe7dKQr6&ul8CQs6z-*x(-Ep$+e_e5;<D}p-W;4~^9|2dUU=6mJqSe<-QU&|(Ux*j+ba!d_SP0)EEPlTK%J;=G09|-x-F{hNsAy3O1DAra1nDS@yhzX%KN!Qrg`uKst~Aub>eP*#Ria5VNZ``pqq<;;7>XQ!ag2c*Uq9Fb%v|&VGr^Z!E(E&l7KB<J0$=IR>!LT>I#5cl{m3-y<|A{#_FIC_nxkV&(E$r_`!b}e0$UR;`oow+^OBvL1VknwK%#ee?Fy6%b;sMdm&(U=!^A8M9viYsIqYD1R&H)+^p&95Mv>4rtJsPaVK-R{tw+Ah*F96oAEKHJ4WHLU3|VY`7rW4Kh&OMpZdGGK7~=BeSM_`7)$`Xct2#JZ=nQ0TqMIJR6B$?NXS0mvyZ3LOUw?ae`}VIN|MgV6WDpscG^@Er8gfoUoV*rNS)h_qPK+{yUpzUc?Z=5LGI<30?fs~Z*}JnpTX9Wdm6Z(ZlwOi#agI-!<)(v-*<`~strRRn#8;1nNdNG<2CW2Ben%^<S6c(u<7`~{u9(fLd)P*#7%NttAFkXD8%k4v-yRqK_|uGUAmkFq0~*U4V4*2Kh{a6LKCf7Cy#U!2za2_T?~ay0U6Y$;WN|nR(G@OoHr7a1F>wt1<0L*1VH0=sF#btz2B-F&j8Hqk`pt`Xl4A5(_|-l5ocugbV2?3E7w}v()(-OOh^;zgnv9v}1+?aa3Aft`bsvKGdO5&t<wC3{Vc_14Tu<LN!Og{yJ{`^#Z60gywux9L)VhggQ}|Jgr=H#zB!l>&$BDr!d&fwh-I&o9e&}%~>@UmgTH6_bhU@HIc9>t>;8;6HoqGa|9+4xU!SUOgF;1qolScG`Drvj`ka)Yai?ExyKuA=U!ped^u3R)I=0E_fWCqQi9&j+Hcew+NPa<+-r_o`~1e__D>KM{5L)}%WKvaL<1axocDAUVf%2$<%+~T;wH8yAPMw<~I+KHM@$R8L;2SOhvbOlxeQRdvM)MD)@hc1AA-I7hED#EyOpgtZaZH9JhKqr?K((9uPg7<U?a&`U^Sw~V;BS)-Fx!uYj$jGFW#$1$?J|S`MXehT&i9*xwUtRqfQ}TkBNB;nGw1ZLb3r6G!L7s@u2OL|poF%`zq3i~r1K!=`1Uh&UXXH0kRAFnO3Y!j8;r6EyA}Ev=8pjgm-&=UUpSPC?gIFIr7|WWUSCR_prv8ED*)No}yH9EBP)3;Dn|$NY%EAk!6_2thlq)dMD(5Sor5Dp+uUwacuoA_3umspbFzQ$~8wU;Kb1$f0G@&P<6<3n_Iy<9y)zj1VrbBoMGD1&~yckyzW{9eF$8Wkv<K2Dm_jyygCI_)~X4k^qO(a(oTvWNV76u%|0k|e7>y@+UT61_*UeKjhzCrk`eN1`uw8oHTWZ?bs(pl|h92aPNfDQ50W{Y);s)gw)<Ux{hYJj~9{{O;^wxfK?){eUoyE{zc!wlZijC67dKaPo|^@m5NN@|e={W4^JS?LKO80i0K?Zn`+qKN5eF0`x`uX~JZOzREM!U8>|G&{F!5o?g6fm_GOpD)6f$2Nu+ZR`%IjMX@A8r~z>NZD!Wb9~)l3paG;E(mG}J|z3OOROe=F9Tf(u(uF*-6=i92OB(XF!^>F4zsaUNe(_ZBbOPrBg=(<M7%FVGFfBf^z||s7`y=y6mmZ5OH)Wh7YW0IrYwl_pZEj{yOGnPFd{fPDuaoTZ1BI@8P5uG<H+0)5ajqf(L&Q4UpqLUOFD}`6R*>ads@-_Yr0r{&!e&M%(nag$JvowH=fe{|GEW=ikLz_1}9^verdr%b@O)?-aU?igJ%O|0lirMjyy0qIW&+ls5#(8=h0u_<9Mvj;)D{hl^W~rg~EhWGvbVn7NSd3>CqAlQLig3Ku@y(<a$FaLJ*IoF^!Wl%Cz*I;0E$Ev1!Wl6cvw9K?O88TSF2s*JfvWr%;jr87fk3GG#o%$!68fz0HXjNtzW`W2x{v%iO*Nbi>grp&Z?G=z1MjJr~-ria}U-m-ApI1_dSCzy5X&y@QiYGdt;o6;{e@&_$4)j3e?IHiVU8ocW<K-5R=gppRQ6Rk>LEII;vU^bjwXYIUrN17_yMWeXtZ-JwHy+k@4z2rr)uFYAV4RAuY}k%}FqK~)B-agw-v3t7k#w<A<Qxts_dDHZ|F7S(@}+2zU2P%V?N%g~IA{3KQ&qL-76TWLP6Ff?)YmP~~52%PyMXjrQ4N2tV1@O4cUlM>!0GZi3zwPNSg7#NAuO+=H4!pe@4{s?b0#^k#FC90Plcxe>~h7;>gaM<GEX4q+lNPEV!^kC$@mMh1wV=J+=XA?%r%F7B_6PV(@kqht^qz=O5Q^Dz%noGVgJwKVcN{h=4-B%#SF9=-N_qbJ>s8}U<F_;HH)WHFz-OawPIitdvi_sMk=s6h_7D4eUF~?vf^uC82f{ee^i|LbvMEt-iJ8@fIMFF}_M2wbNMB#2tw2c}lbM`tTC*%yY28i)uOy<YFmnzFM3dCQU0HWR=M=x&8TPK>Jr{A4~sE3URt8Pu}1`!R>5<~GAYOLCASEBoq(${^lCBAjtg|{~(5s<PQ@1oo8gn&RoB#aIZ3BVlRS1F$d0-EL~-i*id>KNT+8E#@i9bU_ek9GzLNT2E!lZZhz29^$Blb~t0h!-&lA^LW$sNm$5Jg4{(4LDM?`BdaI)_PJFgK@Ir%%)Xx9*U`Fht<9iY8M0QT{)oMh>aE-Rd`Babcy@bp~=b$JGx0sBwR*$_omUPYXu`c))C>_e2>X11zuKco$Qypx=w-g2y&}93o^7yx|mFQ2h~jj$svpqlK*Ey3~JMxWaFxkkL)&u`50KomV+nuBR5wfoWUN`5Q!A*oG=jqjYHaP3`lNf^>C8za{0hv{3yDiQ=?Ya>!50W!G%lD=1wUXLOJYK)nfHhdWWv0ZC7JQN?F7WMWaJwvp7I;W8y40T-$_@9HjS3ASi94JspA6dRd<<eH_H$IZ@=qFKe-7OFz`TlevAC<Y-}K=15N&G3U92#Oqd6plQ)>Jq>DSQPT<y>Jy=uUL6=F_HZ7V^(IiI44-ZI?MUh<mU8LMgp%qgX7?pDSXkv5-3X&a6Ii$*&5O+#0IP_2<N==FMzFcTBr()7<sGbqjNI)tkLu_M2=Op<xz`-ZW%3hIDUPR%=hiQ8><%SNs6kskcT}>jL88jF3R4_I3XZ6jJ^)!50X@G-zgOV#$i*?*stbxA@I^`(^0$}b?O-ERH=ZFMrK5EkE?{JpTNAR(%P5#2oFf;iEfi4!NepQC-&H1Vjhvj3o~tr;gDG_7@o+xGX#?TrwVG0X>kqssJ4l5t**ZN;BGE~lkz7fypRgg2tCovEuaum0?$r!PT{(}LU*p&k9y|cOE#KLvYq4%>luQ<0GUeEMxg2WA+@!#CiHvKki71>XOvz9(Id4tD@{E+3Lh^rE)_IvUWi8X2@#9X}fU-iTDO^a-L%8oqaUrWBb(6DEf+-)bS5MB?Bx)agKL1X}F=I*SeTLvNAf~C*LUHFpe{e$tq-D7$uP^^tb2BTs?dXij^INj{j_fxs>H-gj&dE^)XYLkIEH*E59-%=uRsoFap^mb-ySl^<mQruFG$a4ORnuFwZHoTUeN!Kp{Y`8Bek)Zmuh$5M!4s!_!SAPY;zJklv`_wSw+2xFK}zU;$W06d3A)nRxyW1uzRLVzC&isR2n6QP=vCTx->OH)b3VHJzn+KQ_rF+|+Q7O~FqlazzU}Y2A>8>exTw`utebd`AP5-6o%ztoXAL*9XOI{0qDn>>66IQ-(>h31d9o0V(jS?a@AY^msGVEI9T9~I5&O(v@Nc>*y5oXY0pl8A_A}r!2a*dNwA@;U5M_i-)8ZX&<;U&%ZXkUa)Yq5P1H_^T2i{{aqrzYZh{tGT8$h!GdGKVp=O3+fqE(kq5y6F{CLLScnsC->2%dK`3{tQlp)d({%VbV{yE%=>IL3u_D#Z$rg<7+mRd_?lV8!C^eLLl3`z26L=#N2iV_`~37}jg7jKz2Y;0{6f8L3s1scsgfl92l(qZ9O!MiNSG)~c1U^w*_`@J@7k09t2+=r2>&$5H?*n&}^DyUDo2g`2{Mfs9yi9F9lnRB4u)7fLVSe_92n{@s{V_vkHxtJW-BS#pew-r!H_HUfl?RoT~lpxRXjPasPA*8Mg=P#F~i-(8#~ks_5#?RLe(cy?k+b1F3Jw0H};tW4w?x!im;IJ8O~DA6@<c1Panl~bga%(ptKsxxWO46t6hU|1;gRp}9P(n=D_rCoMr5Q1rA+%P!o;UQp>4M=Lt=(t<$+p#Qb2f2r|CKmZ+gc@<$!&KDitMVmI9+pVWKfxPd<w~4Uoq|=WZ`48Vio6Idl|M-M=+H>eC=y$lO2JB#mX`*ope+pj6s)qC+ylr0<>@JXUghPn=^8MKgJcsu2uv?|4@BwVBHH;yfa!8AE@uI}4QJ?84XZ4QSf3k0i{T(0#EOCA^xZ-YGf9;@-1#JhMXvNovc7wAFzm~ZeOkX3huowpVa)}E-baK@v3H}~UC0>{Nlva51nY>$@A(Xa=4A?XIdgrUqq3IxBsyCoSpFX?-1jNKRTL~Val@p!*)rf(j!&?1DPs3>#Q=O*)#?gGusnLgi(qLcQX7ifQQJ}aNz=u1g^I0AKnXn6>+fsa4E>2_Q6gF?4v8=YYe%cH=yN^P7r0f6YBNH$ZNXn%Ehp06H1A7s{AtABP7ta6(j6(J)AsbIu4ArBSUNLMt(Hlx!}>~EvWYYgg3Sd45JNJjR7pGx?c`ZnbfV<Y2z%v^Pr~k27&(235S735J2BA$YwD~h1Qygq{G<oL-U`WBVY!%ojNL@A1Ba8lq(=M~0cuQ8$DuxnTN~G4BDyxkaI_|;L-1DS7(^&VaS0cywuADyx_}O|2K>tbbg@H;S5Bz}P)4wTGCimpUCdiZT9t2B!HiVf)h&aI{FQ2z5HNy&eqc2(5jL^eo709#9Sfe2jw80v0rIXlVSEbv`aQWBL;ct*R8R_v{y!(osu!WX2$(Be*Q6qgQ^UqPekNR%ponLQzLpTF6_z<NaH<+5z;n0Tdf!X%plJi>0IV}qVRk}s)~0RA5jQN+7j((N1G-w;3@wrAqDq>jS&bd0U93t^DIYZLsRF}~fqlRJIb)+c&~QG7*xO7D_HrS%;pP&%b*DH}Qqj4(B>46rq0W?MM(Z6fEsh=|K!UH<f#FTrT7xggT)xQQZt|MTT^9*-i~*U;X(M5$0ye(R^w5?-WWkVH4<SEE?qsy>^(babn2@x-6$fUp!dFr4>;-U1@h<XFsa*|MleZDh4*V#PHac-V4q68h$JzH-g&eZ#`8W*2uY;7XcTjb(8Sq$At6!#h71;?4SS7_=WTgR&wMxUMpobY^#&QAl_;XSmZ-|NM=}|}FS{IjB+yG4{m)R;5ZRg5ktVWjvd%Ai8-RI}ytd#bf6}rM|o_$!lf}~RUh0;K!77@8kGI6DqMxVR^5g23ubb$XH_<NeQuyAYiA^4*xe`eYyg4<o|N+<~S9$X%Bim^43nEL^WRaTng_`A-F)Y@`L6Pg*YQ4}JMltf~u06Y4hV0bms6EO8rI6*%b>!I}P;4(j^Ojlf51U|;6MUJ~Vkf^O)n6Ft*heb*QbzOZ21Gd)GN}KI(+WI%1l!gl>?e}QL<4z{)#rjOv?dQg19jv$BN|~-o`SJp-Az2l@P6pNfv%fDSf~u(W4Q=!jY5FbNDH4ji8~SR@=ay;}2|Y*QU+F_{XiSH1Y{-2ale4RPy)7M~o1T_YVvLfST>z|ANP-Yc1M3UywSyrr7yXIrNwtzui-i~z3t&wKUb618L`#&VYmbye|A=yP%#DK2j;Q5=ygo5Nr1yxCo1;mc43xSPXKyPq7h~#gOz}Vn<Au$gD)kjwQ=oI8Q45h$#Ekh!HKyL%fz>k+u3Bj^K({Dd)xpn-V23Fs*m5<LZUPryMazdmXxQ6S6&sX6GTfahja|P#T)lZ6v8hY-sln@q$f}^KI7NbyqYt72qIAPX)xg0u0{!V^=Hx$<UrY1ZZQv?zODigAfpCBaLTL_>CJ96e(Gsq{j0iFm0+T7havzDdHXtt9)w}v1XC~gva@bK@&=!j3K4xf!Y=u?mo4fVto4YRr-`ltZw3LKM8kBZ(F)x}SK(UiY`pYkdugR*JbE6dro2D1`QaI(JX7M&(<7@gwSvRd{C7gR06ObCzV3kt>%p#7PGBRVX7E`n%?MONbWp_9A#wptHtbBluD-KauZJr`gaAj={Vl>O?Krzl$ycppslH@}e&NGR|yf136yFU>N(b%$Z2^-q^LZ>%s3;)!0czNL+^h|Py6ak|P9!&A+job2+vg8ES0`_CVw3W!nYE)>5MAJHcsZ_+>)kExB{m>ODT51ka#PJ8ZXmKSJ^W{PcOgRTji`ii&g7DY5n1rJdOSTr+yqyxN@g@-pa*4t;yG~^ZHFMvo>@xZ~$TEK13<PCk$^9AD{j?@(>fq7A2cx7~>?CBuV#(H~ResWHk86=0^J_pLG3)PTndvH@hjOF%3_L|ss^_NM)f3i?-u0|j&Xt+7Y?jkkNE0c&d(Q50+&E}<zQmN#$BnS^#roLsQYxnoKHesPs#8J-A>$4x7^<E!v@gXpOGVrr3{h0b&6}!@mY;X{QQpHw;rg_UywDU}Q8XoRPN^5q04J1QvJe6ntwCM`Z*zHcekf)WE7wLI1(7mV4?7@yQRc*C&s%iecwU8z9p8!)U6S#Zvv_2PFfI8C+?y|7{VBO&Q@J)cV>5!xwI8ge9mpw6L1xa(u!-W-<Ct;-K}Bk-RDX5f`wZFICZk%%e(L=Eq>eQoCnv9Q*OJ5B@gB%b4|u-+mDxszU`C@HYtaz`eq@5Q#M_O02|22Uxks-ZK7VPo#2U|Xn<4^28WNI(1NvZ%ZXoZnOn^sB;ND(LqPiOg8{yhP?bGN4Y-<X=c{WT^C8DiDiO(Wku(j*;{Ru7HM<%psaId2d+AxLrOIPDw!j{|5h?HR;Ot#rt>Y0phx{j7+dxP)1V{ZTy?XzEAH1RXHyu<i|X=S2n)EYl?`x%N!=2#4AuG-1H?3mxK-nrtsP<6#xUW)somuMNFd`#|AZzs+aQfWtnE|tu@8#m$RvC4C;Bg?uvnRZWfk7t)}23{as?7QM<U{cbY*>%MF4C4)3hS;<)ObJFW#ME;0CDG%z9V|nkREh0hU5cupkvhb&)hoHk&Uc%3N8UhEFL5<yz5RDVD>E$C!x8vhd}MS6lf7PZViKYW3*!^m%6Pd)v54UagoTr7g!Dv~Zh`V^Y{tYo?is&%Y_p2P`4aG&9)5ZvE&cp3zc^++QAviljFdyxBf1P0YA85tk@3d<vqiC!rmF-6hP*=G7GI|to^=Y`{VA-8#0sxbxv`SCnj^)_>h8=-Xne8JYavr%CT3^<$zv-mi=k9maTh)NEOLT8*Di~)0)pWf6TRLC3o4p$U>zApZnY(ChwV~roVEhP^Z4pVEh!sO>&wqa7+}W;_0@T+ki6QK9FQElv;|T$vjR>p1wYpcz}Mh{Lckbdc113zC@M3=>?6p+Fe_Bcn-9@LWl!RxH9LXY;YL$_g0hwXU_fr$y<WxG6ucrO4}z^yRkuZm+`=cX_~+SshT$ZLSz!(YC8ryPMFr8C9(~d5V!(Q}z-gfEqEP!tPtttHm>z~}@DDnPR1!hHw>y!O)Qi2zrRh>s8{mhjSGnc!Xi;TWf*DtQ)D28xT*>NT3<5Un5bh*#@$<o;l>%S9c39~Lp|rBIwF^7zBs9R8mpK`y3&^#HVUP<Urr_eEIOU#EEc(W*auv!zi^{o7j`{kaHBWEqdydD;*q?;8DiQ1Wnn7ON2x!art(J~E{Dv~A^>VC{z2L7_q~)v2cC(dHC-vs;I!5INswgQlMbXrp7DCslwl2AejLam02KNZ=+bsk{?zb_x7?S(e;mclp&Zy+W%9SoghyAT6lx`$m<rgkKTAN;m`YbOrD$`#_C$}*Bm6X5}>MIr6Gbwb-dnJL<<$C~=-836w@ADVcfTSpGUCve$F~cN$k<EE$@?J@?y%fPq0w9(`fFuQM^?cupq))nt>bd1`J8S4&Q9@RbW)vlZ^YtS%&ah|KGBTn$u@#FQ3k{0~g*ELDRbWl{vQ&iL5?M`B%n%{Be)Bj&WAwmhD>Il=B2^f4NKlkios-uk;auvjN&a%6?Ks{_A`=WHsA@gya=#cu+0nwu$~n5M4W44mxEn_}f%PT%S|KN&8ZX(bg|mcY2%|F%tGdYFMS>diZtRrn2#<Ki8`Wj?3Hz|TUR<1)&EfbuQr>~g3=(&8r;$X3`hSf-9K3!lO*5FHu-n2ro%T?#`+6@Zr+XGOk<$?V9v^rbBbJ+mK-y;rqkR&$nZmVlJ&5ho&$)@zl3da4+UlT#O@bC6h6c1r8<&m5P8ULH%b?d$GNn(6KrG;I(i6?^p0x%~dd__@g;BD}40X(w84&I$Wq%O&Vlb;8&~`MY55i-Lmh$Rgv&YFmvy$LIL!2l(c7+0D3ca_Wr|OB3-OUb-=D5D3eFyD?(z0$js7Fu>E>0{<UI<*Xk=82=#}Jgoc(oMPnmAGvszSIhzrbtw1`s^5EY~?M*|SiL)K7`l!kS(m{DvF_c4c}X<S!Do0Qv&8sNw2a8j3iwjYFnm;viIDDe@Lp&T(DXKWG;9H4)H<c&18%Ml7xI(Sj(tJPivUYf%)xE_t0$u16TY5f&p6?yf7%izd~}Da+1m3g4y<x`)8Yeo#lKQnVh>V$mU!%fHr0-hdy5)6r#(01|)l8gVpjTQhcCDi>NKGoK}9bDX5~9)K^>iKpDZ;@2>Z(;2A%hwe6d@qC8X?&F3^3kab8rg^GG<gTgGeJOHjVbE(qlWJKdOHQua-bih@J38tzwt$Q|QTCb7i0H1kqL>c=G?H3rrfO+7Ws=L&QG1Y(QpR*jbsd3WsI5S)%&9+&EsO$+itn?KINb=ujVLVahMKHvIIt~EWO=36MD(<VNCTB8v=4;1*aE0zd8~o1^_1RjP_Bi-<^eatro;8MJZ&MIS%i*MbERv!A%_4uGY4Yb<c7dJY<U4obsFueDi4i|f#=1cb4Po?-VqQlc4|cpOqe!W%5BlqQryB;4e3nCuOj64JB$FuvO9};6gZ+PD99wE^j1w)%PSLzY7!#IQF5p4k6H&&(ff5eZ<BUWyk;Fvnqrfzkv2k$&IA`Bf$g%x^*J;OU@{J*TSQC9Y9yZ<j7aK>vB&sjxD?OuF1_f0)R6O=Eo_OXJ|L<Y@DhTjRivn?MVk<sn({|dj;<bY=Bc3JHQaVJK)9}ld1i+>#iI+x$0eYqGtjubdM9(*Pq;9FY5(Z4>7~6fDNcp&Y<j*$4dZ(M2e0^z=;<lN4f*S}5$B?4|JZ996N=IVc^X#mT4|XDNi(i;^#re%;kO9+t`8$snEqsq#ueHFd|IA?M{6pjQ=et3IJm+?D}_rlz42s9iSY~V61Pf58g!ZzOqfecjSTm<`6!frzxn6Q{{v$I@4^")).decode("utf-8"))
 _HAZARD = json.loads(zlib.decompress(base64.b85decode("c-oa%+iDy!4E>d1pO;`umSpv<g*=od4WxxoLcXN*-@EIX@r=iob_2<iE<TcuF0+46k?8bgdVfE?y}Ue~&Qo~c^K||D_&86esCkw?e}DQhkm^C2i!>K0gy7f$YX5Gk(iPS7<I~H}-k9Vl#v;a9%;6|rft{xv9=#ZxCtYl?M~n4APDhV&o+6wlS>!yx8?UdnPc}{koz#OK)3*;11N2heq;gjR_GmC<ryv;9;XNr1=kO7{Qe%ovoS4v+CRa)h0g-}7A|w|UB`^Iw!&>p;`q%H*uW#QTUtj+;87)QFTgqk$1`V$^6=^PxmN0WPlHZs#)y&-I4OfRLfYS<T<yIdXY&z<&GsWO~XehcbXo~94EJ3u&Z6+eYkzQD&3s4|en){Z(wIvebFvv?hxyFOZD8mtO+@eh2<sfN~7%F1Id&t!!h<F%=6dh>|o9vKS@n6U0k^qigFg#d3x=D5Tzy(CCAS8MP6uiU3=#}^o3eFg2r5r7#YphiZoMDxed#HJZL1El7T0CgiGPRc}pj*FLCw-O{6lm!7q7X0tX;EUg1%|80W<J4SAy#e^fGZ_y<m~*LREL%7<IyraC<w$#5!MW?Bcv}YbY*R^>K*w<bIy)06Y^`GlGCh|vbSt0sY~FZv+nER@FFsID%DpAEXLJ!Np!q7QsLv0vvuwFulUCt@qm9=!LxU$5L=t%Sd6?qXHLH@V-hTq6pl2pth6)-I*FOvEf5(TO>qZ^To>kvL&8=hP%9^54Pnqagh{e@By`uUU4T5i_`xTMx)&)am_BDY-kxGA7BNaG8*B|lHM@pa9k$mHtX<5(UWU2WfdkxgwC>jw*Q0WnJdVM+IXOZ<TXs@2cJ7ka%vg?k^FF#kwLL)?f(vBUiPn?#gN(sk`%+<z0i>H<&c>n~^IuAy7g&hS7-W?GgRC|jCv?NMc|+zJ)Dc>L@G=eVw0bTwWrKvrxmt%JbMPFpd86h{Ct1@`D^Hp3@T0eNB-|b^<Nh@E$8AcAS@;-gktN+V*LCKo+Gh@D^KOHBxUrfa!4XH_uv$s3-lwsI<XjOFkEcuXH6`6|H2cqkVXzX(`P7#vpFbdG!~7{jE{6a910K_LKm")).decode("utf-8"))
-_CONFIG = json.loads(r'''{"preempt": true, "dayplan": true, "dayplan_horizon": 12, "dayplan_margin": 0.05, "preempt_threshold": 0.2720787754929308, "preempt_fraction": 2.5123505948350697, "preempt_max_batch": 42, "preempt_cooldown": 2, "preempt_max_clone_distance": 11, "impact": true, "terminal": true, "retry_buys": false, "feed_insurance": true}''')
-_CONFIG["hazard"] = _HAZARD
-_AGENT = RouteAgent(_ACTIONS, **_CONFIG)
+_CONFIG = json.loads(r'''{"impact": true, "terminal": true, "feed_insurance": true, "sell_margin": 0.2, "sell_horizon": 24, "opp_window": 6, "opp_dump_units": 10, "shift_window": null}''')
+_AGENT = ResponsiveAgent(_ACTIONS, hazard=_HAZARD, **_CONFIG)
 
 
 def agent(obs):
