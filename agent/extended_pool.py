@@ -109,6 +109,9 @@ def _build_ours(spec):
     if t == "main":
         mod = load_module(AGENT_DIR / "main.py", "ours_main")
         return mod.agent
+    if t == "module":
+        mod = load_module(spec["path"], "ours_" + pathlib.Path(spec["path"]).stem)
+        return mod.agent
     if t == "route":
         config = dict(spec.get("config", {}))
         if config.get("preempt") and config.get("hazard") is None:
