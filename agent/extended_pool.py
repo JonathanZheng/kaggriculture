@@ -72,8 +72,36 @@ def cf_descriptors():
     return out
 
 
-def all_descriptors(include_cf=True):
-    return live_descriptors() + (cf_descriptors() if include_cf else [])
+def meta_live_descriptors(screen_path=None, min_bank=60_000):
+    """Robust current-meta tapes as LIVE opponents (RouteAgent + repairs, on
+    round seeds). Dedupes identical tapes so the copy-meta doesn't overweight."""
+    screen_file = screen_path or (AGENT_DIR / "routes" / "meta_screen.json")
+    if not screen_file.exists():
+        print("WARN: meta_screen.json missing — run screen_meta.py first")
+        return []
+    screen = {r["name"]: r for r in json.loads(screen_file.read_text())}
+    by_tape = {}
+    for e in load_all():
+        row = screen.get(e["name"])
+        if row is None or not row["robust"]:
+            continue
+        key = json.dumps(e["tape"])
+        if key not in by_tape:
+            by_tape[key] = e
+    out = []
+    for e in by_tape.values():
+        out.append({
+            "name": f"meta:{e['name']}_{e['episode_id']}",
+            "mode": "live-meta", "seed": None, "tape": e["tape"],
+            "rating": e["rating"],
+        })
+    return out
+
+
+def all_descriptors(include_cf=True, include_meta_live=True):
+    return (live_descriptors()
+            + (meta_live_descriptors() if include_meta_live else [])
+            + (cf_descriptors() if include_cf else []))
 
 
 def _build_ours(spec):
@@ -90,8 +118,10 @@ def _build_ours(spec):
 
 
 def _build_opp(desc):
-    if desc["mode"] == "live":
-        return load_module(desc["path"], "opp_" + pathlib.Path(desc["path"]).stem).agent
+    if desc["mode"] in ("live", "live-meta"):
+        if desc["mode"] == "live":
+            return load_module(desc["path"], "opp_" + pathlib.Path(desc["path"]).stem).agent
+        return RouteAgent(desc["tape"], impact=True)
     if desc["mode"] == "cf":
         return ReplayAgent(desc["tape"])
     raise ValueError(desc["mode"])
@@ -124,7 +154,7 @@ def run_pool(ours_spec, opponents, seeds_per_live=10, workers=None, ours_kwargs=
     cf: recorded seed x 2 seats."""
     tasks = []
     for desc in opponents:
-        if desc["mode"] == "live":
+        if desc["mode"] in ("live", "live-meta"):
             for seed in ROUND_SEEDS[:seeds_per_live]:
                 tasks.append((ours_spec, desc, seed, 0, ours_kwargs))
                 tasks.append((ours_spec, desc, seed, 1, ours_kwargs))
@@ -142,7 +172,7 @@ def run_pool(ours_spec, opponents, seeds_per_live=10, workers=None, ours_kwargs=
         margins = [r["margin"] for r in rows if r["margin"] != -10 ** 9]
         us_banks = [r["us"] for r in rows if r["us"]]
         errors = sum(1 for r in rows if r.get("error"))
-        mode = "live" if name.startswith("live:") else "cf"
+        mode = "live" if name.startswith(("live:", "meta:")) else "cf"
         summary.append({
             "name": name, "mode": mode, "games": len(rows), "wins": wins,
             "losses": len(rows) - wins, "win_rate": wins / len(rows),
@@ -152,7 +182,6 @@ def run_pool(ours_spec, opponents, seeds_per_live=10, workers=None, ours_kwargs=
         })
     summary.sort(key=lambda r: (r["mode"] != "live", r["name"]))
     return summary, results
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -174,9 +203,9 @@ def main():
     ours_spec.setdefault("config", {})
 
     opponents = all_descriptors(include_cf=not args.no_cf)
-    live_n = sum(1 for d in opponents if d["mode"] == "live")
+    live_n = sum(1 for d in opponents if d["mode"] in ("live", "live-meta"))
     cf_n = len(opponents) - live_n
-    print(f"pool: {live_n} live (notebook) + {cf_n} cf (meta tapes) opponents | "
+    print(f"pool: {live_n} live (notebook + meta) + {cf_n} cf (meta tapes) opponents | "
           f"workers {args.workers}")
     print("ours spec:", json.dumps(ours_spec)[:120])
 
