@@ -282,22 +282,20 @@ SHOPS = {
     "FARMERS_MARKET": ["WHEAT", "CARROT", "TOMATO", "STRAWBERRY"],
 }
 TOWN_CENTER_PRODUCTS = [p for p in MARKET_PARAMS if p != "FERTILIZER"]
-CENTER_DEMAND_SCHEDULE = [(20, 4), (10, 2), (0, 1)]  # (day_threshold, multiplier)
 TURNS_PER_DAY = 24
 SHOP_INTERVAL = 4
-CENTER_INTERVAL = 12
+CENTER_INTERVAL = 24  # 1.32.6: town center consumes 1/item every 24 steps (was 12)
 
 
 def _town_consumption_per_step(obs, step, horizon):
     """Expected town inventory consumption per item over steps (step, step+horizon).
-    Shops consume every SHOP_INTERVAL, town center every CENTER_INTERVAL;
-    center multiplier depends on the day."""
+    Shops consume every SHOP_INTERVAL, town center 1/item every CENTER_INTERVAL
+    (1.32.6 — no day-scaled multiplier). unlocked_shops may list a shop more
+    than once (drawn with replacement); each instance consumes independently."""
     town = _get(obs, "town", {}) or {}
     shops = list(_get(town, "unlocked_shops", []) or [])
-    day0 = step // TURNS_PER_DAY
     per_item = {}
     for s in range(1, horizon + 1):
-        day = (step + s) // TURNS_PER_DAY
         if (step + s) % SHOP_INTERVAL == 0:
             for shop in shops:
                 products = SHOPS.get(shop, [])
@@ -305,9 +303,8 @@ def _town_consumption_per_step(obs, step, horizon):
                 for item in products:
                     per_item[item] = per_item.get(item, 0) + mult
         if (step + s) % CENTER_INTERVAL == 0:
-            mult = next(m for threshold, m in CENTER_DEMAND_SCHEDULE if day >= threshold)
             for item in TOWN_CENTER_PRODUCTS:
-                per_item[item] = per_item.get(item, 0) + mult
+                per_item[item] = per_item.get(item, 0) + 1
     return per_item
 
 

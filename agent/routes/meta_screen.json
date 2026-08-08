@@ -1,122 +1,410 @@
 [
   {
-    "name": "THUNDER",
-    "episode_id": 90389027,
-    "rating": 2704.488417587281,
-    "mean_bank_vs_pass": 20977.666666666668,
-    "robust": false,
+    "name": "BHackers",
+    "episode_id": 90877287,
+    "rating": null,
+    "mean_bank_vs_pass": 135726.0,
+    "robust": true,
     "banks": [
-      21174.0,
-      20074.0,
-      21685.0
+      143103.0,
+      116209.0,
+      147866.0
     ]
   },
   {
-    "name": "THUNDER",
-    "episode_id": 90400324,
-    "rating": 2695.85709807013,
-    "mean_bank_vs_pass": 20825.666666666668,
-    "robust": false,
+    "name": "kakuteki",
+    "episode_id": 90871431,
+    "rating": null,
+    "mean_bank_vs_pass": 133016.0,
+    "robust": true,
     "banks": [
-      21021.0,
-      19921.0,
-      21535.0
+      128691.0,
+      115527.0,
+      154830.0
     ]
   },
   {
-    "name": "Seb",
-    "episode_id": 90289073,
-    "rating": 2931.456695584605,
-    "mean_bank_vs_pass": 5392.0,
-    "robust": false,
+    "name": "kakuteki",
+    "episode_id": 90870547,
+    "rating": null,
+    "mean_bank_vs_pass": 133016.0,
+    "robust": true,
     "banks": [
-      5465.0,
-      5053.0,
-      5658.0
+      128691.0,
+      115527.0,
+      154830.0
     ]
   },
   {
-    "name": "Seb",
-    "episode_id": 90293309,
-    "rating": 2940.069894360675,
-    "mean_bank_vs_pass": 2862.3333333333335,
-    "robust": false,
+    "name": "DandanLi",
+    "episode_id": 90877087,
+    "rating": null,
+    "mean_bank_vs_pass": 133016.0,
+    "robust": true,
     "banks": [
-      4890.0,
-      658.0,
-      3039.0
+      128691.0,
+      115527.0,
+      154830.0
+    ]
+  },
+  {
+    "name": "DandanLi",
+    "episode_id": 90876254,
+    "rating": null,
+    "mean_bank_vs_pass": 133016.0,
+    "robust": true,
+    "banks": [
+      128691.0,
+      115527.0,
+      154830.0
+    ]
+  },
+  {
+    "name": "BHackers",
+    "episode_id": 90876444,
+    "rating": null,
+    "mean_bank_vs_pass": 131899.66666666666,
+    "robust": true,
+    "banks": [
+      144013.0,
+      107247.0,
+      144439.0
+    ]
+  },
+  {
+    "name": "Ueddy",
+    "episode_id": 90876349,
+    "rating": null,
+    "mean_bank_vs_pass": 129912.0,
+    "robust": true,
+    "banks": [
+      128432.0,
+      111734.0,
+      149570.0
+    ]
+  },
+  {
+    "name": "Yoganjaneyulu",
+    "episode_id": 90871405,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "Yoganjaneyulu",
+    "episode_id": 90866259,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "Yvonne",
+    "episode_id": 90873807,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "Yvonne",
+    "episode_id": 90866306,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "MohammedNomaan",
+    "episode_id": 90875496,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "MohammedNomaan",
+    "episode_id": 90867115,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "EgorTrushin",
+    "episode_id": 90872238,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "EgorTrushin",
+    "episode_id": 90871425,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "AkhilChinta",
+    "episode_id": 90877230,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "AkhilChinta",
+    "episode_id": 90876383,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "ArturoSirvent",
+    "episode_id": 90873134,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "ArturoSirvent",
+    "episode_id": 90871441,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "KnightOfFavonius",
+    "episode_id": 90875669,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "KnightOfFavonius",
+    "episode_id": 90864560,
+    "rating": null,
+    "mean_bank_vs_pass": 129879.66666666667,
+    "robust": true,
+    "banks": [
+      128402.0,
+      111700.0,
+      149537.0
+    ]
+  },
+  {
+    "name": "Jince",
+    "episode_id": 90877184,
+    "rating": null,
+    "mean_bank_vs_pass": 127638.33333333333,
+    "robust": true,
+    "banks": [
+      125891.0,
+      109799.0,
+      147225.0
+    ]
+  },
+  {
+    "name": "Jince",
+    "episode_id": 90876324,
+    "rating": null,
+    "mean_bank_vs_pass": 127638.33333333333,
+    "robust": true,
+    "banks": [
+      125891.0,
+      109799.0,
+      147225.0
+    ]
+  },
+  {
+    "name": "LeonChristians",
+    "episode_id": 90877220,
+    "rating": null,
+    "mean_bank_vs_pass": 127549.66666666667,
+    "robust": true,
+    "banks": [
+      135032.0,
+      108595.0,
+      139022.0
+    ]
+  },
+  {
+    "name": "LeonChristians",
+    "episode_id": 90870450,
+    "rating": null,
+    "mean_bank_vs_pass": 127549.66666666667,
+    "robust": true,
+    "banks": [
+      135032.0,
+      108595.0,
+      139022.0
+    ]
+  },
+  {
+    "name": "MohitRao",
+    "episode_id": 90875626,
+    "rating": null,
+    "mean_bank_vs_pass": 126990.0,
+    "robust": true,
+    "banks": [
+      125787.0,
+      108610.0,
+      146573.0
+    ]
+  },
+  {
+    "name": "MohitRao",
+    "episode_id": 90867993,
+    "rating": null,
+    "mean_bank_vs_pass": 126990.0,
+    "robust": true,
+    "banks": [
+      125787.0,
+      108610.0,
+      146573.0
+    ]
+  },
+  {
+    "name": "Ueddy",
+    "episode_id": 90877194,
+    "rating": null,
+    "mean_bank_vs_pass": 126684.33333333333,
+    "robust": true,
+    "banks": [
+      124735.0,
+      109045.0,
+      146273.0
     ]
   },
   {
     "name": "WufangHong",
-    "episode_id": 90294786,
-    "rating": 2839.215160715117,
-    "mean_bank_vs_pass": 2061.0,
-    "robust": false,
+    "episode_id": 90866214,
+    "rating": null,
+    "mean_bank_vs_pass": 124154.66666666667,
+    "robust": true,
     "banks": [
-      2101.0,
-      2032.0,
-      2050.0
+      124499.0,
+      105530.0,
+      142435.0
     ]
   },
   {
     "name": "WufangHong",
-    "episode_id": 90288997,
-    "rating": 2842.422132812099,
-    "mean_bank_vs_pass": 2061.0,
-    "robust": false,
+    "episode_id": 90863584,
+    "rating": null,
+    "mean_bank_vs_pass": 124154.66666666667,
+    "robust": true,
     "banks": [
-      2101.0,
-      2032.0,
-      2050.0
-    ]
-  },
-  {
-    "name": "Keito",
-    "episode_id": 90364571,
-    "rating": 2855.3469354915005,
-    "mean_bank_vs_pass": 1585.6666666666667,
-    "robust": false,
-    "banks": [
-      1586.0,
-      1585.0,
-      1586.0
-    ]
-  },
-  {
-    "name": "Keito",
-    "episode_id": 90355618,
-    "rating": 2789.718389305813,
-    "mean_bank_vs_pass": 1585.6666666666667,
-    "robust": false,
-    "banks": [
-      1586.0,
-      1585.0,
-      1586.0
+      124499.0,
+      105530.0,
+      142435.0
     ]
   },
   {
     "name": "sleepyai",
-    "episode_id": 90289709,
-    "rating": 2745.160509792852,
-    "mean_bank_vs_pass": 1348.0,
-    "robust": false,
+    "episode_id": 90859244,
+    "rating": null,
+    "mean_bank_vs_pass": 122603.33333333333,
+    "robust": true,
     "banks": [
-      1609.0,
-      1879.0,
-      556.0
+      123548.0,
+      104311.0,
+      139951.0
     ]
   },
   {
     "name": "sleepyai",
-    "episode_id": 90308033,
-    "rating": 2775.5126572135755,
-    "mean_bank_vs_pass": 1038.6666666666667,
+    "episode_id": 90876509,
+    "rating": null,
+    "mean_bank_vs_pass": 108576.0,
+    "robust": true,
+    "banks": [
+      92356.0,
+      107074.0,
+      126298.0
+    ]
+  },
+  {
+    "name": "Seb",
+    "episode_id": 90873120,
+    "rating": null,
+    "mean_bank_vs_pass": 6953.333333333333,
     "robust": false,
     "banks": [
-      1668.0,
-      892.0,
-      556.0
+      5911.0,
+      7532.0,
+      7417.0
+    ]
+  },
+  {
+    "name": "Seb",
+    "episode_id": 90866071,
+    "rating": null,
+    "mean_bank_vs_pass": 6606.0,
+    "robust": false,
+    "banks": [
+      6536.0,
+      6622.0,
+      6660.0
     ]
   }
 ]

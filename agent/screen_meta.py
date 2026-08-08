@@ -22,7 +22,8 @@ def main():
     OUT.write_text(json.dumps(result, indent=2))
     for r in result:
         flag = "ROBUST" if r["robust"] else "fragile"
-        print(f"{flag:8s} {r['name']:12s} ep{r['episode_id']} rating={r['rating']:.0f} "
+        rating = r["rating"] if r["rating"] is not None else 0
+        print(f"{flag:8s} {r['name']:12s} ep{r['episode_id']} rating={rating:.0f} "
               f"mean_vs_pass={r['mean_bank_vs_pass']:8.0f} banks={r['banks']}")
     n = sum(1 for r in result if r["robust"])
     print(f"\n{n}/{len(result)} robust -> live pool; fragile tapes stay counterfactual-only")
