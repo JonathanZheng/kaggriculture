@@ -1,0 +1,141 @@
+"""Enumerate the work available this turn and hand it to the units.
+
+Assignment is recomputed from scratch every turn and holds no state, so there
+are no stale targets to go wrong. Units are matched to jobs greedily by value
+over travel distance.
+"""
+from collections import namedtuple
+
+from .constants import ANIMALS, MARKET_I0, SHED_CAPACITY
+from .economy import market_price
+
+Job = namedtuple("Job", "value pos action units")
+
+FERTILIZER_WORTH_COLLECTING = 10
+WHEAT_CARRY = 4
+
+
+def _carriers(world, item):
+    """Indices of units holding `item`. FEED and PLACE act on unit inventory."""
+    return frozenset(i for i, inv in enumerate(world.unit_inventories)
+                     if inv.get(item, 0) > 0)
+
+
+def build_jobs(world, planner):
+    jobs = []
+    wheat_carriers = _carriers(world, "WHEAT")
+    fert_carriers = _carriers(world, "FERTILIZER")
+    unfed = [a for a in world.animals if not a["fed_today"]]
+
+    for a in world.animals:
+        if not a["fed_today"] and wheat_carriers:
+            jobs.append(Job(100.0, a["pos"], ["FEED"], wheat_carriers))
+        if a["fed_today"] and not a["cared_today"]:
+            jobs.append(Job(90.0, a["pos"], ["CARE"], None))
+        if a["yield_units"] > 0:
+            jobs.append(Job(80.0 + 6.0 * a["yield_units"], a["pos"],
+                            ["HARVEST"], None))
+        if a["fertilizer_available"]:
+            price = market_price("FERTILIZER",
+                                 world.market_inv.get("FERTILIZER", MARKET_I0))
+            if price > FERTILIZER_WORTH_COLLECTING:
+                jobs.append(Job(40.0, a["pos"], ["COLLECT_FERTILIZER"], None))
+
+    # One pickup job per unfed animal, so enough carriers get loaded.
+    if unfed and world.shed.get("WHEAT", 0) > 0:
+        empty_handed = frozenset(i for i in range(len(world.unit_positions))
+                                 if i not in wheat_carriers)
+        if empty_handed:
+            for pos in world.shed_access:
+                jobs.append(Job(95.0, pos, ["PICKUP", "WHEAT", WHEAT_CARRY],
+                                empty_handed))
+
+    for p in world.plants:
+        if not p["watered_today"]:
+            jobs.append(Job(70.0 if p["in_water_window"] else 25.0,
+                            p["pos"], ["WATER"], None))
+        if p["harvestable"]:
+            jobs.append(Job(60.0 + 4.0 * p["yield_units"], p["pos"],
+                            ["HARVEST"], None))
+        if (fert_carriers and p["in_water_window"]
+                and p["fertilized_until_day"] < world.day):
+            jobs.append(Job(50.0, p["pos"], ["FERTILIZE"], fert_carriers))
+
+    structure = planner.wanted_structure()
+    crop = planner.best_crop()
+    plantable = crop if crop and world.seeds.get(crop, 0) > 0 else None
+    for pos in world.empty_tiles:
+        if structure:
+            jobs.append(Job(85.0, pos, ["BUILD_COOP" if structure == "COOP"
+                                        else "BUILD_PASTURE"], None))
+            structure = None                  # one structure at a time
+        elif plantable:
+            jobs.append(Job(55.0, pos, ["PLANT", plantable], None))
+
+    for pos in world.weeds:
+        jobs.append(Job(20.0, pos, ["DIG"], None))
+
+    # A bought animal lands in the shed. Someone has to carry it to a structure
+    # or it sits there for the rest of the season.
+    for pos, kind in world.empty_structures:
+        for animal, data in ANIMALS.items():
+            if data["structure"] != kind:
+                continue
+            holders = _carriers(world, animal)
+            if holders:
+                jobs.append(Job(98.0, pos, ["PLACE", animal, 1], holders))
+            elif world.shed.get(animal, 0) > 0:
+                free = frozenset(i for i in range(len(world.unit_positions))
+                                 if i not in wheat_carriers)
+                if free:
+                    for shed_pos in world.shed_access:
+                        jobs.append(Job(97.0, shed_pos,
+                                        ["PICKUP", animal, 1], free))
+
+    # Produce reaches the shed at end of day anyway; running it in early is
+    # only worth doing so it can be sold today.
+    if world.shed_count < SHED_CAPACITY:
+        for idx, inv in enumerate(world.unit_inventories):
+            if idx >= len(world.unit_positions):
+                break
+            for item, qty in inv.items():
+                if item == "WHEAT" or qty <= 0 or item in ANIMALS:
+                    continue
+                for pos in world.shed_access:
+                    jobs.append(Job(30.0, pos, ["PLACE", item, qty],
+                                    frozenset([idx])))
+
+    return jobs
+
+
+def assign(world, jobs):
+    """One action list per unit, index 0 is the farmer."""
+    n_units = len(world.unit_positions)
+    actions = [None] * n_units
+    if not jobs:
+        return [["PASS"] for _ in range(n_units)]
+
+    pairs = []
+    for j_idx, job in enumerate(jobs):
+        for u_idx, pos in enumerate(world.unit_positions):
+            if job.units is not None and u_idx not in job.units:
+                continue
+            dist = world.distance(pos, job.pos)
+            pairs.append((job.value / (1.0 + dist), u_idx, j_idx))
+    pairs.sort(key=lambda t: (-t[0], t[1], t[2]))
+
+    taken_units = set()
+    taken_jobs = set()
+    for _score, u_idx, j_idx in pairs:
+        if u_idx in taken_units or j_idx in taken_jobs:
+            continue
+        taken_units.add(u_idx)
+        taken_jobs.add(j_idx)
+        job = jobs[j_idx]
+        pos = world.unit_positions[u_idx]
+        move = world.step_toward(pos, job.pos)
+        actions[u_idx] = [str(a) for a in job.action] if move is None else [move]
+        if len(taken_units) == n_units:
+            break
+
+    return [a if a else ["PASS"] for a in actions]
