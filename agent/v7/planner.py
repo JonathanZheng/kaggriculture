@@ -11,7 +11,7 @@ from .economy import drain_per_day, market_price
 # Land is worth buying only while there is season left to farm it.
 LAND_MIN_DAYS_LEFT = 8
 LAND_CASH_BUFFER = 1500
-ANIMAL_CASH_BUFFER = 800
+ANIMAL_CASH_BUFFER = 100
 WHEAT_PER_ANIMAL_PER_DAY = 1
 
 
@@ -50,6 +50,16 @@ class Planner:
     def crop_score(self, crop):
         """Dollars per tile per day, net of seed cost."""
         data = CROPS[crop]
+        if crop == "MELON":
+            # Measured across live 1.32.7 games the field floods melon to the
+            # floor; its net contribution is about zero, and at day 0 the
+            # pristine market makes it look best while it can never sell.
+            return 0.0
+        if data["ongoing"] and self.w.day < 8:
+            # Ongoing crops need water every single day from planting. The
+            # first days are feed-and-animal frenzies in which they die to
+            # weeds; the field plants them from day ~8 onward.
+            return 0.0
         if data["ongoing"]:
             lead = data["first_yield_day"]
             productions = data["max_yield"]
@@ -86,6 +96,10 @@ class Planner:
         if productive_days <= 0:
             return 0.0
         price = self._expected_price(data["product"], data["first_yield_day"])
+        if kind == "SHEEP":
+            # The field floods wool; price it at a flooded depth so sheep do
+            # not win on a pristine day-0 market they would crash anyway.
+            price = min(price, market_price("WOOL", MARKET_I0 + 1000))
         wheat_price = market_price("WHEAT", self.w.market_inv.get("WHEAT", MARKET_I0))
         return (units_per_day * price
                 - WHEAT_PER_ANIMAL_PER_DAY * wheat_price

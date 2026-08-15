@@ -39,18 +39,39 @@ def build_orders(world, planner):
     if planner.want_land():
         head.append(["BUY_LAND"])
 
-    # ---------------------------------------------------------- animals
+    # ------------------------------------------------------------ animals
     kind = planner.best_animal()
     if kind and any(s[1] == ANIMALS[kind]["structure"]
                     for s in world.empty_structures):
         head.append(["BUY_ANIMAL", kind, 1])
 
+    # ------------------------------------------------------ feed insurance
+    # Animals escape after two unfed days. Buy the wheat gap when the farm
+    # holds less than today's feed, bounded like any other purchase.
+    hungry = sum(1 for a in world.animals if not a["fed_today"])
+    if hungry:
+        held_wheat = world.shed.get("WHEAT", 0)
+        for inv in world.unit_inventories:
+            held_wheat += inv.get("WHEAT", 0)
+        if held_wheat < hungry:
+            wheat_price = market_price(
+                "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
+            want = min(hungry - held_wheat, SHED_CAPACITY - world.shed_count,
+                       int(world.money // max(1, wheat_price)))
+            if want > 0:
+                head.append(["BUY_PRODUCT", "WHEAT", want])
+
     # ------------------------------------------------------------ seeds
     crop = planner.best_crop()
-    if crop and world.seeds.get(crop, 0) < SEED_STOCK_TARGET:
+    if crop and world.seeds.get(crop, 0) < SEED_STOCK_TARGET and world.empty_tiles:
         want = SEED_STOCK_TARGET - world.seeds.get(crop, 0)
-        afford = int(world.money // CROPS[crop]["seed"])
-        want = min(want, afford, len(world.empty_tiles) + SEED_STOCK_TARGET)
+        # Never spend the money the day's hires will need, never buy more
+        # seeds than tiles that can take them right now, and never more than
+        # the hands can plant this turn.
+        afford = int(max(0, world.money - HIRE_CASH_FLOOR - 500)
+                     // CROPS[crop]["seed"])
+        want = min(want, afford, len(world.empty_tiles),
+                   len(world.unit_positions))
         if want > 0:
             head.append(["BUY_SEED", crop, want])
 
@@ -79,8 +100,9 @@ def build_orders(world, planner):
         if qty > 0:
             sells.append((walk_revenue(item, inv, qty), item, qty))
 
-    # Shed overflow is destroyed at end of day, so relieve pressure at any price.
-    if world.shed_count >= SHED_PRESSURE and not sells:
+    # Shed overflow is destroyed at end of day, so relieve pressure at any
+    # price, regardless of whether other items are selling normally.
+    if world.shed_count >= SHED_PRESSURE:
         surplus = []
         for item in PRODUCTS:
             available = world.shed.get(item, 0) - reserve.get(item, 0)
