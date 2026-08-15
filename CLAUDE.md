@@ -1,4 +1,8 @@
 # CLAUDE
+
+Follow git commit naming conventions (Eg. feat: , docs: , etc)
+For this project, we will just work in the main branch
+
 <!-- hyperresearch:start -->
 ## Research Base (hyperresearch)
 

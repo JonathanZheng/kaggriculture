@@ -16,4 +16,5 @@ __pycache__/
 # Local episode output
 replay.json
 replays/
+replay/
 logs/
