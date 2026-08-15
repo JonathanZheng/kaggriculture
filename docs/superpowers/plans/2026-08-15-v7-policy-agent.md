@@ -348,11 +348,33 @@ git commit -m "feat: 1.32.7 price function with hinge, verified against engine"
   - `hold_value(item: str, inventory: int, drain_day: int, horizon_days: float) -> int`
   - `sell_quantity(item, inventory, available, drain_day, horizon_days) -> int`
 
-**Sell rule.** `hold_value` is what one unit fetches after the town has drained
-the market for `horizon_days`. We sell while the current marginal quote is at
-least that. `horizon_days` is the single tunable of the sell policy; it starts at
-`3.0` and callers clamp it to the days remaining in the season, which collapses
-the policy into liquidation at the end of the game with no separate branch.
+**Sell rule.** Sell the scarcity the town has already dug, but never more of it
+than the town will restore over `horizon_days`. Keep `drain_day * horizon_days`
+units of depth in reserve and sell whatever depth exists above that:
+
+```
+keep     = drain_day * horizon_days
+sellable = max(0, depth(inventory) - keep)
+qty      = min(available, sellable)
+```
+
+`horizon_days` is the single tunable of the sell policy. It starts at `3.0` and
+callers clamp it to the days remaining in the season, which collapses the policy
+into liquidation at the end of the game with no separate branch.
+
+Two exceptions:
+- `horizon_days <= 0` (season over): sell everything.
+- `drain_day <= 0`: nothing consumes this item, so holding can never improve the
+  price and there is no scarcity to preserve. Sell everything. In practice this is
+  fertilizer alone, since the town center consumes every other product. The
+  quantity we want to keep back for fertilizing is withheld by the caller's
+  reserve, not by this rule.
+
+A "sell while the current quote beats the future quote" rule does NOT work, and
+was this plan's first attempt: in a draining market the future quote is always
+higher, so it sells nothing until the horizon collapses at season end. Preserving
+a depth reserve is what makes the policy trade continuously while holding the
+price near its scarcity peak.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -404,12 +426,20 @@ def test_sell_quantity_holds_a_shallow_draining_market():
                                  drain_day=19, horizon_days=3) == 0
 
 
-def test_sell_quantity_sells_into_a_deep_market():
-    """Deep carrot market: the marginal unit beats what holding would fetch."""
+def test_sell_quantity_sells_everything_into_a_deep_market():
+    """900 units of depth dwarfs the 57 the town restores, so all 200 go."""
     inv = c.MARKET_I0 - 900
     q = economy.sell_quantity("CARROT", inv, available=200,
                               drain_day=19, horizon_days=3)
-    assert 0 < q < 200
+    assert q == 200
+
+
+def test_sell_quantity_keeps_back_the_depth_the_town_will_restore():
+    """Depth 100, town restores 19*3=57, so only the 43 above that are sold."""
+    inv = c.MARKET_I0 - 100
+    q = economy.sell_quantity("CARROT", inv, available=200,
+                              drain_day=19, horizon_days=3)
+    assert q == 43
 
 
 def test_sell_quantity_never_exceeds_available():
@@ -425,8 +455,8 @@ def test_sell_quantity_liquidates_at_zero_horizon():
                                  drain_day=19, horizon_days=0) == 40
 
 
-def test_sell_quantity_with_no_drain_sells_while_above_floor():
-    """Fertilizer has no town demand, so holding never improves the price."""
+def test_sell_quantity_with_no_drain_sells_everything():
+    """Fertilizer has no town demand, so depth never comes back. Take it now."""
     inv = c.MARKET_I0
     q = economy.sell_quantity("FERTILIZER", inv, available=600,
                               drain_day=0, horizon_days=3)
@@ -492,33 +522,29 @@ def hold_value(item, inventory, drain_day, horizon_days):
 
 
 def sell_quantity(item, inventory, available, drain_day, horizon_days):
-    """How many units to sell now: those whose quote beats holding them.
+    """How many units to sell now.
 
-    Walks the market up one unit at a time and stops at the first unit worth
-    less than `hold_value`. With no drain, holding never improves the price, so
-    everything above the floor sells. With `horizon_days == 0` the hold value
-    collapses to the current quote and the whole stock liquidates.
+    Sell the scarcity the town has already dug, keeping back the depth the town
+    will restore over `horizon_days` so the price stays at its peak. Selling
+    more than that erases scarcity faster than it regenerates and walks our own
+    price down.
     """
     available = max(0, int(available))
     if available == 0:
         return 0
-    floor_price = hold_value(item, inventory, drain_day, horizon_days)
-    inv = inventory
-    sold = 0
-    while sold < available:
-        price = market_price(item, inv)
-        if price < floor_price:
-            break
-        sold += 1
-        if price > PRICE_FLOOR:
-            inv += 1
-    return sold
+    if horizon_days <= 0:
+        return available            # season over, holding is worth nothing
+    if drain_day <= 0:
+        return available            # nothing consumes it, so depth never returns
+    keep = drain_day * horizon_days
+    sellable = max(0, depth(inventory) - keep)
+    return int(min(available, sellable))
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
 
 Run: `python3 -m pytest tests/test_v7_economy.py -v`
-Expected: 24 passed
+Expected: 26 passed
 
 - [ ] **Step 5: Commit**
 
