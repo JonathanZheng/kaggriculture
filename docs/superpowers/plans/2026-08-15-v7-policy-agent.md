@@ -1530,6 +1530,12 @@ def test_does_not_hire_mid_day():
     assert ["HIRE"] not in o
 
 
+def test_hiring_leaves_order_slots_for_trading():
+    """12 HIRE orders in one turn would eat the whole 10-order cap."""
+    o = orders_for(hour=0, money=50000, hires_today=0)
+    assert sum(1 for x in o if x == ["HIRE"]) <= 6
+
+
 def test_does_not_hire_without_money():
     o = orders_for(hour=0, money=20, hires_today=0)
     assert ["HIRE"] not in o
@@ -1623,6 +1629,8 @@ from .constants import (ANIMALS, CROPS, MARKET_I0, MAX_ORDERS, PRODUCTS,
 from .economy import market_price, sell_quantity, walk_revenue
 
 TARGET_HANDS = 12
+HIRE_PER_TURN = 6          # leave order slots free for buys and sells
+HIRE_HOURS = 3             # finish hiring within the first hours of the day
 HIRE_CASH_FLOOR = 400
 HOLD_HORIZON_DAYS = 3.0
 SHED_PRESSURE = 90
@@ -1639,10 +1647,12 @@ def build_orders(world, planner):
     horizon = min(HOLD_HORIZON_DAYS, float(world.days_remaining))
 
     # ------------------------------------------------------------ labour
-    if world.hour == 0 and world.hires_today < TARGET_HANDS:
+    # Spread hiring over the first few hours: 12 HIRE orders in one turn would
+    # eat the whole 10-order cap and crowd out every buy and sell.
+    if world.hour < HIRE_HOURS and world.hires_today < TARGET_HANDS:
         if world.money > HIRE_CASH_FLOOR:
-            for _ in range(TARGET_HANDS - world.hires_today):
-                head.append(["HIRE"])
+            want = min(HIRE_PER_TURN, TARGET_HANDS - world.hires_today)
+            head.extend([["HIRE"]] * want)
 
     # ------------------------------------------------------------- land
     if planner.want_land():
@@ -1718,7 +1728,7 @@ def build_orders(world, planner):
 - [ ] **Step 4: Run test to verify it passes**
 
 Run: `python3 -m pytest tests/test_v7_market.py -v`
-Expected: 13 passed
+Expected: 14 passed
 
 - [ ] **Step 5: Commit**
 
