@@ -1,9 +1,15 @@
 # HANDOFF — Kaggriculture Agent Build (2026-08-15)
 
-**Date:** 2026-08-15 (sixth session: root cause of the ladder collapse found, engine
-rebalance exploited, v7 policy agent under construction)
-**Status:** v7 build in progress on branch `v7-policy-agent`. Tasks 1 to 3 of 10
-complete and reviewed. Resume at §7.
+**Date:** 2026-08-15 (seventh session: replicated the #1 player's measured 1.32.7
+strategy in v7 — verified against fresh replays — and diagnosed the v7-vs-v6 gap)
+**Status:** v7 on branch `v7-policy-agent`. Strategy replication verified item by item
+against kawashigi ep 93263506 (fresh 1.32.7): 6 cows / 8 sheep bought in parallel,
+12 melons day 0 dumped day 10-11, late carrots, 40-tile strawberry wave, constant
+wheat drip-buys + surplus sells, fertilizer collect + dump, wool hold. Mean ~60k vs
+pass (was ~58k); v7 vs v6 0-20 (scheduler throughput ~42% of the field's: WATER 222-500
+vs 892, HARVEST 115-218 vs 387, plants die of thirst in the planting frenzy). v6 kept
+shipped on main. Next: scheduler efficiency (persistent job ownership) or the hybrid
+tape+market route. Resume at §7.
 
 ---
 
