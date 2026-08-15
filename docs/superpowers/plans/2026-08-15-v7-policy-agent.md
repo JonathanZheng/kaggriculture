@@ -18,6 +18,7 @@
 - Shed capacity is **100** non-seed items; end-of-day overflow is **discarded**.
 - `FEED` consumes wheat from the **acting unit's own inventory**, not the shed.
 - `SELL` draws only from the **shed**.
+- Commit messages use a bare conventional-commit type with **no scope**: `feat: ...`, `fix: ...`, `docs: ...`. Never `feat(v7): ...`.
 - Spec: `docs/superpowers/specs/2026-08-15-v7-policy-agent-design.md`
 
 ## File Structure
@@ -195,7 +196,7 @@ Expected: 8 passed
 
 ```bash
 git add agent/v7/__init__.py agent/v7/constants.py tests/test_v7_constants.py
-git commit -m "feat(v7): engine constants for 1.32.7 with oracle test"
+git commit -m "feat: engine constants for 1.32.7 with oracle test"
 ```
 
 ---
@@ -328,7 +329,7 @@ Expected: 13 passed
 
 ```bash
 git add agent/v7/economy.py tests/test_v7_economy.py
-git commit -m "feat(v7): 1.32.7 price function with hinge, verified against engine"
+git commit -m "feat: 1.32.7 price function with hinge, verified against engine"
 ```
 
 ---
@@ -523,7 +524,7 @@ Expected: 24 passed
 
 ```bash
 git add agent/v7/economy.py tests/test_v7_economy.py
-git commit -m "feat(v7): town drain rates and drain-matched sell rule"
+git commit -m "feat: town drain rates and drain-matched sell rule"
 ```
 
 ---
@@ -842,7 +843,7 @@ Expected: 12 passed
 ```bash
 touch tests/__init__.py
 git add agent/v7/world.py tests/__init__.py tests/test_v7_world.py
-git commit -m "feat(v7): observation parser with derived plant and animal views"
+git commit -m "feat: observation parser with derived plant and animal views"
 ```
 
 ---
@@ -1111,7 +1112,7 @@ Expected: 10 passed
 
 ```bash
 git add agent/v7/planner.py tests/test_v7_planner.py
-git commit -m "feat(v7): value-driven crop and animal scoring against live prices"
+git commit -m "feat: value-driven crop and animal scoring against live prices"
 ```
 
 ---
@@ -1479,7 +1480,7 @@ Expected: 19 passed
 
 ```bash
 git add agent/v7/jobs.py tests/test_v7_jobs.py
-git commit -m "feat(v7): job board and distance-weighted unit scheduler"
+git commit -m "feat: job board and distance-weighted unit scheduler"
 ```
 
 ---
@@ -1734,7 +1735,7 @@ Expected: 14 passed
 
 ```bash
 git add agent/v7/market.py tests/test_v7_market.py
-git commit -m "feat(v7): market orders with drain-matched sells and fertilizer buyback"
+git commit -m "feat: market orders with drain-matched sells and fertilizer buyback"
 ```
 
 ---
@@ -1897,7 +1898,7 @@ forever because `HOLD_HORIZON_DAYS` is too generous. Debug by printing
 
 ```bash
 git add agent/v7/policy.py tests/test_v7_game.py
-git commit -m "feat(v7): policy agent assembly, full-season game test"
+git commit -m "feat: policy agent assembly, full-season game test"
 ```
 
 ---
@@ -2129,7 +2130,7 @@ underperforming before changing anything.
 
 ```bash
 git add agent/build_v7_main.py agent/h2h_v7.py agent/main.py agent/candidate_v7.py agent/opponents/ours_v7_main.py tests/test_v7_build.py
-git commit -m "feat(v7): single-file build and head-to-head harness against v6"
+git commit -m "feat: single-file build and head-to-head harness against v6"
 ```
 
 ---
