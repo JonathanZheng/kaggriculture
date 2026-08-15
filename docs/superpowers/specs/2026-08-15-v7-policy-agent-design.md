@@ -165,14 +165,25 @@ price stays at its scarcity peak.** `drain_rate` is exact, not estimated, becaus
 Sell quantity for item `i` on a given turn:
 
 ```
-hold_value(i)  = market_price(i, I0 - depth_now - drain_rate(i) * hold_horizon)
-sell while     market_price(i, inv_now + k) >= hold_value(i)
+keep(i)      = drain_rate(i) * hold_horizon
+sellable(i)  = max(0, depth_now(i) - keep(i))
+qty(i)       = min(available(i), sellable(i))
 bounded by     shed quantity, the 10 order per turn cap, and shed pressure
 ```
 
-Selling stops as soon as the marginal unit would fetch less than what the same unit
-is worth after the town has dug the hole deeper. This replaces any fixed schedule
-and is what makes the agent responsive to price rather than to the clock.
+We sell the scarcity the town has already dug, but never more of it than the town
+will restore over `hold_horizon`. This replaces any fixed schedule and is what
+makes the agent responsive to price rather than to the clock. Two exceptions:
+when the season is over the whole stock liquidates, and when nothing consumes an
+item (fertilizer alone, since the town center consumes every other product) there
+is no scarcity to preserve and the stock sells now.
+
+**Corrected during implementation.** This section first specified "sell while
+`market_price(i, inv_now + k) >= hold_value(i)`", which is degenerate: because
+price is monotonically non-increasing in inventory and the town drain strictly
+lowers future inventory, the future quote is always at least the current one, so
+that rule sells nothing at all while any drain exists. Preserving a depth reserve
+is what makes the policy trade continuously while holding the price near its peak.
 
 `hold_horizon` is the single tunable of the sell policy, expressed in days of
 future drain. It starts at 3 and is bounded by the days remaining in the season,
