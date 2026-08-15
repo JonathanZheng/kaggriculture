@@ -98,8 +98,11 @@ def build_orders(world, planner):
     if world.animals:
         if held_wheat < need:
             want = min(need - held_wheat, FEED_BUY_MAX_PER_DAY)
-        elif wheat_price < ceiling and held_wheat < need + 30:
-            want = min((need + 30) - held_wheat, 4)
+        elif (wheat_price < ceiling and held_wheat < need + 30
+              and world.money > 600):
+            # the round trip must never starve the morning hire bank: the
+            # tape buys ~21 wheat/day, we cap the cheap-branch at 2/turn
+            want = min((need + 30) - held_wheat, 2)
     want = max(0, min(want, SHED_CAPACITY - world.shed_count,
                       int(max(0, world.money - 400)
                           // max(1, wheat_price))))
@@ -122,12 +125,14 @@ def build_orders(world, planner):
     reserve_map = {"WHEAT": reserve}
     if fert_price <= FERTILIZER_BUY_BELOW:
         reserve_map["FERTILIZER"] = FERT_STOCK_TARGET
-    # drain-matched holds for demand-backed lines
-    if wool_holds(world.shops):
-        reserve_map["WOOL"] = int(drain.get("WOOL", 0) * horizon)
-    if milk_holds(world.shops):
-        reserve_map["MILK"] = int(drain.get("MILK", 0) * horizon)
-    reserve_map["STRAWBERRY"] = int(drain.get("STRAWBERRY", 0) * horizon)
+    # The drip lines sell everything from their start days: the tape's
+    # cadence already sells into the drain (prices hold when demand is
+    # strong). A large drain reserve here only blocks the sells and the
+    # shed-cap overflow discards the produce. The hinge items keep their
+    # drain-matched holds below.
+    reserve_map["WOOL"] = 0
+    reserve_map["MILK"] = 0
+    reserve_map["STRAWBERRY"] = 0
 
     for item in PRODUCTS:
         available = world.shed.get(item, 0) - reserve_map.get(item, 0)

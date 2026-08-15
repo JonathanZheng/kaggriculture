@@ -46,7 +46,7 @@ class PatchScheduler:
             if inv.get("FERTILIZER", 0) > 0)
         for a in world.animals:
             if not a["fed_today"] and wheat_carriers:
-                jobs.append((110.0, a["pos"], ["FEED"], wheat_carriers))
+                jobs.append((120.0, a["pos"], ["FEED"], wheat_carriers))
             if a["yield_units"] > 0:
                 jobs.append((105.0, a["pos"], ["HARVEST"], None))
             if a["fed_today"] and not a["cared_today"]:
