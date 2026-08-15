@@ -312,11 +312,28 @@ class AdaptiveTapeAgent:
         try:
             w = World(obs)
             step = self.step - 1
-            act = self._weed_repair(w, dict(act))
+            # Every layer is fail-safe: a layer failure must return the
+            # action UNCHANGED, never fall back to PASS (the platform's obs
+            # shape differs subtly from the local runner's in ways we cannot
+            # reproduce locally - a broken layer silently costs the game).
+            act = dict(act)
+            try:
+                act = self._weed_repair(w, dict(act))
+            except Exception:
+                pass
             state = self._lead(obs, step)
-            act = self._settle_advanced_sale(act, state, step)
-            act = self._apply_premium_lead(act, obs, state, step)
-            act = self._final_cash_sweep(w, act, step)
+            try:
+                act = self._settle_advanced_sale(act, state, step)
+            except Exception:
+                pass
+            try:
+                act = self._apply_premium_lead(act, obs, state, step)
+            except Exception:
+                pass
+            try:
+                act = self._final_cash_sweep(w, act, step)
+            except Exception:
+                pass
             n_hands = max(0, len(w.unit_positions) - 1)
             hands = list(act.get("hands") or [])[:n_hands]
             while len(hands) < n_hands:
