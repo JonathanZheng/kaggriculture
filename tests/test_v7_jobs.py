@@ -70,11 +70,12 @@ def test_weed_produces_a_dig_job():
 
 
 def test_plant_job_appears_only_when_a_seed_is_held():
-    """Only carrot seeds are held, so only carrot is plantable. Melon and
-    strawberry are flooded at live-meta depth so carrot actually wins."""
+    """Only carrot seeds are held, so only carrot is plantable. The field's
+    staple crops are flooded at live-meta depth so carrot actually wins."""
     inv = {i: 10000 for i in c.PRODUCTS}
     inv["MELON"] = 10000 + 2000
     inv["STRAWBERRY"] = 10000 + 1500
+    inv["TOMATO"] = 10000 + 1500
     js, _ = jobs_for(seeds={"CARROT": 2, "WHEAT": 0, "TOMATO": 0,
                             "STRAWBERRY": 0, "MELON": 0},
                      shops=["PET_CAFE"], day=8, inventory=inv)
