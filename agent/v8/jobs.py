@@ -80,7 +80,7 @@ class PatchScheduler:
             in_production = p["age_days"] >= data.get("first_yield_day", 99)
             if (fert_carriers and in_production
                     and p["fertilized_until_day"] < world.day):
-                jobs.append((85.0, p["pos"], ["FERTILIZE"], fert_carriers))
+                jobs.append((108.0, p["pos"], ["FERTILIZE"], fert_carriers))
         # structures for the herd: the animal pool builds them
         built = 0
         for pos in world.empty_tiles:
@@ -132,16 +132,15 @@ class PatchScheduler:
         for p in world.plants:
             if not (x0 <= p["pos"][0] < x1):
                 continue
-            if not p["watered_today"]:
-                # every unwatered plant gets watered, young ones included:
-                # an unwatered plant dies on its second day, so the window
-                # rule must never exclude a plant that can still live.
+            if p["harvestable"] and p["yield_units"] > 0:
+                # bank the ready produce first: an unharvested plant stops
+                # producing, so a mature tile beats a water-delayed one
+                if best is None or 120.0 > best[0]:
+                    best = (120.0, p["pos"], ["HARVEST"])
+            elif not p["watered_today"]:
                 score = 112.0 if p["in_water_window"] else 60.0
                 if best is None or score > best[0]:
                     best = (score, p["pos"], ["WATER"])
-            elif p["harvestable"]:
-                if best is None or 105.0 > best[0]:
-                    best = (105.0, p["pos"], ["HARVEST"])
         if best is None:
             for y in range(world.size):
                 for x in range(x0, x1):
