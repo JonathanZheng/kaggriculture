@@ -13,7 +13,8 @@ from .economy import market_price, sell_quantity, walk_revenue
 from .meta import (FEED_BUY_BELOW_FRACTION, FEED_BUY_MAX_PER_DAY,
                    FERT_STOCK_TARGET, HIRE_CASH_FLOOR, HIRE_HOURS,
                    HIRE_PER_TURN, HIRE_SCHEDULE, LAND_CASH_BUFFER, LAND_DAYS,
-                   SEED_STOCK_TARGET, SELL_FERT_FROM_DAY, SELL_MILK_FROM_DAY,
+                   MELON_TILES, SEED_STOCK_TARGET, SELL_FERT_FROM_DAY,
+                   SELL_MELON_FROM_DAY, SELL_MILK_FROM_DAY,
                    SELL_STRAW_FROM_DAY, SELL_WOOL_FROM_DAY)
 
 HOLD_HORIZON_DAYS = 3.0
@@ -26,6 +27,7 @@ META_SELL_FROM = {
     "WOOL": SELL_WOOL_FROM_DAY,
     "MILK": SELL_MILK_FROM_DAY,
     "STRAWBERRY": SELL_STRAW_FROM_DAY,
+    "MELON": SELL_MELON_FROM_DAY,
 }
 
 
@@ -65,7 +67,11 @@ def build_orders(world, planner):
     # ------------------------------------------------------------ seeds
     crop = planner.best_crop()
     if crop and world.seeds.get(crop, 0) < SEED_STOCK_TARGET and world.empty_tiles:
-        want = SEED_STOCK_TARGET - world.seeds.get(crop, 0)
+        # The field buys all 12 melon seeds on day 0 so the opening tiles are
+        # melons, not wheat.
+        want_target = (MELON_TILES if crop == "MELON" and world.day < 2
+                       else SEED_STOCK_TARGET)
+        want = want_target - world.seeds.get(crop, 0)
         # Never spend the money the day's hires will need, never buy more
         # seeds than tiles that can take them right now, and never more than
         # the hands can plant this turn.
@@ -86,16 +92,21 @@ def build_orders(world, planner):
     wheat_price = market_price(
         "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
     need = len(world.animals) * 2            # a two-day buffer for the herd
-    # The field runs a big wheat round-trip: buy when feed is short OR when
-    # the price is cheap, sell the surplus, let the herd eat the rest.
-    cheap = wheat_price < MARKET_PARAMS["WHEAT"]["base"] * 1.2
-    if held_wheat < need or (cheap and held_wheat < need + 30):
-        want = min((need + 30) - held_wheat, FEED_BUY_MAX_PER_DAY,
-                   SHED_CAPACITY - world.shed_count,
-                   int(world.money // max(1, wheat_price)))
-        want = max(0, want)
-        if want > 0 and (world.animals or cheap):
-            head.append(["BUY_PRODUCT", "WHEAT", want])
+    # The field drip-buys wheat nearly every day (643 units a game), mostly
+    # early while it is cheap, and sells the harvest surplus back at the
+    # rising end-of-season price. Buy the buffer when short, and buy a little
+    # extra whenever the price is genuinely cheap.
+    want = 0
+    if world.animals:
+        if held_wheat < need:
+            want = min(need - held_wheat, FEED_BUY_MAX_PER_DAY)
+        elif (wheat_price < MARKET_PARAMS["WHEAT"]["base"] * 1.2
+              and held_wheat < need + 20):
+            want = min((need + 20) - held_wheat, 8)
+    want = max(0, min(want, SHED_CAPACITY - world.shed_count,
+                      int(world.money // max(1, wheat_price))))
+    if want > 0:
+        head.append(["BUY_PRODUCT", "WHEAT", want])
 
     # ------------------------------------------------------- fertilizer
     fert_price = market_price("FERTILIZER",

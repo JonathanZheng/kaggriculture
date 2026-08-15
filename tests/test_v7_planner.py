@@ -48,7 +48,7 @@ def test_best_crop_switches_to_strawberry_from_day_8():
 
 def test_best_crop_returns_to_wheat_after_the_strawberry_target():
     tiles = {}
-    for i in range(32):
+    for i in range(40):
         tiles[(i % 5, i // 5)] = {"kind": "PLANT", "crop": "STRAWBERRY",
                                   "planted_day": 8,
                                   "watered_today": True, "consecutive_unwatered": 0,
@@ -56,6 +56,16 @@ def test_best_crop_returns_to_wheat_after_the_strawberry_target():
                                   "fertilized_until_day": -1}
     p = planner(tiles, day=16)
     assert p.best_crop() == "WHEAT"
+
+
+def test_best_crop_is_melon_on_day_zero():
+    p = planner(day=0)
+    assert p.best_crop() == "MELON"
+
+
+def test_best_crop_is_carrot_late():
+    p = planner(day=23)
+    assert p.best_crop() == "CARROT"
 
 
 def test_no_crop_near_season_end():
@@ -67,13 +77,13 @@ def test_best_animal_is_cow_first():
     assert planner(day=2, money=5000).best_animal() == "COW"
 
 
-def test_best_animal_is_sheep_after_ten_cows():
-    p = planner(tiles_with(n_cows=10), day=8, money=5000)
+def test_best_animal_is_sheep_after_six_cows():
+    p = planner(tiles_with(n_cows=6), day=8, money=5000)
     assert p.best_animal() == "SHEEP"
 
 
 def test_no_animal_at_full_herd():
-    p = planner(tiles_with(n_cows=10, n_sheep=4), day=8, money=5000)
+    p = planner(tiles_with(n_cows=6, n_sheep=8), day=8, money=5000)
     assert p.best_animal() is None
 
 

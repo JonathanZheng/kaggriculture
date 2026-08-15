@@ -8,7 +8,8 @@ the agent acts on are the meta targets.
 """
 from .constants import ANIMALS, CROPS, LAND_COSTS, MARKET_I0
 from .economy import drain_per_day, market_price
-from .meta import (STRAWBERRY_FROM_DAY, TARGET_COWS, TARGET_SHEEP,
+from .meta import (CARROT_FROM_DAY, MELON_TILES, STRAWBERRY_FROM_DAY,
+                   TARGET_CARROT_TILES, TARGET_COWS, TARGET_SHEEP,
                    TARGET_STRAWBERRY_TILES, WHEAT_RESERVE_FACTOR)
 
 # Land is worth buying only while there is season left to farm it.
@@ -78,15 +79,23 @@ class Planner:
         return (units * price - data["seed"]) / float(cycle)
 
     def best_crop(self):
-        """The meta mix: wheat early, strawberries from day 8 to the target
-        tile count, wheat fills the rest for the herd."""
-        if self.w.day < STRAWBERRY_FROM_DAY:
-            crop = "WHEAT"
+        """The measured #1-player mix: 12 melons day 0, strawberries from
+        day 8 to the target tile count, wheat fills every free tile, a few
+        carrots late to catch the hinge's rising price."""
+        melons = sum(1 for p in self.w.plants if p["crop"] == "MELON")
+        if self.w.day < 2 and melons < MELON_TILES:
+            crop = "MELON"
         else:
-            strawberries = sum(1 for p in self.w.plants
-                               if p["crop"] == "STRAWBERRY")
-            crop = ("STRAWBERRY" if strawberries < TARGET_STRAWBERRY_TILES
-                    else "WHEAT")
+            carrots = sum(1 for p in self.w.plants if p["crop"] == "CARROT")
+            if self.w.day >= CARROT_FROM_DAY and carrots < TARGET_CARROT_TILES:
+                crop = "CARROT"
+            elif self.w.day >= STRAWBERRY_FROM_DAY:
+                strawberries = sum(1 for p in self.w.plants
+                                   if p["crop"] == "STRAWBERRY")
+                crop = ("STRAWBERRY" if strawberries < TARGET_STRAWBERRY_TILES
+                        else "WHEAT")
+            else:
+                crop = "WHEAT"
         if CROPS[crop]["seed"] > self.w.money:
             return None
         if self.w.days_remaining < CROPS[crop]["first_yield_day"]:
@@ -117,18 +126,19 @@ class Planner:
                 - data["cost"] / float(productive_days))
 
     def best_animal(self):
-        """The meta herd: cows to 10 first, then sheep to 4, then nothing."""
+        """The measured #1-player herd, bought in parallel like the field
+        (2 cows and 2 sheep in the first days, alternating pairs, all 14
+        placed by ~day 10): 6 cows + 8 sheep."""
         if self.w.days_remaining < 3:
             return None        # nothing pays back this late
         cows = sum(1 for a in self.w.animals if a["animal"] == "COW")
-        if cows < TARGET_COWS:
+        sheep = sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
+        if cows < TARGET_COWS and (sheep >= TARGET_SHEEP or cows <= sheep):
             kind = "COW"
+        elif sheep < TARGET_SHEEP:
+            kind = "SHEEP"
         else:
-            sheep = sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
-            if sheep < TARGET_SHEEP:
-                kind = "SHEEP"
-            else:
-                return None
+            return None
         if ANIMALS[kind]["cost"] + ANIMAL_CASH_BUFFER > self.w.money:
             return None
         return kind

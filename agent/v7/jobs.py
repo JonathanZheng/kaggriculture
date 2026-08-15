@@ -42,29 +42,37 @@ def build_jobs(world, planner):
                 jobs.append(Job(96.0, a["pos"], ["COLLECT_FERTILIZER"], None))
 
     # One pickup job per unfed animal, so enough carriers get loaded.
+    # Capped: a pickup job at distance 0 outranks a water job at distance 5
+    # in the greedy assignment, and a permanent pickup pool starves watering.
     if unfed and world.shed.get("WHEAT", 0) > 0:
         empty_handed = frozenset(i for i in range(len(world.unit_positions))
                                  if i not in wheat_carriers)
         if empty_handed:
-            for pos in world.shed_access:
-                jobs.append(Job(95.0, pos, ["PICKUP", "WHEAT", WHEAT_CARRY],
+            for _ in range(min(2, len(unfed))):
+                jobs.append(Job(95.0, world.shed_access[0], ["PICKUP", "WHEAT", WHEAT_CARRY],
                                 empty_handed))
 
     for p in world.plants:
         if not p["watered_today"]:
-            jobs.append(Job(98.0 if p["in_water_window"] else 25.0,
+            # Watering is the field's top chore (892 waters a game vs 314
+            # feeds): a plant skipped for two days dies, and dead plants
+            # starve every downstream line.
+            jobs.append(Job(102.0 if p["in_water_window"] else 25.0,
                             p["pos"], ["WATER"], None))
         if p["harvestable"]:
             jobs.append(Job(60.0 + 4.0 * p["yield_units"], p["pos"],
                             ["HARVEST"], None))
         if (fert_carriers and p["in_water_window"]
                 and p["fertilized_until_day"] < world.day):
-            jobs.append(Job(50.0, p["pos"], ["FERTILIZE"], fert_carriers))
+            # The field fertilizes every strawberry: fertilized+watered
+            # yields 2 per production instead of 1, doubling the line.
+            jobs.append(Job(93.0, p["pos"], ["FERTILIZE"], fert_carriers))
 
     structure = planner.wanted_structure()
     crop = planner.best_crop()
     plantable = crop if crop and world.seeds.get(crop, 0) > 0 else None
     built = 0
+    planted = 0
     for pos in world.empty_tiles:
         if structure:
             jobs.append(Job(94.0, pos, ["BUILD_COOP" if structure == "COOP"
@@ -72,8 +80,11 @@ def build_jobs(world, planner):
             built += 1
             if built >= 3:
                 structure = None              # a few per turn, not one
-        elif plantable:
-            jobs.append(Job(62.0, pos, ["PLANT", plantable], None))
+        elif plantable and planted < 8:
+            # Plant at the field's rate (~6-8 tiles a day): a planting burst
+            # outruns the watering capacity and the young plants die.
+            jobs.append(Job(84.0, pos, ["PLANT", plantable], None))
+            planted += 1
 
     for pos in world.weeds:
         jobs.append(Job(20.0, pos, ["DIG"], None))

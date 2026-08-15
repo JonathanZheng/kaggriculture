@@ -371,9 +371,12 @@ HIRE_PER_TURN = 6          # leave order slots free for buys and sells
 HIRE_HOURS = 3
 HIRE_CASH_FLOOR = 400
 
-# Herd targets, in buy order.
-TARGET_COWS = 10
-TARGET_SHEEP = 4
+# Herd targets, in buy order. Measured from the #1 player's own 1.32.7 game
+# (kawashigi ep 93263506): 6 cows + 8 sheep. Wool holds ~170-225 all season
+# (the field does not flood it) while milk collapses to the floor by day 16,
+# so the sheep-heavy herd is the stronger 1.32.7 play.
+TARGET_COWS = 6
+TARGET_SHEEP = 8
 
 # The two land purchases (costs 1000 and 2000).
 LAND_DAYS = (6, 10)
@@ -384,17 +387,23 @@ SELL_FERT_FROM_DAY = 1     # collected from animals; no town demand
 SELL_WOOL_FROM_DAY = 7
 SELL_MILK_FROM_DAY = 9
 SELL_STRAW_FROM_DAY = 16
-FERT_STOCK_TARGET = 20     # kept back for fertilizing
+SELL_MELON_FROM_DAY = 10   # melon only ever sells in its day-10-12 window
+FERT_STOCK_TARGET = 30     # kept back for fertilizing
 
 # Wheat is feed first: sell only surplus above the herd's reserve.
 WHEAT_RESERVE_FACTOR = 1.25
 FEED_BUY_BELOW_FRACTION = 0.5   # buy wheat when shed < half the reserve
-FEED_BUY_MAX_PER_DAY = 10
+FEED_BUY_MAX_PER_DAY = 12
 
-# Crop mix: wheat early (feed + opener), strawberries from day 8 to the
-# target tile count, wheat fills the rest for the herd.
+# Crop mix, measured from the #1 player's 1.32.7 game (ep 93263506): 12 melons
+# day 0 (harvest + dump day 10-12 before the price crash), wheat on every free
+# tile all season (111 plantings), strawberries from day 8 to ~40 tiles, a few
+# carrots planted late (day ~22+) to catch the hinge's rising price.
+MELON_TILES = 12
 STRAWBERRY_FROM_DAY = 6
-TARGET_STRAWBERRY_TILES = 32
+TARGET_STRAWBERRY_TILES = 40
+CARROT_FROM_DAY = 22
+TARGET_CARROT_TILES = 8
 
 SEED_STOCK_TARGET = 6
 
@@ -477,15 +486,23 @@ class Planner:
         return (units * price - data["seed"]) / float(cycle)
 
     def best_crop(self):
-        """The meta mix: wheat early, strawberries from day 8 to the target
-        tile count, wheat fills the rest for the herd."""
-        if self.w.day < STRAWBERRY_FROM_DAY:
-            crop = "WHEAT"
+        """The measured #1-player mix: 12 melons day 0, strawberries from
+        day 8 to the target tile count, wheat fills every free tile, a few
+        carrots late to catch the hinge's rising price."""
+        melons = sum(1 for p in self.w.plants if p["crop"] == "MELON")
+        if self.w.day < 2 and melons < MELON_TILES:
+            crop = "MELON"
         else:
-            strawberries = sum(1 for p in self.w.plants
-                               if p["crop"] == "STRAWBERRY")
-            crop = ("STRAWBERRY" if strawberries < TARGET_STRAWBERRY_TILES
-                    else "WHEAT")
+            carrots = sum(1 for p in self.w.plants if p["crop"] == "CARROT")
+            if self.w.day >= CARROT_FROM_DAY and carrots < TARGET_CARROT_TILES:
+                crop = "CARROT"
+            elif self.w.day >= STRAWBERRY_FROM_DAY:
+                strawberries = sum(1 for p in self.w.plants
+                                   if p["crop"] == "STRAWBERRY")
+                crop = ("STRAWBERRY" if strawberries < TARGET_STRAWBERRY_TILES
+                        else "WHEAT")
+            else:
+                crop = "WHEAT"
         if CROPS[crop]["seed"] > self.w.money:
             return None
         if self.w.days_remaining < CROPS[crop]["first_yield_day"]:
@@ -516,18 +533,19 @@ class Planner:
                 - data["cost"] / float(productive_days))
 
     def best_animal(self):
-        """The meta herd: cows to 10 first, then sheep to 4, then nothing."""
+        """The measured #1-player herd, bought in parallel like the field
+        (2 cows and 2 sheep in the first days, alternating pairs, all 14
+        placed by ~day 10): 6 cows + 8 sheep."""
         if self.w.days_remaining < 3:
             return None        # nothing pays back this late
         cows = sum(1 for a in self.w.animals if a["animal"] == "COW")
-        if cows < TARGET_COWS:
+        sheep = sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
+        if cows < TARGET_COWS and (sheep >= TARGET_SHEEP or cows <= sheep):
             kind = "COW"
+        elif sheep < TARGET_SHEEP:
+            kind = "SHEEP"
         else:
-            sheep = sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
-            if sheep < TARGET_SHEEP:
-                kind = "SHEEP"
-            else:
-                return None
+            return None
         if ANIMALS[kind]["cost"] + ANIMAL_CASH_BUFFER > self.w.money:
             return None
         return kind
@@ -621,29 +639,37 @@ def build_jobs(world, planner):
                 jobs.append(Job(96.0, a["pos"], ["COLLECT_FERTILIZER"], None))
 
     # One pickup job per unfed animal, so enough carriers get loaded.
+    # Capped: a pickup job at distance 0 outranks a water job at distance 5
+    # in the greedy assignment, and a permanent pickup pool starves watering.
     if unfed and world.shed.get("WHEAT", 0) > 0:
         empty_handed = frozenset(i for i in range(len(world.unit_positions))
                                  if i not in wheat_carriers)
         if empty_handed:
-            for pos in world.shed_access:
-                jobs.append(Job(95.0, pos, ["PICKUP", "WHEAT", WHEAT_CARRY],
+            for _ in range(min(2, len(unfed))):
+                jobs.append(Job(95.0, world.shed_access[0], ["PICKUP", "WHEAT", WHEAT_CARRY],
                                 empty_handed))
 
     for p in world.plants:
         if not p["watered_today"]:
-            jobs.append(Job(98.0 if p["in_water_window"] else 25.0,
+            # Watering is the field's top chore (892 waters a game vs 314
+            # feeds): a plant skipped for two days dies, and dead plants
+            # starve every downstream line.
+            jobs.append(Job(102.0 if p["in_water_window"] else 25.0,
                             p["pos"], ["WATER"], None))
         if p["harvestable"]:
             jobs.append(Job(60.0 + 4.0 * p["yield_units"], p["pos"],
                             ["HARVEST"], None))
         if (fert_carriers and p["in_water_window"]
                 and p["fertilized_until_day"] < world.day):
-            jobs.append(Job(50.0, p["pos"], ["FERTILIZE"], fert_carriers))
+            # The field fertilizes every strawberry: fertilized+watered
+            # yields 2 per production instead of 1, doubling the line.
+            jobs.append(Job(93.0, p["pos"], ["FERTILIZE"], fert_carriers))
 
     structure = planner.wanted_structure()
     crop = planner.best_crop()
     plantable = crop if crop and world.seeds.get(crop, 0) > 0 else None
     built = 0
+    planted = 0
     for pos in world.empty_tiles:
         if structure:
             jobs.append(Job(94.0, pos, ["BUILD_COOP" if structure == "COOP"
@@ -651,8 +677,11 @@ def build_jobs(world, planner):
             built += 1
             if built >= 3:
                 structure = None              # a few per turn, not one
-        elif plantable:
-            jobs.append(Job(62.0, pos, ["PLANT", plantable], None))
+        elif plantable and planted < 8:
+            # Plant at the field's rate (~6-8 tiles a day): a planting burst
+            # outruns the watering capacity and the young plants die.
+            jobs.append(Job(84.0, pos, ["PLANT", plantable], None))
+            planted += 1
 
     for pos in world.weeds:
         jobs.append(Job(20.0, pos, ["DIG"], None))
@@ -806,6 +835,7 @@ META_SELL_FROM = {
     "WOOL": SELL_WOOL_FROM_DAY,
     "MILK": SELL_MILK_FROM_DAY,
     "STRAWBERRY": SELL_STRAW_FROM_DAY,
+    "MELON": SELL_MELON_FROM_DAY,
 }
 
 
@@ -845,7 +875,11 @@ def build_orders(world, planner):
     # ------------------------------------------------------------ seeds
     crop = planner.best_crop()
     if crop and world.seeds.get(crop, 0) < SEED_STOCK_TARGET and world.empty_tiles:
-        want = SEED_STOCK_TARGET - world.seeds.get(crop, 0)
+        # The field buys all 12 melon seeds on day 0 so the opening tiles are
+        # melons, not wheat.
+        want_target = (MELON_TILES if crop == "MELON" and world.day < 2
+                       else SEED_STOCK_TARGET)
+        want = want_target - world.seeds.get(crop, 0)
         # Never spend the money the day's hires will need, never buy more
         # seeds than tiles that can take them right now, and never more than
         # the hands can plant this turn.
@@ -866,16 +900,21 @@ def build_orders(world, planner):
     wheat_price = market_price(
         "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
     need = len(world.animals) * 2            # a two-day buffer for the herd
-    # The field runs a big wheat round-trip: buy when feed is short OR when
-    # the price is cheap, sell the surplus, let the herd eat the rest.
-    cheap = wheat_price < MARKET_PARAMS["WHEAT"]["base"] * 1.2
-    if held_wheat < need or (cheap and held_wheat < need + 30):
-        want = min((need + 30) - held_wheat, FEED_BUY_MAX_PER_DAY,
-                   SHED_CAPACITY - world.shed_count,
-                   int(world.money // max(1, wheat_price)))
-        want = max(0, want)
-        if want > 0 and (world.animals or cheap):
-            head.append(["BUY_PRODUCT", "WHEAT", want])
+    # The field drip-buys wheat nearly every day (643 units a game), mostly
+    # early while it is cheap, and sells the harvest surplus back at the
+    # rising end-of-season price. Buy the buffer when short, and buy a little
+    # extra whenever the price is genuinely cheap.
+    want = 0
+    if world.animals:
+        if held_wheat < need:
+            want = min(need - held_wheat, FEED_BUY_MAX_PER_DAY)
+        elif (wheat_price < MARKET_PARAMS["WHEAT"]["base"] * 1.2
+              and held_wheat < need + 20):
+            want = min((need + 20) - held_wheat, 8)
+    want = max(0, min(want, SHED_CAPACITY - world.shed_count,
+                      int(world.money // max(1, wheat_price))))
+    if want > 0:
+        head.append(["BUY_PRODUCT", "WHEAT", want])
 
     # ------------------------------------------------------- fertilizer
     fert_price = market_price("FERTILIZER",

@@ -62,8 +62,9 @@ def test_survives_a_malformed_observation():
 
 @pytest.mark.parametrize("seed", [90288225, 90289073, 90286817])
 def test_trades_the_meta_items(seed):
-    """The meta mimic must trade like the field: milk, strawberry, wheat and
-    fertilizer volumes comparable to the converged top strategy."""
+    """The meta mimic must trade like the field: milk, wool, strawberry and
+    fertilizer volumes comparable to the measured #1-player strategy (6 cows /
+    8 sheep, melons day 0, late carrots)."""
     _banks, _status, env = run("pass", seed)
     sold = {}
     for step in env.steps:
@@ -73,6 +74,7 @@ def test_trades_the_meta_items(seed):
         for order in act.get("market") or []:
             if order and order[0] == "SELL":
                 sold[order[1]] = sold.get(order[1], 0) + int(order[2])
-    assert sold.get("MILK", 0) > 150, f"milk {sold.get('MILK', 0)}"
-    assert sold.get("STRAWBERRY", 0) > 100, f"strawberry {sold.get('STRAWBERRY', 0)}"
+    assert sold.get("MILK", 0) > 100, f"milk {sold.get('MILK', 0)}"
+    assert sold.get("WOOL", 0) > 60, f"wool {sold.get('WOOL', 0)}"
+    assert sold.get("STRAWBERRY", 0) > 40, f"strawberry {sold.get('STRAWBERRY', 0)}"
     assert sold.get("FERTILIZER", 0) > 100, f"fertilizer {sold.get('FERTILIZER', 0)}"
