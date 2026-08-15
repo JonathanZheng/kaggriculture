@@ -1,24 +1,32 @@
 """Build the market order list for one turn.
 
-The governing rule for every sell is in economy.sell_quantity: sell only the
-units whose current quote beats what the same unit fetches after the town has
-drained the market. Fertilizer is the exception on both sides, because no shop
-and no town center consumes it.
+Follows the converged top-field meta plan (agent/v7/meta.py): hires per the
+field's schedule, the two scheduled land buys, herd purchases toward 10 cows
+/ 4 sheep, drip feed-buying, and drip sells of milk / strawberry / wool /
+fertilizer / surplus wheat from the field's start days. The drain-matched
+sell rule from economy still governs the hinge items (carrot, tomato, egg)
+if any are ever produced.
 """
 from .constants import (ANIMALS, CROPS, MARKET_I0, MAX_ORDERS, PRODUCTS,
                         SHED_CAPACITY)
 from .economy import market_price, sell_quantity, walk_revenue
+from .meta import (FEED_BUY_BELOW_FRACTION, FEED_BUY_MAX_PER_DAY,
+                   FERT_STOCK_TARGET, HIRE_CASH_FLOOR, HIRE_HOURS,
+                   HIRE_PER_TURN, HIRE_SCHEDULE, LAND_CASH_BUFFER, LAND_DAYS,
+                   SEED_STOCK_TARGET, SELL_FERT_FROM_DAY, SELL_MILK_FROM_DAY,
+                   SELL_STRAW_FROM_DAY, SELL_WOOL_FROM_DAY)
 
-TARGET_HANDS = 12
-HIRE_PER_TURN = 6          # leave order slots free for buys and sells
-HIRE_HOURS = 3             # finish hiring within the first hours of the day
-HIRE_CASH_FLOOR = 400
 HOLD_HORIZON_DAYS = 3.0
 SHED_PRESSURE = 90
 SHED_RELIEF_TARGET = 70
 FERTILIZER_BUY_BELOW = 12
-FERTILIZER_STOCK_TARGET = 20
-SEED_STOCK_TARGET = 6
+HINGE_ITEMS = ("CARROT", "TOMATO", "EGG")
+META_SELL_FROM = {
+    "FERTILIZER": SELL_FERT_FROM_DAY,
+    "WOOL": SELL_WOOL_FROM_DAY,
+    "MILK": SELL_MILK_FROM_DAY,
+    "STRAWBERRY": SELL_STRAW_FROM_DAY,
+}
 
 
 def build_orders(world, planner):
@@ -28,38 +36,31 @@ def build_orders(world, planner):
     horizon = min(HOLD_HORIZON_DAYS, float(world.days_remaining))
 
     # ------------------------------------------------------------ labour
-    # Spread hiring over the first few hours: 12 HIRE orders in one turn would
-    # eat the whole 10-order cap and crowd out every buy and sell.
-    if world.hour < HIRE_HOURS and world.hires_today < TARGET_HANDS:
-        if world.money > HIRE_CASH_FLOOR:
-            want = min(HIRE_PER_TURN, TARGET_HANDS - world.hires_today)
+    # The field's byte-identical hire schedule, capped per turn so the
+    # 10-order cap always leaves room for buys and sells.
+    if world.hour < HIRE_HOURS:
+        day_target = HIRE_SCHEDULE[min(int(world.day), len(HIRE_SCHEDULE) - 1)]
+        if world.hires_today < day_target and world.money > HIRE_CASH_FLOOR:
+            want = min(HIRE_PER_TURN, day_target - world.hires_today)
             head.extend([["HIRE"]] * want)
 
     # ------------------------------------------------------------- land
-    if planner.want_land():
-        head.append(["BUY_LAND"])
+    if int(world.day) in LAND_DAYS:
+        cost = planner.land_cost()
+        if world.money >= cost + LAND_CASH_BUFFER:
+            head.append(["BUY_LAND"])
 
-    # ------------------------------------------------------------ animals
+    # ---------------------------------------------------------- animals
     kind = planner.best_animal()
     if kind and any(s[1] == ANIMALS[kind]["structure"]
                     for s in world.empty_structures):
-        head.append(["BUY_ANIMAL", kind, 1])
-
-    # ------------------------------------------------------ feed insurance
-    # Animals escape after two unfed days. Buy the wheat gap when the farm
-    # holds less than today's feed, bounded like any other purchase.
-    hungry = sum(1 for a in world.animals if not a["fed_today"])
-    if hungry:
-        held_wheat = world.shed.get("WHEAT", 0)
-        for inv in world.unit_inventories:
-            held_wheat += inv.get("WHEAT", 0)
-        if held_wheat < hungry:
-            wheat_price = market_price(
-                "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
-            want = min(hungry - held_wheat, SHED_CAPACITY - world.shed_count,
-                       int(world.money // max(1, wheat_price)))
-            if want > 0:
-                head.append(["BUY_PRODUCT", "WHEAT", want])
+        # buy two at a time like the field, but never more than empty homes
+        homes = sum(1 for s in world.empty_structures
+                    if s[1] == ANIMALS[kind]["structure"])
+        if world.shed.get(kind, 0) == 0:
+            qty = min(2, homes, int(world.money // ANIMALS[kind]["cost"]))
+            if qty > 0:
+                head.append(["BUY_ANIMAL", kind, qty])
 
     # ------------------------------------------------------------ seeds
     crop = planner.best_crop()
@@ -75,28 +76,58 @@ def build_orders(world, planner):
         if want > 0:
             head.append(["BUY_SEED", crop, want])
 
+    # ------------------------------------------------------ feed buying
+    # The field drip-buys 189-266 wheat a game, sized to the actual herd.
+    # Only ever buy for animals that exist: a hoard bought for a future herd
+    # fills the shed and starves the farm of cash.
+    if world.animals:
+        held_wheat = world.shed.get("WHEAT", 0)
+        for inv in world.unit_inventories:
+            held_wheat += inv.get("WHEAT", 0)
+        need = len(world.animals) * 2        # a two-day buffer for the herd
+        if held_wheat < need:
+            wheat_price = market_price(
+                "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
+            want = min(need - held_wheat, FEED_BUY_MAX_PER_DAY,
+                       SHED_CAPACITY - world.shed_count,
+                       int(world.money // max(1, wheat_price)))
+            if want > 0:
+                head.append(["BUY_PRODUCT", "WHEAT", want])
+
     # ------------------------------------------------------- fertilizer
     fert_price = market_price("FERTILIZER",
                               world.market_inv.get("FERTILIZER", MARKET_I0))
     held_fert = world.shed.get("FERTILIZER", 0)
-    if fert_price <= FERTILIZER_BUY_BELOW and held_fert < FERTILIZER_STOCK_TARGET:
-        want = FERTILIZER_STOCK_TARGET - held_fert
+    if fert_price <= FERTILIZER_BUY_BELOW and held_fert < FERT_STOCK_TARGET:
+        want = FERT_STOCK_TARGET - held_fert
         room = SHED_CAPACITY - world.shed_count
         want = min(want, room, int(world.money // max(1, fert_price)))
         if want > 0:
             head.append(["BUY_PRODUCT", "FERTILIZER", want])
 
     # ------------------------------------------------------------ sells
-    reserve = {"WHEAT": planner.wheat_reserve()}
+    reserve = planner.wheat_reserve()
+    reserve_map = {"WHEAT": reserve}
     if fert_price <= FERTILIZER_BUY_BELOW:
-        reserve["FERTILIZER"] = FERTILIZER_STOCK_TARGET
+        reserve_map["FERTILIZER"] = FERT_STOCK_TARGET
 
     for item in PRODUCTS:
-        available = world.shed.get(item, 0) - reserve.get(item, 0)
+        available = world.shed.get(item, 0) - reserve_map.get(item, 0)
         if available <= 0:
             continue
         inv = world.market_inv.get(item, MARKET_I0)
-        qty = sell_quantity(item, inv, available, drain.get(item, 0), horizon)
+        if item in META_SELL_FROM and world.day >= META_SELL_FROM[item]:
+            # the field drip-sells these freely: their prices are already
+            # flooded by the meta, so holding never pays
+            qty = available
+        elif item == "WHEAT":
+            qty = available          # surplus above the feed reserve sells
+        elif item in HINGE_ITEMS:
+            # the hinge markets are the one place scarcity still pays
+            qty = sell_quantity(item, inv, available, drain.get(item, 0),
+                                horizon)
+        else:
+            continue
         if qty > 0:
             sells.append((walk_revenue(item, inv, qty), item, qty))
 
@@ -105,7 +136,7 @@ def build_orders(world, planner):
     if world.shed_count >= SHED_PRESSURE:
         surplus = []
         for item in PRODUCTS:
-            available = world.shed.get(item, 0) - reserve.get(item, 0)
+            available = world.shed.get(item, 0) - reserve_map.get(item, 0)
             if available > 0:
                 inv = world.market_inv.get(item, MARKET_I0)
                 surplus.append((market_price(item, inv), item, available))

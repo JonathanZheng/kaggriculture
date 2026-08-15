@@ -1,12 +1,15 @@
 """Value-driven allocation: what to plant, buy and build, at live prices.
 
-Nothing here is a fixed layout. Every candidate crop and animal is scored in
-dollars per tile per day against the market it will actually sell into, so a
-shop draw that makes carrot worthless reallocates those tiles with no special
-case.
+The crop and animal choices follow the converged top-field meta plan
+(agent/v7/meta.py): 10 cows / 4 sheep, wheat early, strawberries from day 8
+up to the target tile count, wheat fills the rest for feed. The free-market
+scoring methods remain available for scoring diagnostics, but the decisions
+the agent acts on are the meta targets.
 """
 from .constants import ANIMALS, CROPS, LAND_COSTS, MARKET_I0
 from .economy import drain_per_day, market_price
+from .meta import (STRAWBERRY_FROM_DAY, TARGET_COWS, TARGET_SHEEP,
+                   TARGET_STRAWBERRY_TILES, WHEAT_RESERVE_FACTOR)
 
 # Land is worth buying only while there is season left to farm it.
 LAND_MIN_DAYS_LEFT = 8
@@ -75,12 +78,20 @@ class Planner:
         return (units * price - data["seed"]) / float(cycle)
 
     def best_crop(self):
-        affordable = [k for k in CROPS if CROPS[k]["seed"] <= self.w.money]
-        scored = [(self.crop_score(k), k) for k in affordable]
-        scored = [s for s in scored if s[0] > 0]
-        if not scored:
+        """The meta mix: wheat early, strawberries from day 8 to the target
+        tile count, wheat fills the rest for the herd."""
+        if self.w.day < STRAWBERRY_FROM_DAY:
+            crop = "WHEAT"
+        else:
+            strawberries = sum(1 for p in self.w.plants
+                               if p["crop"] == "STRAWBERRY")
+            crop = ("STRAWBERRY" if strawberries < TARGET_STRAWBERRY_TILES
+                    else "WHEAT")
+        if CROPS[crop]["seed"] > self.w.money:
             return None
-        return max(scored)[1]
+        if self.w.days_remaining < CROPS[crop]["first_yield_day"]:
+            return None        # cannot mature before the season ends
+        return crop
 
     # --------------------------------------------------------------- animals
 
@@ -106,13 +117,21 @@ class Planner:
                 - data["cost"] / float(productive_days))
 
     def best_animal(self):
-        affordable = [k for k in ANIMALS
-                      if ANIMALS[k]["cost"] + ANIMAL_CASH_BUFFER <= self.w.money]
-        scored = [(self.animal_score(k), k) for k in affordable]
-        scored = [s for s in scored if s[0] > 0]
-        if not scored:
+        """The meta herd: cows to 10 first, then sheep to 4, then nothing."""
+        if self.w.days_remaining < 3:
+            return None        # nothing pays back this late
+        cows = sum(1 for a in self.w.animals if a["animal"] == "COW")
+        if cows < TARGET_COWS:
+            kind = "COW"
+        else:
+            sheep = sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
+            if sheep < TARGET_SHEEP:
+                kind = "SHEEP"
+            else:
+                return None
+        if ANIMALS[kind]["cost"] + ANIMAL_CASH_BUFFER > self.w.money:
             return None
-        return max(scored)[1]
+        return kind
 
     def wanted_structure(self):
         """Structure to build on a free tile so a bought animal has a home."""
@@ -120,15 +139,28 @@ class Planner:
         if kind is None:
             return None
         want = ANIMALS[kind]["structure"]
-        if any(s[1] == want for s in self.w.empty_structures):
-            return None                       # one is already waiting
+        # Homes only for the herd we still need, not for animals already on
+        # the field or waiting in the shed.
+        need = (TARGET_COWS - sum(1 for a in self.w.animals if a["animal"] == "COW")
+                - self.w.shed.get("COW", 0)) if kind == "COW" else (
+                    TARGET_SHEEP - sum(1 for a in self.w.animals if a["animal"] == "SHEEP")
+                    - self.w.shed.get("SHEEP", 0))
+        if need <= 0:
+            return None
+        existing = sum(1 for s in self.w.empty_structures if s[1] == want)
+        if existing >= need:
+            return None
         return want
 
     # ----------------------------------------------------------------- inputs
 
     def wheat_reserve(self):
-        """Wheat to keep back so every animal eats for the rest of the season."""
-        return len(self.w.animals) * WHEAT_PER_ANIMAL_PER_DAY * self.w.days_remaining
+        """Wheat to keep back for the herd: a rolling three-day feed buffer,
+        the way the field runs it (they sell ~450 wheat a game, not hoard it)."""
+        herd = len(self.w.animals) + self.w.shed.get("COW", 0) \
+            + self.w.shed.get("SHEEP", 0)
+        return max(10, herd * WHEAT_PER_ANIMAL_PER_DAY * 3) \
+            * WHEAT_RESERVE_FACTOR
 
     def want_land(self):
         bought = max(0, len(self.w.unlocked_quadrants) - 1)

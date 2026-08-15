@@ -19,8 +19,10 @@ class World:
         self.obs = obs
         self.seat = _get(obs, "player", 0) or 0
         self.step = _get(obs, "step", 0) or 0
-        self.day = _get(obs, "day", 1) or 1
-        self.hour = _get(obs, "hour", 0) or 0
+        day = _get(obs, "day", 1)
+        self.day = 1 if day is None else day
+        hour = _get(obs, "hour", 0)
+        self.hour = 0 if hour is None else hour
         self.days_remaining = max(0, SEASON_DAYS - self.day)
 
         farms = _get(obs, "farms", []) or []

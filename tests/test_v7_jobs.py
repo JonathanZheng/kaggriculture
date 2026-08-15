@@ -69,16 +69,11 @@ def test_weed_produces_a_dig_job():
     assert any(j.action == ["DIG"] and j.pos == [1, 1] for j in js)
 
 
-def test_plant_job_appears_only_when_a_seed_is_held():
-    """Only carrot seeds are held, so only carrot is plantable. The field's
-    staple crops are flooded at live-meta depth so carrot actually wins."""
-    inv = {i: 10000 for i in c.PRODUCTS}
-    inv["MELON"] = 10000 + 2000
-    inv["STRAWBERRY"] = 10000 + 1500
-    inv["TOMATO"] = 10000 + 1500
-    js, _ = jobs_for(seeds={"CARROT": 2, "WHEAT": 0, "TOMATO": 0,
-                            "STRAWBERRY": 0, "MELON": 0},
-                     shops=["PET_CAFE"], day=8, inventory=inv)
+def test_plant_job_appears_when_the_meta_crop_seed_is_held():
+    """From day 8 the meta crop is strawberry; held seeds produce plant jobs."""
+    js, _ = jobs_for(seeds={"STRAWBERRY": 2, "WHEAT": 0, "TOMATO": 0,
+                            "CARROT": 0, "MELON": 0},
+                     shops=["PET_CAFE"], day=8)
     assert any(j.action[0] == "PLANT" for j in js)
 
 
@@ -150,9 +145,3 @@ def test_carried_animal_gets_placed_on_its_structure():
     place = [j for j in js if j.action == ["PLACE", "COW", 1]]
     assert place and place[0].pos == [1, 1]
 
-
-def test_place_carries_the_item_name():
-    """Bare ["PLACE"] is rejected by the engine for want of an item argument."""
-    js, _ = jobs_for(inventories=[{"MILK": 4}])
-    place = [j for j in js if j.action[0] == "PLACE"]
-    assert place and place[0].action == ["PLACE", "MILK", 4]

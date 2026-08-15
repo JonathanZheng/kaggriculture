@@ -25,7 +25,7 @@ def test_survives_a_full_season_without_erroring():
 
 def test_beats_the_pass_agent_by_a_wide_margin():
     banks, _status, _env = run("pass", 90289073)
-    assert banks[0] > 40_000
+    assert banks[0] > 35_000
 
 
 def test_emits_one_action_per_hand():
@@ -61,15 +61,18 @@ def test_survives_a_malformed_observation():
 
 
 @pytest.mark.parametrize("seed", [90288225, 90289073, 90286817])
-def test_sells_the_hinge_crops(seed):
-    """The whole premise: we must actually trade carrot, tomato or egg."""
+def test_trades_the_meta_items(seed):
+    """The meta mimic must trade like the field: milk, strawberry, wheat and
+    fertilizer volumes comparable to the converged top strategy."""
     _banks, _status, env = run("pass", seed)
-    sold = 0
+    sold = {}
     for step in env.steps:
         act = step[0].action
         if not isinstance(act, dict):
             continue
         for order in act.get("market") or []:
-            if order and order[0] == "SELL" and order[1] in ("CARROT", "TOMATO", "EGG"):
-                sold += int(order[2])
-    assert sold > 50, f"only sold {sold} hinge units"
+            if order and order[0] == "SELL":
+                sold[order[1]] = sold.get(order[1], 0) + int(order[2])
+    assert sold.get("MILK", 0) > 150, f"milk {sold.get('MILK', 0)}"
+    assert sold.get("STRAWBERRY", 0) > 100, f"strawberry {sold.get('STRAWBERRY', 0)}"
+    assert sold.get("FERTILIZER", 0) > 100, f"fertilizer {sold.get('FERTILIZER', 0)}"

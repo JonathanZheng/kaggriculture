@@ -9,8 +9,27 @@ from agent.v7.world import World
 from tests.test_v7_world import make_obs
 
 
-def planner(**kw):
-    return Planner(World(make_obs(**kw)))
+def planner(tiles=None, **kw):
+    return Planner(World(make_obs(tiles, **kw)))
+
+
+def animal_tile(kind="COW"):
+    return {"kind": "PASTURE", "animal": kind, "placed_day": 1,
+            "yield_units": 0, "consecutive_unfed": 0,
+            "fed_today": True, "cared_today": True,
+            "fertilizer_available": False, "pending_care_bonus": 0}
+
+
+def tiles_with(n_cows=0, n_sheep=0):
+    tiles = {}
+    i = 0
+    for _ in range(n_cows):
+        tiles[(i % 5, i // 5)] = animal_tile("COW")
+        i += 1
+    for _ in range(n_sheep):
+        tiles[(i % 5, i // 5)] = animal_tile("SHEEP")
+        i += 1
+    return tiles
 
 
 def test_drain_comes_from_observed_shops():
@@ -18,76 +37,68 @@ def test_drain_comes_from_observed_shops():
     assert p.drain["CARROT"] == 13
 
 
-def test_carrot_outscores_strawberry_when_pet_cafes_dug_a_hole():
-    """The 1.32.7 premise: a deep carrot market beats the meta's strawberry."""
-    inv = {i: 10000 for i in c.PRODUCTS}
-    inv["CARROT"] = 10000 - 900
-    p = planner(shops=["PET_CAFE", "PET_CAFE"], inventory=inv, day=10)
-    assert p.crop_score("CARROT") > p.crop_score("STRAWBERRY")
-    assert p.best_crop() == "CARROT"
+def test_best_crop_is_wheat_early():
+    """The field opens with wheat for feed."""
+    assert planner(day=2).best_crop() == "WHEAT"
 
 
-def test_carrot_is_not_chosen_when_nobody_eats_carrots():
-    """No pet cafe and no farmers market means carrot never gets deep."""
-    p = planner(shops=["YARN_STORE", "SMOOTHIE_SHOP"], day=10)
-    assert p.best_crop() != "CARROT"
+def test_best_crop_switches_to_strawberry_from_day_8():
+    assert planner(day=8).best_crop() == "STRAWBERRY"
 
 
-def test_melon_never_wins():
-    """Measured net contribution in the live meta is about zero.
-
-    At day 10 of a live game melon is already flooded by both players, so the
-    fixture prices it at its live depth, not at pristine equilibrium.
-    """
-    inv = {i: 10000 for i in c.PRODUCTS}
-    inv["MELON"] = 10000 + 2000
-    p = planner(shops=["PET_CAFE", "PIZZA_SHOP", "BAKERY"], inventory=inv,
-                day=10)
-    assert p.best_crop() != "MELON"
-
-
-def test_pipeline_suppresses_a_crop_we_already_flooded():
-    """Holding 400 carrots should price the next carrot tile down."""
-    inv = {i: 10000 for i in c.PRODUCTS}
-    inv["CARROT"] = 10000 - 900
-    bare = planner(shops=["PET_CAFE"], inventory=inv, day=10)
-    loaded = planner(shops=["PET_CAFE"], inventory=inv, day=10,
-                     shed={"CARROT": 400})
-    assert loaded.crop_score("CARROT") < bare.crop_score("CARROT")
+def test_best_crop_returns_to_wheat_after_the_strawberry_target():
+    tiles = {}
+    for i in range(32):
+        tiles[(i % 5, i // 5)] = {"kind": "PLANT", "crop": "STRAWBERRY",
+                                  "planted_day": 8,
+                                  "watered_today": True, "consecutive_unwatered": 0,
+                                  "yield_units": 0, "max_lifespan_step": 700,
+                                  "fertilized_until_day": -1}
+    p = planner(tiles, day=16)
+    assert p.best_crop() == "WHEAT"
 
 
-def test_goose_beats_sheep():
-    """Goose produces daily at 300 dollars; sheep every third day at 500.
-
-    Wool is priced at its live-meta depth (the field floods it), egg at the
-    scarcity the hinge market reaches when nobody farms it.
-    """
-    inv = {i: 10000 for i in c.PRODUCTS}
-    inv["WOOL"] = 10000 + 1500
-    inv["EGG"] = 10000 - 400
-    p = planner(shops=["BAKERY", "BRUNCH_SPOT"], inventory=inv, day=8)
-    assert p.animal_score("GOOSE") > p.animal_score("SHEEP")
+def test_no_crop_near_season_end():
+    p = planner(day=29)
+    assert p.best_crop() is None
 
 
-def test_no_crop_scores_when_the_season_is_over():
-    """A crop that cannot reach harvest before the season ends is worthless."""
-    p = planner(shops=["PET_CAFE"], day=29)
-    assert p.crop_score("STRAWBERRY") <= 0
+def test_best_animal_is_cow_first():
+    assert planner(day=2, money=5000).best_animal() == "COW"
 
 
-def test_wheat_reserve_covers_every_animal_for_the_rest_of_the_season():
-    tiles = {(1, 1): {"kind": "PASTURE", "animal": "COW", "placed_day": 1,
-                      "yield_units": 0, "consecutive_unfed": 0,
-                      "fed_today": False, "cared_today": False,
-                      "fertilizer_available": False, "pending_care_bonus": 0}}
-    w = World(make_obs(tiles, day=28))
-    p = Planner(w)
-    assert p.wheat_reserve() == 2      # 1 animal, 2 days left
+def test_best_animal_is_sheep_after_ten_cows():
+    p = planner(tiles_with(n_cows=10), day=8, money=5000)
+    assert p.best_animal() == "SHEEP"
 
 
-def test_wanted_structure_follows_best_animal():
-    p = planner(shops=["BAKERY", "BRUNCH_SPOT"], day=8, money=5000)
-    assert p.wanted_structure() in ("COOP", "PASTURE")
+def test_no_animal_at_full_herd():
+    p = planner(tiles_with(n_cows=10, n_sheep=4), day=8, money=5000)
+    assert p.best_animal() is None
+
+
+def test_no_animal_near_season_end():
+    p = planner(day=29, money=5000)
+    assert p.best_animal() is None
+
+
+def test_wanted_structure_follows_the_herd():
+    p = planner(day=2, money=5000)
+    assert p.wanted_structure() == "PASTURE"
+
+
+def test_no_structure_when_enough_homes_exist():
+    tiles = {}
+    for i in range(10):
+        tiles[(i % 5, i // 5)] = {"kind": "PASTURE"}
+    p = planner(tiles, day=2, money=5000)
+    assert p.wanted_structure() is None
+
+
+def test_wheat_reserve_is_a_rolling_feed_buffer():
+    """One cow keeps a 3-day buffer, with a 10-wheat floor."""
+    p = planner(tiles_with(n_cows=1), day=28)
+    assert p.wheat_reserve() == max(10, 1 * 3) * 1.25
 
 
 def test_no_land_purchase_without_money():

@@ -39,7 +39,7 @@ def build_jobs(world, planner):
             price = market_price("FERTILIZER",
                                  world.market_inv.get("FERTILIZER", MARKET_I0))
             if price > FERTILIZER_WORTH_COLLECTING:
-                jobs.append(Job(60.0, a["pos"], ["COLLECT_FERTILIZER"], None))
+                jobs.append(Job(92.0, a["pos"], ["COLLECT_FERTILIZER"], None))
 
     # One pickup job per unfed animal, so enough carriers get loaded.
     if unfed and world.shed.get("WHEAT", 0) > 0:
@@ -64,13 +64,16 @@ def build_jobs(world, planner):
     structure = planner.wanted_structure()
     crop = planner.best_crop()
     plantable = crop if crop and world.seeds.get(crop, 0) > 0 else None
+    built = 0
     for pos in world.empty_tiles:
         if structure:
-            jobs.append(Job(85.0, pos, ["BUILD_COOP" if structure == "COOP"
+            jobs.append(Job(94.0, pos, ["BUILD_COOP" if structure == "COOP"
                                         else "BUILD_PASTURE"], None))
-            structure = None                  # one structure at a time
+            built += 1
+            if built >= 3:
+                structure = None              # a few per turn, not one
         elif plantable:
-            jobs.append(Job(55.0, pos, ["PLANT", plantable], None))
+            jobs.append(Job(62.0, pos, ["PLANT", plantable], None))
 
     for pos in world.weeds:
         jobs.append(Job(20.0, pos, ["DIG"], None))
@@ -92,18 +95,9 @@ def build_jobs(world, planner):
                         jobs.append(Job(97.0, shed_pos,
                                         ["PICKUP", animal, 1], free))
 
-    # Produce reaches the shed at end of day anyway; running it in early is
-    # only worth doing so it can be sold today.
-    if world.shed_count < SHED_CAPACITY:
-        for idx, inv in enumerate(world.unit_inventories):
-            if idx >= len(world.unit_positions):
-                break
-            for item, qty in inv.items():
-                if item == "WHEAT" or qty <= 0 or item in ANIMALS:
-                    continue
-                for pos in world.shed_access:
-                    jobs.append(Job(30.0, pos, ["PLACE", item, qty],
-                                    frozenset([idx])))
+    # Produce reaches the shed automatically at end of day; running it in
+    # early costs a walk to the shed that the end-of-day drop makes free, so
+    # no PLACE-produce jobs are generated.
 
     return jobs
 
@@ -134,20 +128,50 @@ def assign(world, jobs):
             taken_units.add(idx)
             break
 
-    # Same lock for wheat carriers while any animal is unfed: feed first.
+    # Same lock for animals waiting in the shed: one unit per waiting animal
+    # walks to the shed and picks it up, or the distance-scaled scoring never
+    # sends anyone there.
+    for animal, data in ANIMALS.items():
+        waiting = world.shed.get(animal, 0) or 0
+        if waiting <= 0:
+            continue
+        if not any(s[1] == data["structure"] for s in world.empty_structures):
+            continue
+        for _ in range(min(waiting, n_units - len(taken_units))):
+            best = None
+            for u_idx, pos in enumerate(world.unit_positions):
+                if u_idx in taken_units:
+                    continue
+                d = min(world.distance(pos, sa) for sa in world.shed_access)
+                if best is None or d < best[0]:
+                    best = (d, u_idx)
+            if best is None:
+                break
+            u_idx = best[1]
+            tgt = min(world.shed_access,
+                      key=lambda sa: world.distance(world.unit_positions[u_idx], sa))
+            move = world.step_toward(world.unit_positions[u_idx], tgt)
+            actions[u_idx] = ["PICKUP", animal, 1] if move is None else [move]
+            taken_units.add(u_idx)
+
+    # Same lock for wheat carriers while any animal is unfed: feed first, but
+    # only one carrier per hungry animal — locking every carrier starves the
+    # watering and kills the crops.
     hungry = [a for a in world.animals if not a["fed_today"]]
     if hungry:
+        assigned = 0
         for idx, inv in enumerate(world.unit_inventories):
             if idx >= n_units or idx in taken_units:
                 continue
             if inv.get("WHEAT", 0) <= 0:
                 continue
-            tgt = min(hungry,
-                      key=lambda a: world.distance(world.unit_positions[idx],
-                                                   a["pos"]))["pos"]
+            tgt = hungry[assigned % len(hungry)]["pos"]
             move = world.step_toward(world.unit_positions[idx], tgt)
             actions[idx] = ["FEED"] if move is None else [move]
             taken_units.add(idx)
+            assigned += 1
+            if assigned >= len(hungry):
+                break
 
     if not jobs and taken_units:
         return [a if a else ["PASS"] for a in actions]
