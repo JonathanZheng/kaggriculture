@@ -554,12 +554,11 @@ class Planner:
     # ----------------------------------------------------------------- inputs
 
     def wheat_reserve(self):
-        """Wheat to keep back for the herd: a rolling three-day feed buffer,
-        the way the field runs it (they sell ~450 wheat a game, not hoard it)."""
+        """Wheat to keep back for the herd: the same rolling two-day feed
+        buffer the buy side maintains, so surplus above it sells freely."""
         herd = len(self.w.animals) + self.w.shed.get("COW", 0) \
             + self.w.shed.get("SHEEP", 0)
-        return max(10, herd * WHEAT_PER_ANIMAL_PER_DAY * 3) \
-            * WHEAT_RESERVE_FACTOR
+        return max(6, herd * WHEAT_PER_ANIMAL_PER_DAY * 2)
 
     def want_land(self):
         bought = max(0, len(self.w.unlocked_quadrants) - 1)
@@ -619,7 +618,7 @@ def build_jobs(world, planner):
             price = market_price("FERTILIZER",
                                  world.market_inv.get("FERTILIZER", MARKET_I0))
             if price > FERTILIZER_WORTH_COLLECTING:
-                jobs.append(Job(92.0, a["pos"], ["COLLECT_FERTILIZER"], None))
+                jobs.append(Job(96.0, a["pos"], ["COLLECT_FERTILIZER"], None))
 
     # One pickup job per unfed animal, so enough carriers get loaded.
     if unfed and world.shed.get("WHEAT", 0) > 0:
@@ -861,19 +860,22 @@ def build_orders(world, planner):
     # The field drip-buys 189-266 wheat a game, sized to the actual herd.
     # Only ever buy for animals that exist: a hoard bought for a future herd
     # fills the shed and starves the farm of cash.
-    if world.animals:
-        held_wheat = world.shed.get("WHEAT", 0)
-        for inv in world.unit_inventories:
-            held_wheat += inv.get("WHEAT", 0)
-        need = len(world.animals) * 2        # a two-day buffer for the herd
-        if held_wheat < need:
-            wheat_price = market_price(
-                "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
-            want = min(need - held_wheat, FEED_BUY_MAX_PER_DAY,
-                       SHED_CAPACITY - world.shed_count,
-                       int(world.money // max(1, wheat_price)))
-            if want > 0:
-                head.append(["BUY_PRODUCT", "WHEAT", want])
+    held_wheat = world.shed.get("WHEAT", 0)
+    for inv in world.unit_inventories:
+        held_wheat += inv.get("WHEAT", 0)
+    wheat_price = market_price(
+        "WHEAT", world.market_inv.get("WHEAT", MARKET_I0))
+    need = len(world.animals) * 2            # a two-day buffer for the herd
+    # The field runs a big wheat round-trip: buy when feed is short OR when
+    # the price is cheap, sell the surplus, let the herd eat the rest.
+    cheap = wheat_price < MARKET_PARAMS["WHEAT"]["base"] * 1.2
+    if held_wheat < need or (cheap and held_wheat < need + 30):
+        want = min((need + 30) - held_wheat, FEED_BUY_MAX_PER_DAY,
+                   SHED_CAPACITY - world.shed_count,
+                   int(world.money // max(1, wheat_price)))
+        want = max(0, want)
+        if want > 0 and (world.animals or cheap):
+            head.append(["BUY_PRODUCT", "WHEAT", want])
 
     # ------------------------------------------------------- fertilizer
     fert_price = market_price("FERTILIZER",

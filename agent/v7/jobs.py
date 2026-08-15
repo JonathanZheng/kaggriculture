@@ -39,7 +39,7 @@ def build_jobs(world, planner):
             price = market_price("FERTILIZER",
                                  world.market_inv.get("FERTILIZER", MARKET_I0))
             if price > FERTILIZER_WORTH_COLLECTING:
-                jobs.append(Job(92.0, a["pos"], ["COLLECT_FERTILIZER"], None))
+                jobs.append(Job(96.0, a["pos"], ["COLLECT_FERTILIZER"], None))
 
     # One pickup job per unfed animal, so enough carriers get loaded.
     if unfed and world.shed.get("WHEAT", 0) > 0:

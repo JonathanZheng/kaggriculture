@@ -14,8 +14,6 @@ SEEDS = [90288225, 90289073, 90286817, 90285497, 90285442, 90283301,
          90274697, 90273999, 90267571, 90265401]
 OPPONENTS = {
     "v6": "opponents/ours_v6m20_main.py",
-    "v2": "opponents/ours_v2_preempt_dayplan_main.py",
-    "v5": "opponents/ours_v5_oldhazard_main.py",
 }
 
 

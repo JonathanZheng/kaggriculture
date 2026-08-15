@@ -96,9 +96,9 @@ def test_no_structure_when_enough_homes_exist():
 
 
 def test_wheat_reserve_is_a_rolling_feed_buffer():
-    """One cow keeps a 3-day buffer, with a 10-wheat floor."""
+    """One cow keeps a 2-day buffer, with a 6-wheat floor."""
     p = planner(tiles_with(n_cows=1), day=28)
-    assert p.wheat_reserve() == max(10, 1 * 3) * 1.25
+    assert p.wheat_reserve() == max(6, 1 * 2)
 
 
 def test_no_land_purchase_without_money():

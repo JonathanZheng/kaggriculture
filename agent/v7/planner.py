@@ -155,12 +155,11 @@ class Planner:
     # ----------------------------------------------------------------- inputs
 
     def wheat_reserve(self):
-        """Wheat to keep back for the herd: a rolling three-day feed buffer,
-        the way the field runs it (they sell ~450 wheat a game, not hoard it)."""
+        """Wheat to keep back for the herd: the same rolling two-day feed
+        buffer the buy side maintains, so surplus above it sells freely."""
         herd = len(self.w.animals) + self.w.shed.get("COW", 0) \
             + self.w.shed.get("SHEEP", 0)
-        return max(10, herd * WHEAT_PER_ANIMAL_PER_DAY * 3) \
-            * WHEAT_RESERVE_FACTOR
+        return max(6, herd * WHEAT_PER_ANIMAL_PER_DAY * 2)
 
     def want_land(self):
         bought = max(0, len(self.w.unlocked_quadrants) - 1)
