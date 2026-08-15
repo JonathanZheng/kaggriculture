@@ -71,4 +71,12 @@ class TopTapeAgent:
 
 
 _TAPE = json.loads("""%TAPE%""")
-agent = TopTapeAgent(_TAPE)
+_AGENT = TopTapeAgent(_TAPE)
+
+
+def agent(obs):
+    return _AGENT(obs)
+
+
+def _kaggle_submission_entrypoint(obs):
+    return agent(obs)
