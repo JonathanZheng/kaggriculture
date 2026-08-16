@@ -182,43 +182,6 @@ def _clone_distance(obs):
     )
 
 
-def _shift_state(obs, step):
-    seat = _seat(obs)
-    state = _SHIFT_STATE[seat]
-    if step == 0 or step < int(state.get("last_step", -1)):
-        state = {"last_step": step, "due_step": -1, "due": {}}
-        _SHIFT_STATE[seat] = state
-    state["last_step"] = step
-    return state
-
-
-def _repay_shift(obs, action, step):
-    if not _PREEMPT_ENABLED:
-        return action
-    state = _shift_state(obs, step)
-    if int(state.get("due_step", -1)) != step:
-        if int(state.get("due_step", -1)) < step:
-            state["due_step"], state["due"] = -1, {}
-        return action
-    due = {item: max(0, int(quantity)) for item, quantity in dict(state.get("due") or {}).items()}
-    market = []
-    for raw in action.get("market", []) or []:
-        order = list(raw)
-        if len(order) >= 3 and order[0] == "SELL" and due.get(order[1], 0) > 0:
-            item = order[1]
-            requested = max(0, int(order[2]))
-            reduction = min(requested, due[item])
-            requested -= reduction
-            due[item] -= reduction
-            if requested <= 0:
-                continue
-            order[2] = requested
-        market.append(order)
-    action["market"] = market
-    state["due_step"], state["due"] = -1, {}
-    return action
-
-
 def _future_sells(step):
     if step + 1 >= len(_ACTIONS):
         return {}
@@ -232,10 +195,14 @@ def _future_sells(step):
 def _preempt_shift(obs, action, step):
     if not _PREEMPT_ENABLED or not (_PREEMPT_START <= step < _PREEMPT_STOP):
         return action
-    state = _shift_state(obs, step)
-    if state.get("due") or _clone_distance(obs) > _PREEMPT_MAX_CLONE_DISTANCE:
+    clone_distance = _clone_distance(obs)
+    if clone_distance > _PREEMPT_MAX_CLONE_DISTANCE:
         return action
     future = _future_sells(step)
+    if clone_distance <= 2:
+        # mirror demand dominance: also pull the step+2 scheduled premium sells
+        for item, quantity in _future_sells(step + 1).items():
+            future[item] = future.get(item, 0) + max(0, int(quantity))
     if not future:
         return action
     market = list(action.get("market") or [])
@@ -247,7 +214,6 @@ def _preempt_shift(obs, action, step):
             item = raw[1]
             remaining[item] = max(0, int(remaining.get(item, 0) or 0) - max(0, int(raw[2])))
     prices = _get(_get(obs, "market", {}) or {}, "prices", {}) or {}
-    shifted = {}
     for item in _PREMIUM:
         future_quantity = max(0, int(future.get(item, 0) or 0))
         if future_quantity < _PREEMPT_MIN_FUTURE_QUANTITY:
@@ -265,11 +231,7 @@ def _preempt_shift(obs, action, step):
             continue
         market.append(["SELL", item, target])
         remaining[item] = max(0, int(remaining.get(item, 0) or 0) - target)
-        shifted[item] = target
-    if shifted:
-        action["market"] = market[:10]
-        state["due_step"] = step + 1
-        state["due"] = shifted
+    action["market"] = market[:10]
     return action
 
 
@@ -307,7 +269,7 @@ def _weed_repair_action(obs, action, step):
         if index >= len(unit_actions):
             active.pop(actor, None)
             continue
-        age = step - transaction["start"]
+        age = step - int(transaction["start"])
         if age == 1:
             unit_actions[index] = list(transaction["intended"])
         elif 2 <= age <= 1 + _WEED_REPLAY_STEPS:
@@ -359,17 +321,10 @@ def _v17_r5_signature(obs):
 
 
 def _v17_is_r5_family(obs, step):
-    seat = _seat(obs)
-    state = _V17_R5_STATE[seat]
-    if step == 0 or step < int(state.get("last_step", -1)):
-        state = {"last_step": step, "target": False}
-        _V17_R5_STATE[seat] = state
-    state["last_step"] = step
-    if not state.get("target") and step >= 24:
-        cows, sheep = _v17_r5_signature(obs)
-        if sheep >= 4 and cows <= 3:
-            state["target"] = True
-    return bool(state.get("target"))
+    if step < 24:
+        return False
+    cows, sheep = _v17_r5_signature(obs)
+    return sheep >= 4 and cows <= 3
 
 
 def _v17_town_demand_at(obs, item, step):
@@ -601,17 +556,10 @@ def _v17_md_signature(obs):
 
 
 def _v17_is_md_family(obs, step):
-    seat = _seat(obs)
-    state = _V17_MD_STATE[seat]
-    if step == 0 or step < int(state.get("last_step", -1)):
-        state = {"last_step": step, "target": False}
-        _V17_MD_STATE[seat] = state
-    state["last_step"] = step
-    if not state.get("target") and step >= 160:
-        cows, sheep, quadrants = _v17_md_signature(obs)
-        if (quadrants >= 2 and cows >= 4 and sheep <= 2) or cows >= 9:
-            state["target"] = True
-    return bool(state.get("target"))
+    if step < 160:
+        return False
+    cows, sheep, quadrants = _v17_md_signature(obs)
+    return (quadrants >= 2 and cows >= 4 and sheep <= 2) or cows >= 9
 
 
 def _v17_md_pickup_reserve(action, item):
@@ -764,17 +712,10 @@ def _v17_room_evac(obs, action, step):
     if not _V17_ROOM_GUARD or step < 648:
         return action
     hour = int(_get(obs, "hour", 0) or 0)
-    day = int(_get(obs, "day", step // 24) or 0)
-    seat = _seat(obs)
-    state = _V17_ROOM_EVAC_STATE[seat]
-    if step == 0 or step < int(state.get("last_step", -1)) or day != int(state.get("day", -1)):
-        state = {"last_step": step, "day": day, "active": None}
-        _V17_ROOM_EVAC_STATE[seat] = state
-    state["last_step"] = step
     if hour < 21:
         return action
     action = _align_hands(action, obs)
-    farm = _farm(obs, seat)
+    farm = _farm(obs, _seat(obs))
     private = _get(obs, "private", {}) or {}
     positions = [_get(farm, "farmer", [4, 4]), *list(_get(farm, "hands", []) or [])]
     inventories = [dict(value or {}) for value in list(_get(private, "inventories", []) or [])]
@@ -783,31 +724,20 @@ def _v17_room_evac(obs, action, step):
     total = sum(max(0, int(value or 0)) for value in shed.values()) + sum(
         max(0, int(value or 0)) for inventory in inventories for value in inventory.values()
     )
+    if total <= 100:
+        return action
     access = _shed_access(len(_get(farm, "tiles", []) or []) or 10)
-    if hour == 21 and state.get("active") is None and total > 100:
-        candidates = []
-        for actor, (position, inventory) in enumerate(zip(positions, inventories)):
-            saleable = sum(max(0, int(inventory.get(item, 0) or 0)) for item in _SELLABLE)
-            if saleable <= 0 or actor >= len(orders) or (orders[actor] and orders[actor][0] != "PASS"):
-                continue
-            target = min(access, key=lambda point: abs(int(position[0]) - point[0]) + abs(int(position[1]) - point[1]))
-            distance = abs(int(position[0]) - target[0]) + abs(int(position[1]) - target[1])
-            if distance <= 2:
-                candidates.append((distance, -saleable, actor, target))
-        if candidates:
-            _, _, actor, target = min(candidates)
-            state["active"] = {"actor": actor, "target": list(target)}
-    active = state.get("active")
-    if active is None:
-        return action
-    actor = int(active["actor"])
-    target = tuple(active["target"])
-    if actor >= len(positions) or actor >= len(inventories):
-        state["active"] = None
-        return action
-    if tuple(positions[actor]) != target:
-        orders[actor] = _v17_move_toward(positions[actor], target)
-    elif hour == 23:
+
+    def saleable(inventory):
+        return sum(max(0, int(inventory.get(item, 0) or 0)) for item in _SELLABLE)
+
+    at_access = [
+        (actor, position) for actor, position in enumerate(positions)
+        if tuple(int(v) for v in position) in access
+        and actor < len(inventories) and saleable(inventories[actor]) > 0
+    ]
+    if hour == 23 and at_access:
+        actor, _ = max(at_access, key=lambda x: saleable(inventories[x[0]]))
         orders[actor] = ["DROP"]
         market = [list(order) for order in (action.get("market") or [])]
         existing_sales = {}
@@ -836,6 +766,21 @@ def _v17_room_evac(obs, action, step):
             if needed <= 0:
                 break
         action["market"] = market[:10]
+    elif hour < 23:
+        candidates = []
+        for actor, position in enumerate(positions):
+            if actor >= len(orders) or actor >= len(inventories):
+                continue
+            if saleable(inventories[actor]) <= 0:
+                continue
+            target = min(access, key=lambda point: abs(int(position[0]) - point[0]) + abs(int(position[1]) - point[1]))
+            distance = abs(int(position[0]) - target[0]) + abs(int(position[1]) - target[1])
+            if distance <= 2:
+                candidates.append((distance, -saleable(inventories[actor]), actor, target))
+        if candidates:
+            _, _, actor, target = min(candidates)
+            if tuple(int(v) for v in positions[actor]) != tuple(target):
+                orders[actor] = _v17_move_toward(positions[actor], target)
     action["farmer"] = orders[0] if orders else ["PASS"]
     action["hands"] = orders[1:]
     return action
@@ -908,13 +853,19 @@ def _v17_room_guard(obs, action, step):
     action["market"] = market[:10]
     return action
 
+def _robust_step(obs):
+    explicit = _get(obs, "step")
+    if explicit is None:
+        explicit = int(_get(obs, "day", 0) or 0) * 24 + int(_get(obs, "hour", 0) or 0)
+    return min(max(0, int(explicit or 0)), len(_ACTIONS) - 1)
+
+
 def agent(obs):
     try:
-        step = min(max(0, int(_get(obs, "step", 0) or 0)), len(_ACTIONS) - 1)
+        step = _robust_step(obs)
         action = _weed_repair_action(obs, _copy_action(_ACTIONS[step]), step)
         action = _v17_feed_guard(obs, action, step)
         action = _v17_room_evac(obs, action, step)
-        action = _repay_shift(obs, action, step)
         action = _rank_sell_slots(obs, action, None)
         action = _preempt_shift(obs, action, step)
         action = _v17_r5_counter(obs, action, step)
@@ -975,13 +926,8 @@ def _e279_selected_expert(obs):
         state["shops"] = _e279_shops(obs)
     if state.get("expert") is None and step >= _E279_DECISION_STEP:
         shops = tuple(state.get("shops") or ())
-        dominated = (
-            len(shops) >= 2
-            and shops[0] == "ICE_CREAM_SHOP"
-            and shops[1] == "YARN_STORE"
-        )
         state["expert"] = (
-            "high" if "YARN_STORE" in shops and not dominated else "low"
+            "high" if "YARN_STORE" in shops[:2] else "low"
         )
     return str(state.get("expert") or "low")
 
