@@ -1,0 +1,115 @@
+{
+ "v9(regression)": {
+  "games": 20,
+  "wins": 17,
+  "losses": 3,
+  "ties": 0,
+  "mean_margin": 1253,
+  "mean_us_bank": 82664,
+  "errors": 0
+ },
+ "v10(regression)": {
+  "games": 20,
+  "wins": 4,
+  "losses": 4,
+  "ties": 12,
+  "mean_margin": 0,
+  "mean_us_bank": 82056,
+  "errors": 0
+ },
+ "boatlee_v20(multi-route)": {
+  "games": 20,
+  "wins": 0,
+  "losses": 20,
+  "ties": 0,
+  "mean_margin": -4790,
+  "mean_us_bank": 80706,
+  "errors": 0
+ },
+ "kaito_v25": {
+  "games": 20,
+  "wins": 20,
+  "losses": 0,
+  "ties": 0,
+  "mean_margin": 16065,
+  "mean_us_bank": 99618,
+  "errors": 0
+ },
+ "kaito_v27": {
+  "games": 20,
+  "wins": 20,
+  "losses": 0,
+  "ties": 0,
+  "mean_margin": 10453,
+  "mean_us_bank": 98001,
+  "errors": 0
+ },
+ "lugovoy_v16(8C4S)": {
+  "games": 20,
+  "wins": 19,
+  "losses": 1,
+  "ties": 0,
+  "mean_margin": 7109,
+  "mean_us_bank": 96565,
+  "errors": 0
+ },
+ "prvsiyan_soil": {
+  "games": 20,
+  "wins": 17,
+  "losses": 3,
+  "ties": 0,
+  "mean_margin": 5292,
+  "mean_us_bank": 94760,
+  "errors": 0
+ },
+ "prvsiyan_moon(C166)": {
+  "games": 20,
+  "wins": 19,
+  "losses": 1,
+  "ties": 0,
+  "mean_margin": 7530,
+  "mean_us_bank": 95834,
+  "errors": 0
+ },
+ "steven_x544": {
+  "games": 20,
+  "wins": 14,
+  "losses": 6,
+  "ties": 0,
+  "mean_margin": 542,
+  "mean_us_bank": 79962,
+  "errors": 0
+ },
+ "pilkwang_policy": {
+  "games": 20,
+  "wins": 20,
+  "losses": 0,
+  "ties": 0,
+  "mean_margin": 26855,
+  "mean_us_bank": 88081,
+  "errors": 0
+ },
+ "andrew_teacher(C166)": {
+  "games": 20,
+  "wins": 19,
+  "losses": 1,
+  "ties": 0,
+  "mean_margin": 7530,
+  "mean_us_bank": 95834,
+  "errors": 0
+ },
+ "e279(mirror)": {
+  "games": 20,
+  "wins": 19,
+  "losses": 1,
+  "ties": 0,
+  "mean_margin": 1589,
+  "mean_us_bank": 82712,
+  "errors": 0
+ },
+ "_meta": {
+  "seeds": 10,
+  "wall_seconds": 366,
+  "candidate": "/Users/jonathan/kaggriculture/agent/main.py"
+ }
+}
