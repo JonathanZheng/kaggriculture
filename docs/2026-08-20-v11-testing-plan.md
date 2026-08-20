@@ -34,6 +34,15 @@ v10 0-6 locally.
 - `pilkwang_policy` (responsive economic policy)
 - `e279` mirror (= indar/salem = our own base; tie-break sanity)
 
+**Tier-2 opponents (new, decoded to `agent/opponents/notebooks/2026-08-20-tier2/`; add to the
+roster once the build starts — `boatlee_v16rc2` and `web3cainiao_v21` are the interesting ones):**
+- `boatlee_v16rc2` (FERT market relay vs near-mirrors — attacks the same fertilizer race we lose)
+- `web3cainiao_v21` (kaito v21 tactical memory; conservative clone preemption; claims 39-1 vs v20)
+- `llccqq_top5` (5-agent ensemble + SELL-vote ordering)
+- `llccqq_weed` (distilled trace + clone front-running)
+- `prvsiyan_frontier` (14-route syouya/zero-waste all-router)
+- `raykk_k320` (boatlee_v20 + late-seed-trim wrapper — same idea as steven x544)
+
 **Tapes:** the 5 `_ACTIONS_*` tapes + 5 `_LEGACY_*` tapes from `boatlee_v20` (exported
 for route-level A/B); the E279 LOW/HIGH tapes from our v10.
 
@@ -44,9 +53,35 @@ for route-level A/B); the E279 LOW/HIGH tapes from our v10.
 | 1 | **Regression vs v9/v10** | `h2h_v9v10.py`-style: 10 seeds × 2 seats vs `ours_v9_main`, `ours_v10_main` | v11 must beat v10 (≥ 55% + positive mean margin) and not regress vs v9 (≥ v10's own margin vs v9) |
 | 2 | **Meta gate** | 10 seeds × 2 seats vs `boatlee_v20` (multi-route) | must turn v10's 0-6 into a win; this is the ladder-decay gate |
 | 3 | **Meta panel** | 5 seeds × 2 seats vs kaito_v25/v27, lugovoy_v16, prvsiyan_soil/moon, steven_x544, pilkwang, andrew_teacher | no family may beat us by > v10's current deficit to it |
-| 4 | **Ladder-loss veto** | replay the 26 recorded v10 losses with the *recorded opponent actions* as a fixed tape; require v11 to flip ≥ 60% (prvsiyan's own protocol) | flips recorded losses, not just fresh games |
+| 4 | **Ladder-loss veto** | replay the 26 recorded v10 losses with the *recorded opponent actions* as a fixed tape; require v11 to flip ≥ 60% (prvsiyan's own protocol) | **caveat: v10 already flips 26/26 (+112k mean)** — recorded tapes are open-loop and too weak to discriminate. Keep as a smoke test (100% is the floor, not a win signal); the discriminating gates are #2/#3 (live agents) and the ladder itself |
 | 5 | **Mirror sanity** | v11 vs v11 and v11 vs e279 | deterministic, margin ≈ 0; preempt layers must not fire against ourselves |
 | 6 | **Robustness screen** | vs `starter`/`pass` both seats, 3 seeds; zero errors; shed-overflow, weed, room-evac probes | no action-list errors; latency ≤ 1 ms/step; size ≤ 100 MiB |
+
+### Parallelism (implemented 2026-08-20)
+
+`agent/h2h_v11.py` runs games across CPU cores via `multiprocessing.Pool` (pattern from
+`roundrobin.py`): agents are loaded inside workers with a per-process module cache
+(module objects don't pickle), `mp.freeze_support()`, run as a file. Full battery
+(12 opponents × 10 seeds × 2 seats = 240 games) takes **~6 min wall on the M3**
+(7 workers, ~5.4× speedup vs serial). `agent/h2h_loss_veto.py` uses the same pattern
+(26 losses in ~40 s).
+
+### v10 baseline (recorded 2026-08-20, `agent/routes/h2h_v11.json`, 10 seeds × 2 seats)
+
+| opponent | W-L-T | mean margin |
+|---|---|---|
+| v9 (regression) | 17-3-0 | +1,253 |
+| v10 (mirror) | 4-4-12 | +0 |
+| **boatlee_v20 (multi-route)** | **0-20-0** | **−4,790** |
+| steven_x544 | 14-6-0 | +542 |
+| kaito_v25 / v27 | 20-0-0 / 20-0-0 | +16,065 / +10,453 |
+| lugovoy_v16 | 19-1-0 | +7,109 |
+| prvsiyan_soil / moon | 17-3-0 / 19-1-0 | +5,292 / +7,530 |
+| pilkwang | 20-0-0 | +26,855 |
+| e279 mirror | 19-1-0 | +1,589 |
+
+**Gate interpretation:** v11's first bar is simply matching v10 everywhere (17-3 vs v9,
+20-0 vs the single-route family) and beating the multi-route agent (0-20 → win).
 
 ### Protocols and metrics
 - Every game: 720 turns, fixed seed, both seats; count only `DONE`/`DONE`.
@@ -56,16 +91,19 @@ for route-level A/B); the E279 LOW/HIGH tapes from our v10.
   opponents — v10 lesson).
 - Re-run determinism check (byte-identical across two runs) on the shipped artifact.
 
-## 3. Harness work needed (commit with the plan)
+## 3. Harness work (status)
 
-1. `agent/h2h_v11.py` — v11-vs-all battery (extends `h2h_v10.py` with the 2026-08-20
-   opponents and the mandatory v9/v10 regression pair).
-2. `agent/analyze_v10_losses.py` — committed version of the audit script used for the
-   analysis (signatures, family classification, fertilizer race trace, per-item
-   revenue attribution) so the veto suite can reuse it.
-3. `agent/export_v20_tapes.py` — export the 10 tapes from boatlee_v20 to
-   `agent/tapes/v20/` for route-level A/B.
-4. `agent/h2h_loss_veto.py` — ladder-loss veto harness (recorded opponent tape replay).
+Done (committed on `v11`):
+1. `agent/h2h_v11.py` — parallel battery (regression + meta opponents, mp.Pool, W-L-T,
+   saves `agent/routes/h2h_v11.json`).
+2. `agent/h2h_loss_veto.py` — parallel ladder-loss veto (recorded-opponent-tape replay).
+3. `agent/decode_notebooks.py` — generic notebook-agent decoder (b85/b64/tar/%%writefile).
+4. `agent/opponents/notebooks/2026-08-20/` + `2026-08-20-tier2/` — decoded meta agents
+   (+ `agent/tier2_fingerprint.py` for the fingerprint table).
+5. `agent/export_v20_tapes.py` + `agent/tapes/v20/` — the 10 multi-route tapes.
+
+Still to do when the v11 build starts: `agent/h2h_loss_veto.py --candidate <v11>` reruns,
+and the tier-2 opponents get added to the `h2h_v11.py` roster.
 
 ## 4. Candidate directions for v11 (from the analysis — for the build phase, not this plan)
 
@@ -75,14 +113,16 @@ Ranked by expected value, each with a test hook:
    gate on suite #2/#3. Cheapest, directly counters the #1 threat.
 2. **Fix the fertilizer plan**: new-3Q harvests ~1,000 more units; investigate
    collect-schedule + SELL-slot allocation (route-level A/B on exported tapes;
-   attribute revenue per item per game).
+   attribute revenue per item per game). Also evaluate a **fertilizer market relay**
+   (boatlee v16-rc2 / llccqq dual): sell fertilizer 3 turns ahead to near-mirror farms
+   with a debt-accounted guard — directly attacks the race we lose.
 3. **Route refresh**: re-pull the current top-30 episodes (live dataset refreshed
    2026-08-20), screen strict-future, replace the stale E279 continuation
    (kaitofukami v25/v27's move).
 4. **C166-style sparse adaptation**: compare the two visible farms at checkpoints and
    shift production when the opponent diverges (defense vs the adaptive/wool ranches).
-5. Longshots: seed-trim overlay (steven), learned residual (andrew) — revisit only if
-   1–3 don't close the gap.
+5. Longshots: seed-trim overlay (steven x544 / raykk K320), 5-agent SELL-vote ensemble
+   (llccqq top-5), learned residual (andrew) — revisit only if 1–4 don't close the gap.
 
 ## 5. Ship gate (in order)
 

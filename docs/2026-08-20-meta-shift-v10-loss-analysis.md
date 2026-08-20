@@ -144,6 +144,23 @@ previous session (files in `agent/opponents/notebooks/` and
 | — | andrewsokolovsky/breaking-the-tie | 65 | **new — analysed**: C166 teacher + learned BC residual (only ML notebook) |
 | — | pilkwang/structured economic policy | 95 | **new — analysed**: full responsive economic policy (2015 lines) |
 
+### Tier-2 sweep (2026-08-20, decoded by subagent → `agent/opponents/notebooks/2026-08-20-tier2/`)
+
+| notebook | technique class | verdict |
+|---|---|---|
+| boatlee/v16-rc2 near-mirror-market-relay | **FERT market relay** sold 3 turns ahead to near-mirror farms (debt-accounted guard) | NEW — attacks the exact fertilizer race we lose; claims 20-0-4 vs Kaito v27 |
+| web3cainiao v21 tactical-memory | Kaito v21 medoid route + 490-entry market-memory hazard + conservative clone preempt | NEW for us (older than v25/v27); claims live 39-1 vs v20 |
+| llccqq top-5-meta-ensemble | **5-agent ensemble + SELL-vote reordering** (consensus SELL priority) | NEW technique |
+| llccqq weedproof-clone-market | distilled real-game trace + clone front-running + adaptive pricing | NEW-ish |
+| prvsiyan frontier-lab strategy-improvement | **14-route syouya/zero-waste all-router** (feature router, 406 KB) | NEW technique |
+| raykkretzschmar rank-your-agent | eval/ranking harness; ships boatlee_v20 + K320 late-seed-trim wrapper | fork of boatlee_v20 (seed-trim = steven x544 idea) |
+| tetsutani read-the-town | boatlee_v20 + early WOOL premium preempt + guards | fork of boatlee_v20 |
+| llccqq dual-market-relay | v16-rc2 fork + two-tier FERT relay (3/4-turn) | fork |
+| kunaldesale 2026-v1 / ttv1, reyhanksatria | boatlee_v20 / E279 re-published verbatim | forks (byte-identical) |
+
+New sell fingerprints found: v21 tape `237/190/229/267/164/132`, syouya/zero-waste
+`273/855/235/309/190/123`, high-economy trace family `~445/1100/700/650/375/225`.
+
 ---
 
 ## 3. The multi-route agent (boatlee v20 = tetsutani = flexonafft) — the #1 threat
@@ -205,7 +222,9 @@ The ladder's #1 problem reproduces locally against the multi-route agent.
 | Weed repair (kaitofukami v20, boatlee, prvsiyan_soil) | ✅ state-free 8-step replay |
 | Midgame/late-game route refresh (kaitofukami v25/v27) | ❌ route frozen since E279 (Aug-13 donor) |
 | Fertilizer-maxed 3Q market plan (new meta) | ❌ our tape sells ~1,000 fewer fert units |
+| Fertilizer market relay vs near-mirrors (boatlee v16-rc2) | ❌ |
 | 5-route + legacy anti-mirror counter (boatlee v20) | ❌ |
+| Multi-agent SELL-vote ordering (llccqq top-5) | ❌ |
 | Sparse-checkpoint farm adaptation vs mirror (prvsiyan C166) | ❌ |
 | Seed-buy trimming beyond feasible window (steven x544) | ❌ |
 | Learned residual layer / ML (andrewsokolovsky) | ❌ (heuristics + tape only) |
