@@ -83,6 +83,41 @@ for route-level A/B); the E279 LOW/HIGH tapes from our v10.
 **Gate interpretation:** v11's first bar is simply matching v10 everywhere (17-3 vs v9,
 20-0 vs the single-route family) and beating the multi-route agent (0-20 → win).
 
+## v11 candidate — results (2026-08-20, `agent/candidate_v11.py`)
+
+Built as: multi-route base (boatlee_v20) + our overlay
+(`agent/v11_overlay.py`, wired by `agent/build_v11_main.py`):
+1. **Late seed-trim** (steven x544 / raykk K320 lineage, ported + debugged — the
+   original port had a bogus 24-step horizon that over-trimmed plantable seeds and
+   caused a 0-12 regression; fixed to scan to the end of the feasible planting
+   window).
+2. **Fertilizer arm** (our v6-idea layer): when the opponent is observed filling
+   fertilizer from market inventory deltas (fert has no town demand, clean signal),
+   the preempt also pulls the next scheduled FERTILIZER sells one step early,
+   through the base's due-ledger (repayment at step+1) so nothing oversells.
+3. Measured **negative result kept OFF**: v10's step+2 mirror pull (herd-gated)
+   loses to an equally strong preempter (base wins 0-12 / −8,451) — extra volume
+   pulls double-dump into the opponent's own shift. Flag `_V11_MIRROR_PULL = False`.
+
+Full battery (10 seeds × 2 seats, current `agent/main.py` = candidate_v11):
+
+| opponent | W-L-T | mean margin | v10 baseline for reference |
+|---|---|---|---|
+| v9 (regression) | 20-0-0 | +5,701 | 17-3 +1,253 |
+| v10 (regression) | 20-0-0 | +5,577 | mirror |
+| **boatlee_v20 (multi-route)** | **20-0-0** | **+809** | **0-20 −4,790** |
+| kaito_v25 / v27 | 20-0-0 / 17-3-0 | +13,680 / +8,352 | 20-0 / 20-0 |
+| lugovoy_v16 | 16-4-0 | +4,998 | 19-1 |
+| prvsiyan soil / moon | 14-6-0 / 16-4-0 | +4,137 / +5,876 | 17-3 / 19-1 |
+| steven_x544 | 20-0-0 | +4,749 | 14-6 +542 |
+| pilkwang | 20-0-0 | +27,372 | 20-0 |
+| e279 mirror | 20-0-0 | +5,701 | 19-1 |
+
+All ship gates pass: beats v10 and v9, beats the multi-route gate (0-20 → 20-0),
+meta panel positive everywhere, 0 errors. Loss-veto smoke: 26/26 flips (open-loop
+tapes; floor, not a signal). The +809 mean vs the base is mirror-thin but a clean
+20-0 sweep — in mirrors the seed-trim saves wasted late-season seed money.
+
 ### Protocols and metrics
 - Every game: 720 turns, fixed seed, both seats; count only `DONE`/`DONE`.
 - Report per matchup: W-L, mean margin, mean bank, mirror share (|margin| ≤ 2.3k),
@@ -111,11 +146,15 @@ Ranked by expected value, each with a test hook:
 1. **Adopt the 5-route selector** (or a superset): our codebase already carries the
    wrapper; add the missing tapes + `_kawa_route_label` router + legacy counter, then
    gate on suite #2/#3. Cheapest, directly counters the #1 threat.
-2. **Fix the fertilizer plan**: new-3Q harvests ~1,000 more units; investigate
-   collect-schedule + SELL-slot allocation (route-level A/B on exported tapes;
-   attribute revenue per item per game). Also evaluate a **fertilizer market relay**
-   (boatlee v16-rc2 / llccqq dual): sell fertilizer 3 turns ahead to near-mirror farms
-   with a debt-accounted guard — directly attacks the race we lose.
+2. **Fix the fertilizer plan** (corrected scope): `COLLECT_FERTILIZER` yields 1 unit
+   and SELL fills from the shed only — the filled gap vs the new-3Q family is
+   ~50–80 units/game (~$1.5–2.5k), not the ~1,000-unit order-volume delta. The real
+   lever is fill efficiency: keep the shed from overflowing (more SELL slots for
+   fertilizer when it refills), sell it earlier, and don't let FEED/FERTILIZE
+   competition starve the shed. Evaluate a **fertilizer market relay** (boatlee
+   v16-rc2 / llccqq dual): sell fertilizer ahead to near-mirror farms with a
+   debt-accounted guard. Measure with `agent/revenue_attrib_exact.py` (filled
+   units × step price), not order quantities.
 3. **Route refresh**: re-pull the current top-30 episodes (live dataset refreshed
    2026-08-20), screen strict-future, replace the stale E279 continuation
    (kaitofukami v25/v27's move).

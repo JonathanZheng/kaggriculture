@@ -12,10 +12,15 @@
    one-family mirrors (Aug 13–16: the 10C4S tape family) to **seven+ distinct families**
    (Aug 17–20). Our last 40 games: **14W-26L (35%), mean margin −2,196**; public score
    slid from ~2700 to 2519.8.
-2. **The dominant new family beats us on fertilizer.** The new-meta "3Q" market plan
-   (sold by mid-ladder teams like Khalid, u, Rayk Kretzschmar, WeAreFarmers…) harvests
-   and dumps ~2,900–3,000 fertilizer units/game vs our 1,906 — **+$33–37k gross per game**
-   from fertilizer alone (verified by money-delta attribution on losses).
+2. **The dominant new family beats us on fertilizer — but the earlier numbers were
+   order-quantity artifacts.** `COLLECT_FERTILIZER` yields exactly 1 unit/action and
+   SELL fills only from the shed, so a tape "selling 2,932 fertilizer" with ~300
+   collects is mostly *unfilled order volume*. Filled fertilizer per player per game
+   is ~200–320 units (verified against market inventory deltas in local engine runs);
+   the real gap vs the new-3Q family is ~50–80 units/game (~$1.5–2.5k), plus earlier
+   premium sell timing. The corrected per-item attribution tool is
+   `agent/revenue_attrib_exact.py`; the seed-90288225 matchup shows v10 257u vs
+   multi-route 325u filled.
 3. **The top notebooks confirm the shift.** boatlee V20 / tetsutani / flexonafft all ship
    the *same* multi-route agent: our v17/E279 codebase + **5 route tapes + a shop-draw
    router**. Our v10 has only 2 tapes and a narrower router. Locally, **v10 vs the
@@ -71,31 +76,29 @@ The 8-13 era's "ranks 2–20 are mirror matches" is gone: the top-20 now spans 7
 and the top notebooks (boatlee V20, tetsutani) explicitly select among 5 routes by shop
 draw.
 
-### 1.3 The decisive mechanism: the fertilizer race
+### 1.3 The fertilizer race (corrected 2026-08-20 — filled units, not order volume)
 
-Money-delta attribution (exact per-order revenue, engine prices) on losses:
+**Correction:** the original claim of ≈+$33–37k/game from fertilizer was an
+order-quantity artifact. The engine sells fertilizer only from the shed, and
+`COLLECT_FERTILIZER` yields exactly 1 unit per successful collect (an animal tile,
+once per day). Order quantities in action logs are NOT filled quantities. Verified
+on local engine runs (`agent/revenue_attrib_exact.py`): filled fertilizer per
+player is ~200–320 units/game, and the market inventory delta matches the sum of
+both players' fills (~478–493 units across both players on 1.32.7; the earlier
+"cumulative fert sold 2,999 vs 1,906" trace counted SELL *order* quantities).
 
-| game | opponent family | our fert rev | their fert rev | fert delta |
-|---|---|---|---|---|
-| 94806018 vs u | new-3Q | $83,277 (1,906 u) | $120,749 (2,932 u) | **+$37,472** |
-| 94938525 vs Rayk | new-3Q | $83,614 | $116,980 | **+$33,366** |
+What is still true:
+- The fertilizer race is real but small: the new-3Q family fills ~50–80 more units
+  per game (e.g. seed 90288225: 325 vs 257) and sells its premium items 1–2 steps
+  earlier — worth ~$1.5–2.5k, not $30k+.
+- Fertilizer has no town demand; its price decays with inventory and hits the $1
+  floor — the first to dump captures the better prices.
+- The order-volume difference (2,932 vs 1,906 SELL orders) still matters at the
+  ORDER level: more fertilizer SELL slots = more chances to fill whenever the shed
+  refills, and slot position affects the price the first units get. Second-order.
 
-Fertilizer has no town demand; its price decays monotonically as inventory grows and
-hits the $1 floor at +493 inventory. In a head-to-head, fertilizer is a **race**: the
-first to dump captures the high prices. Trace of ep 94806018 (cumulative fert sold):
-
-```
-d12: opp 209  us 180
-d16: opp 517  us 449
-d20: opp 1455 us 1047
-d24: opp 2462 us 1678
-d28: opp 2980 us 1886   (final 2999 vs 1906)
-```
-
-Both agents run ~296–306 COLLECT_FERTILIZER actions; the new-3Q tape still ends up with
-~1,000 more sellable units — its collect schedule harvests more per action and its SELL
-plan devotes more slots to fertilizer. Our E279 tape wins the *solo* economy
-(159.8k vs pass, higher than the new-3Q's 125.1k) but loses the interactive race.
+The dominant loss drivers are elsewhere (see §1.4): mirror coin-flips at low bank
+(both agents crash each other's prices) and the adaptive/multi-route families.
 
 ### 1.4 What the losses look like (40-game audit)
 
