@@ -16,8 +16,8 @@ base_src = BASE.read_text()
 overlay_src = OVERLAY.read_text()
 lines = overlay_src.splitlines()
 body = "\n".join(l for l in lines if not l.startswith('"""'))
-body = body.split("_V13_HEDGE_ON = True", 1)[1]
-body = "_V13_HEDGE_ON = True" + body
+body = body.split("_V13_FERT_ON = True", 1)[1]
+body = "_V13_FERT_ON = True" + body
 
 out = base_src + "\n\n" + body
 OUT.write_text(out)

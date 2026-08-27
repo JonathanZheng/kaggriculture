@@ -64,17 +64,20 @@ def battery(a_path, b_path, label, flags=None, seeds=SEEDS):
 if __name__ == "__main__":
     mp.freeze_support()
     v12 = Path("agent/candidate_v12.py")
+    v13 = Path("agent/candidate_v13.py")
     v11 = Path("agent/candidate_v11.py")
     v21 = Path("agent/opponents/notebooks/2026-08-24/boatlee_v21-r1-public-state-route-portfolio__main.py")
     quick = "--quick" in sys.argv
     if quick:
         SEEDS = SEEDS[:5]
-    # the plain v21-r1 base as the reference
     v10 = Path("agent/candidate_v10.py")
-    v11 = Path("agent/candidate_v11.py")
     more = [90271001, 90268811, 90264400, 90263117, 90261945,
             90260133, 90259090, 90257780, 90256102, 90254811]
-    more = [90271001, 90268811, 90264400, 90263117, 90261945,
-            90260133, 90259090, 90257780, 90256102, 90254811]
-    battery(v21, v11, "v21r1-base vs v11 s2", seeds=more)
-    battery(v21, v10, "v21r1-base vs v10 s2", seeds=more)
+    s3 = [90253100, 90252230, 90251111, 90250999, 90249490,
+          90248123, 90247001, 90246100, 90245009, 90244090]
+    battery(v13, v12, "v13-fert vs v12 s1", seeds=SEEDS)
+    battery(v13, v12, "v13-fert vs v12 s2", seeds=more)
+    battery(v13, v12, "v13-fert vs v12 s3", seeds=s3)
+    battery(v13, v11, "v13-fert vs v11 s1", seeds=SEEDS)
+    battery(v13, v11, "v13-fert vs v11 s2", seeds=more)
+    battery(v13, v11, "v13-fert vs v11 s3", seeds=s3)

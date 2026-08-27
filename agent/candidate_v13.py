@@ -515,72 +515,49 @@ agent = _v12_agent
 def _kaggle_submission_entrypoint(obs, configuration=None):
     return _v12_agent(obs, configuration)
 
-_V13_HEDGE_ON = True
-_V13_HEDGE_MAX = 18        # max extra wheat units per hedge fire
-_V13_HEDGE_PRICE_CAP = 31  # only hedge while wheat price <= this
-_V13_HEDGE_BARN_CAP = 55   # never hold more wheat than this in the shed
-_V13_HEDGE_SHED_RESERVE = 20  # keep this much shed headroom free
-_V13_SHED_CAP = 100        # ladder default shedCapacity
+_V13_FERT_ON = True
+_V13_FERT_MIN_PRICE = 40   # only pull the fert sell while the price is decent
+_V13_ORDER_SLOTS = 10
 
 
-def _v13_step(obs):
-    return int(obs.get("step", 0) or 0)
-
-
-def _v13_shed_usage(obs):
+def _v13_shed_fert(obs):
     invs = (obs.get("private") or {}).get("inventories") or []
-    total = 0
-    wheat = 0
+    held = 0
     for t in invs:
         if isinstance(t, dict):
-            for k, v in t.items():
-                if isinstance(v, (int, float)):
-                    total += v
-                    if k == "WHEAT":
-                        wheat += v
-    return total, wheat
+            v = t.get("FERTILIZER", 0)
+            if isinstance(v, (int, float)):
+                held += v
+    return held
 
 
-def _v13_wheat_hedge(obs, action):
-    m = action.get("market") or []
-    if not m or len(m) >= _V13_HEDGE_ORDER_SLOTS:
+def _v13_fert_sell_at_collect(obs, action):
+    farmer = action.get("farmer") or []
+    if not (isinstance(farmer, list) and "COLLECT_FERTILIZER" in farmer):
         return action
-    has_wheat_buy = False
-    for o in m:
-        if (
-            isinstance(o, list)
-            and len(o) >= 3
-            and o[0] == "BUY_PRODUCT"
-            and o[1] == "WHEAT"
-        ):
-            has_wheat_buy = True
-            break
-    if not has_wheat_buy:
+    m = action.get("market") or []
+    if len(m) >= _V13_ORDER_SLOTS:
         return action
     prices = (obs.get("market") or {}).get("prices") or {}
-    wprice = prices.get("WHEAT")
-    if not isinstance(wprice, (int, float)) or wprice > _V13_HEDGE_PRICE_CAP:
+    fert_price = prices.get("FERTILIZER")
+    if not isinstance(fert_price, (int, float)) or fert_price < _V13_FERT_MIN_PRICE:
         return action
-    total, wheat = _v13_shed_usage(obs)
-    headroom = max(0, _V13_SHED_CAP - total - _V13_HEDGE_SHED_RESERVE)
-    barn_room = max(0, _V13_HEDGE_BARN_CAP - wheat)
-    extra = min(_V13_HEDGE_MAX, int(headroom), int(barn_room))
-    if extra <= 0:
+    held = _v13_shed_fert(obs)
+    if held <= 0:
         return action
     out = dict(action)
-    out["market"] = list(m) + [["BUY_PRODUCT", "WHEAT", extra]]
+    out["market"] = list(m) + [["SELL", "FERTILIZER", held]]
     return out
 
-
-_V13_HEDGE_ORDER_SLOTS = 10
 
 _V13_BASE_AGENT = agent  # the v12's agent (v21-r1 base + seed-trim)
 
 
 def _v13_agent(obs, configuration=None):
     action = _V13_BASE_AGENT(obs, configuration)
-    if _V13_HEDGE_ON and isinstance(action, dict):
-        action = _v13_wheat_hedge(obs, action)
+    if isinstance(action, dict):
+        if _V13_FERT_ON:
+            action = _v13_fert_sell_at_collect(obs, action)
     return action
 
 

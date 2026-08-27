@@ -1,90 +1,70 @@
-"""v13 overlay: the wheat-buy hedge (post-wrapper on the v12's agent).
+"""v13 overlay: fert-sell-at-collection (post-wrapper on the v12's agent).
 
-The market's WHEAT inventory is drained by every player's feed buys and never
-refills, so the wheat price ratchets from its 25 base up to 45-54 late-game
-(corpus: 44,968 buy orders paid 40.75 avg; late-game buys 45.69). The tapes
-buy wheat at fixed feed-need steps regardless of the price.
+The FERTILIZER market is a pure-seller ratchet: everyone's animals collect
+fert daily (COLLECT_FERTILIZER) and no one buys it, so the price slides
+monotonically from ~100 down toward the floor as the game floods it
+(corpus: end inventory excess +477, prices hitting 1). Measured on the v12
+itself: its fert sells at 99 -> 53, but in ~24-step batches (18 units at a
+time) because the tape sells on a fixed grid while collections are daily.
+Every unit sold a few steps later is sold cheaper, and the held fert clogs
+the shed.
 
-The hedge: when the tape's action buys wheat AND the current wheat price is
-cheap (inventory near/above equilibrium), buy EXTRA wheat now. The extra fills
-the shed; the tape's later expensive buys then fail cleanly (shed-full) and
-the herd eats the cheap stock instead. Saving = (dear - cheap) x hedge volume.
+The layer: when the action's farmer collects fertilizer AND the shed holds
+fert AND the current price is still good, add a SELL FERTILIZER order for
+the held amount at the same step. The tape's later scheduled fert sells then
+fail cleanly (empty shed) and the net effect is the same total sold, earlier
+= the higher prices.
 
 Safety:
-  - the hedge only fires when the action already buys wheat (a feed-need step)
-  - the extra order is appended only if the action has order-slot headroom
-    (max_orders = 10; a failed hedge order aborts alone, never the tape's)
-  - the volume is bounded by the shed's free space and a barn-wheat cap; the
-    animal products live on the animals' tiles (max_held), not the shed, so
-    the hedge cannot stall milk/wool harvesting
+  - fires only on the collector steps (fert is present in the shed)
+  - the order is appended only with slot headroom (max_orders = 10)
+  - the quantity is exactly the shed's held fert (never oversells; a failed
+    order aborts alone, never the tape's orders)
 """
 
-_V13_HEDGE_ON = True
-_V13_HEDGE_MAX = 18        # max extra wheat units per hedge fire
-_V13_HEDGE_PRICE_CAP = 31  # only hedge while wheat price <= this
-_V13_HEDGE_BARN_CAP = 55   # never hold more wheat than this in the shed
-_V13_HEDGE_SHED_RESERVE = 20  # keep this much shed headroom free
-_V13_SHED_CAP = 100        # ladder default shedCapacity
+_V13_FERT_ON = True
+_V13_FERT_MIN_PRICE = 40   # only pull the fert sell while the price is decent
+_V13_ORDER_SLOTS = 10
 
 
-def _v13_step(obs):
-    return int(obs.get("step", 0) or 0)
-
-
-def _v13_shed_usage(obs):
+def _v13_shed_fert(obs):
     invs = (obs.get("private") or {}).get("inventories") or []
-    total = 0
-    wheat = 0
+    held = 0
     for t in invs:
         if isinstance(t, dict):
-            for k, v in t.items():
-                if isinstance(v, (int, float)):
-                    total += v
-                    if k == "WHEAT":
-                        wheat += v
-    return total, wheat
+            v = t.get("FERTILIZER", 0)
+            if isinstance(v, (int, float)):
+                held += v
+    return held
 
 
-def _v13_wheat_hedge(obs, action):
-    m = action.get("market") or []
-    if not m or len(m) >= _V13_HEDGE_ORDER_SLOTS:
+def _v13_fert_sell_at_collect(obs, action):
+    farmer = action.get("farmer") or []
+    if not (isinstance(farmer, list) and "COLLECT_FERTILIZER" in farmer):
         return action
-    has_wheat_buy = False
-    for o in m:
-        if (
-            isinstance(o, list)
-            and len(o) >= 3
-            and o[0] == "BUY_PRODUCT"
-            and o[1] == "WHEAT"
-        ):
-            has_wheat_buy = True
-            break
-    if not has_wheat_buy:
+    m = action.get("market") or []
+    if len(m) >= _V13_ORDER_SLOTS:
         return action
     prices = (obs.get("market") or {}).get("prices") or {}
-    wprice = prices.get("WHEAT")
-    if not isinstance(wprice, (int, float)) or wprice > _V13_HEDGE_PRICE_CAP:
+    fert_price = prices.get("FERTILIZER")
+    if not isinstance(fert_price, (int, float)) or fert_price < _V13_FERT_MIN_PRICE:
         return action
-    total, wheat = _v13_shed_usage(obs)
-    headroom = max(0, _V13_SHED_CAP - total - _V13_HEDGE_SHED_RESERVE)
-    barn_room = max(0, _V13_HEDGE_BARN_CAP - wheat)
-    extra = min(_V13_HEDGE_MAX, int(headroom), int(barn_room))
-    if extra <= 0:
+    held = _v13_shed_fert(obs)
+    if held <= 0:
         return action
     out = dict(action)
-    out["market"] = list(m) + [["BUY_PRODUCT", "WHEAT", extra]]
+    out["market"] = list(m) + [["SELL", "FERTILIZER", held]]
     return out
 
-
-_V13_HEDGE_ORDER_SLOTS = 10
 
 _V13_BASE_AGENT = agent  # the v12's agent (v21-r1 base + seed-trim)
 
 
 def _v13_agent(obs, configuration=None):
     action = _V13_BASE_AGENT(obs, configuration)
-    if _V13_HEDGE_ON and isinstance(action, dict):
-        action = _v13_wheat_hedge(obs, action)
+    if isinstance(action, dict):
+        if _V13_FERT_ON:
+            action = _v13_fert_sell_at_collect(obs, action)
     return action
 
 
