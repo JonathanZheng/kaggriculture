@@ -760,117 +760,226 @@ import os
 
 import copy
 
-_V14_VARIANT = os.environ.get("V14_VARIANT", "C16")
+_V15_VARIANT = os.environ.get("V15_VARIANT", "F5")
 
-_V14_TWEAKS = {
-    "C1": {},                                          # stock v43 (sanity)
-    "C2": {"yarn_first_start": 112, "yarn_second_start": 177},  # switch later
-    "C3": {"yarn_first_start": 64, "yarn_second_start": 129},   # switch earlier
-    "C4": {"shed_headroom": 25},
-    "C5": {"shed_headroom": 5},
-    "C6": {"egg_cash_reserve": 5000.0, "egg_batch": 20},
+_V15_MM_SPECS = {
+    "F0": None,
+    "F1": {"gate": 28, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F2": {"gate": 30, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F3": {"gate": 32, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F4": {"gate": 35, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F5": {"gate": 40, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F6": {"gate": 32, "batch": 5, "reserve": 2500.0, "demand_min": 0},
+    "F7": {"gate": 32, "batch": 20, "reserve": 2500.0, "demand_min": 0},
+    "F8": {"gate": 28, "batch": 40, "reserve": 5000.0, "demand_min": 0},
+    "F9": {"gate": 32, "batch": 10, "reserve": 2500.0, "demand_min": 2},
+    "F10": {"gate": 45, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F11": {"gate": 48, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F12": {"gate": 50, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "F13": {"gate": "adaptive", "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "C1": {"gate": 40, "batch": 10, "reserve": 2500.0, "demand_min": 0},
+    "C2": {"gate": 40, "batch": 10, "reserve": 2500.0, "demand_min": 2},
 }
 
+_V15_MM_SPEC = _V15_MM_SPECS.get(_V15_VARIANT)
+_V15_MM_GATE = None if _V15_MM_SPEC is None else _V15_MM_SPEC["gate"]
+_V15_MM_ADAPTIVE = _V15_MM_GATE == "adaptive"
+_V15_MM_GATE = None if _V15_MM_ADAPTIVE else _V15_MM_GATE
+_V15_OPP_WHEAT_ACC = {0: 0.0, 1: 0.0}
+_V15_OPP_WHEAT_TS = {0: -1, 1: -1}
+_V15_ADAPTIVE_TIGHT = 42.0
+_V15_ADAPTIVE_LOOSE = 60.0
+_V15_ADAPTIVE_THRESHOLD = 200.0
+_V15_MM_DEMAND_MIN = 0 if _V15_MM_SPEC is None else _V15_MM_SPEC["demand_min"]
+_V15_SB_PRICE_GATE = 95.0
+_V15_OPP_WHEAT_ACC_LAST = {0: 10000.0, 1: 10000.0}
+_V15_SB_FIELDS_GATE = 2
 
-def _v14_route_edits(routes, variant):
-    """In-place route table edits per variant. Returns True if any applied."""
-    if variant not in ("C7", "C8", "C9"):
-        return False
-    r = routes["default"]
-    if variant == "C7":
-        # first cow buy @96 -> @48 (milk ~2 days earlier)
-        for i in (96, 48):
-            assert isinstance(r[i], dict) and r[i].get("market") is not None
-        cow = None
-        for o in r[96]["market"]:
-            if isinstance(o, list) and o and o[0] == "BUY_ANIMAL" and o[1] == "COW":
-                cow = o
-                break
-        if cow is None:
-            return False
-        r[96]["market"] = [o for o in r[96]["market"] if o is not cow]
-        r[48]["market"] = list(r[48]["market"]) + [cow]
+_V15_MARKET_MODE = _V15_VARIANT in ("M1", "C1", "C2")
+_V15_POLICY = _V43_POLICY
+
+
+def _v15_step(obs):
+    return int(obs.get("step", 0) or 0)
+
+
+def _v15_opp_strawberry_fields(obs):
+    seat = 1 if int((obs.get("player") or 0) or 0) == 1 else 0
+    farms = list(obs.get("farms") or [])
+    if len(farms) < 2:
+        return 0
+    farm = farms[1 - seat]
+    count = 0
+    for row in farm.get("tiles") or []:
+        for tile in row:
+            if isinstance(tile, dict) and tile.get("kind") == "PLANT" and tile.get("crop") == "STRAWBERRY":
+                count += 1
+    return count
+
+
+def _v15_strawberry_signal(obs):
+    prices = (obs.get("market") or {}).get("prices") or {}
+    sp = prices.get("STRAWBERRY")
+    if isinstance(sp, (int, float)) and sp < _V15_SB_PRICE_GATE:
         return True
-    if variant == "C8":
-        # second+third cow buys @154/@157 -> @120 (ramp earlier)
-        moves = ((154, 120), (157, 120))
-        moved = 0
-        for src, dst in moves:
-            for o in list(r[src]["market"]):
-                if isinstance(o, list) and o and o[0] == "BUY_ANIMAL" and o[1] == "COW":
-                    r[src]["market"].remove(o)
-                    r[dst]["market"] = list(r[dst]["market"]) + [o]
-                    moved += 1
-        return moved > 0
-    if variant == "C9":
-        # milk cows on both main routes: same edit as C7 for yarn_second too
-        ok = False
-        for route in ("default", "yarn_second"):
-            rr = routes[route]
-            for i in (96, 48):
-                assert isinstance(rr[i], dict)
-            cow = None
-            for o in rr[96]["market"]:
-                if isinstance(o, list) and o and o[0] == "BUY_ANIMAL" and o[1] == "COW":
-                    cow = o
-                    break
-            if cow is not None:
-                rr[96]["market"] = [o for o in rr[96]["market"] if o is not cow]
-                rr[48]["market"] = list(rr[48]["market"]) + [cow]
-                ok = True
-        return ok
-    return False
+    return _v15_opp_strawberry_fields(obs) >= _V15_SB_FIELDS_GATE
 
 
-_V14_ROUTES = copy.deepcopy(_V43_ROUTES)
-_edited = _v14_route_edits(_V14_ROUTES, _V14_VARIANT)
-
-_V14_PARAMS = dict(_V43_CONFIG.__dict__)
-_V14_PARAMS.pop("_V14_VARIANT", None)
-_V14_CONFIG = _V43Config(**{**_V14_PARAMS, **_V14_TWEAKS.get(_V14_VARIANT, {})})
-_V14_POLICY = _v43_build(_V14_ROUTES, _V14_CONFIG)
-
-
-if _V14_VARIANT in ("C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18"):
+if _V15_MM_SPEC is not None:
     from v24.market_maker import MarketMakerConfig, MarketMakerExpert
-    _V14_MM_PARAMS = {
-        "C10": {"start_step": 260, "max_batch": 10, "minimum_cash_reserve": 2500.0},
-        "C11": {"start_step": 260, "max_batch": 20, "minimum_cash_reserve": 5000.0},
-        "C12": {"start_step": 180, "max_batch": 10, "minimum_cash_reserve": 2500.0},
-        "C13": {"start_step": 260, "max_batch": 30, "minimum_cash_reserve": 5000.0},
-        "C14": {"start_step": 260, "max_batch": 20, "minimum_cash_reserve": 10000.0},
-        "C15": {"start_step": 320, "max_batch": 20, "minimum_cash_reserve": 5000.0},
-        "C16": {"start_step": 260, "max_batch": 40, "minimum_cash_reserve": 5000.0},
-        "C17": {"start_step": 260, "max_batch": 40, "minimum_cash_reserve": 7500.0},
-        "C18": {"start_step": 260, "max_batch": 60, "minimum_cash_reserve": 5000.0},
-    }[_V14_VARIANT]
-    _V14_MM = MarketMakerExpert(
-        _V14_ROUTES["default"],
+    _V15_MM = MarketMakerExpert(
+        _V43_ROUTES["default"],
         MarketMakerConfig(
             enabled=True,
             item="WHEAT",
             feed_item="WHEAT",
-            start_step=int(_V14_MM_PARAMS["start_step"]),
+            start_step=180,
             stop_entry_step=716,
-            max_batch=int(_V14_MM_PARAMS["max_batch"]),
+            max_batch=int(_V15_MM_SPEC["batch"]),
             minimum_expected_profit=1.0,
-            minimum_cash_reserve=float(_V14_MM_PARAMS["minimum_cash_reserve"]),
+            minimum_cash_reserve=float(_V15_MM_SPEC["reserve"]),
             feed_days_reserve=2.0,
             investment_horizon=2,
             shed_headroom=15,
         ),
     )
+else:
+    _V15_MM = None
 
 
-def _v14_agent(obs, configuration=None):
-    action = _V14_POLICY(obs, configuration)
-    if _V14_VARIANT in ("C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18"):
-        action = _V14_MM.apply(obs, action, configuration)
+def _v15_demand(obs, configuration, item):
+    from v24.market_maker import demand_on_step
+    return demand_on_step(obs, configuration, item)
+
+
+def _v15_track_opp_wheat(obs, action, configuration):
+    seat = 1 if int((obs.get("player") or 0) or 0) == 1 else 0
+    step = _v15_step(obs)
+    if step == 0 or step < _V15_OPP_WHEAT_TS.get(seat, -1):
+        _V15_OPP_WHEAT_ACC[seat] = 0.0
+    _V15_OPP_WHEAT_TS[seat] = step
+    market = (obs.get("market") or {}) or {}
+    inv = float((market.get("inventory") or {}).get("WHEAT", 10000) or 10000)
+    prev = _V15_OPP_WHEAT_ACC_LAST.get(seat, inv)
+    delta = inv - prev
+    _V15_OPP_WHEAT_ACC_LAST[seat] = inv
+    town = 0.0
+    try:
+        town = float(_v15_demand(obs, configuration, "WHEAT") or 0)
+    except Exception:  # noqa: BLE001
+        town = 0.0
+    our_net = 0
+    for o in (action.get("market") or []):
+        if isinstance(o, list) and len(o) >= 3 and o[1] == "WHEAT":
+            if o[0] == "BUY_PRODUCT":
+                our_net += int(o[2] or 0)
+            elif o[0] == "SELL":
+                our_net -= int(o[2] or 0)
+    opp_net = -(delta + town) - our_net
+    acc = _V15_OPP_WHEAT_ACC.get(seat, 0.0)
+    if step - _V15_OPP_WHEAT_TS.get(seat, -1) > 2:
+        acc = 0.0
+    acc += opp_net
+    _V15_OPP_WHEAT_ACC[seat] = acc
+
+
+def _v15_mm_apply(obs, action, configuration):
+    seat = 1 if int((obs.get("player") or 0) or 0) == 1 else 0
+    state = _V15_MM.states[seat]
+    gate = _V15_MM_GATE
+    if _V15_MM_ADAPTIVE:
+        acc = _V15_OPP_WHEAT_ACC.get(seat, 0.0)
+        gate = _V15_ADAPTIVE_LOOSE if acc >= _V15_ADAPTIVE_THRESHOLD else _V15_ADAPTIVE_TIGHT
+    if int(state.get("open_units", 0) or 0) == 0:
+        prices = (obs.get("market") or {}).get("prices") or {}
+        wheat = prices.get("WHEAT")
+        if isinstance(wheat, (int, float)) and wheat > gate:
+            return action
+        if _V15_MM_DEMAND_MIN > 0:
+            d = _v15_demand(obs, configuration, "WHEAT")
+            if int(d or 0) < _V15_MM_DEMAND_MIN:
+                return action
+    return _V15_MM.apply(obs, action, configuration)
+
+
+_V15_PEAK_ON = os.environ.get("V15_PEAK_ON", "1") != "0"
+_V15_PEAK_MIN_PRICE = float(os.environ.get("V15_PEAK_PRICE", "44.0"))
+_V15_PEAK_FEED_DAYS = 3.0
+_V15_PEAK_MAX = int(os.environ.get("V15_PEAK_MAX", "25"))
+
+
+def _v15_herd_size(obs):
+    seat = 1 if int((obs.get("player") or 0) or 0) == 1 else 0
+    farms = list(obs.get("farms") or [])
+    if len(farms) < 2:
+        return 0
+    farm = farms[seat]
+    n = 0
+    for row in farm.get("tiles") or []:
+        for tile in row:
+            if isinstance(tile, dict) and tile.get("animal"):
+                n += 1
+    return n
+
+
+def _v15_shed_wheat(obs):
+    invs = (obs.get("private") or {}).get("inventories") or []
+    total = 0
+    for t in invs:
+        if isinstance(t, dict):
+            v = t.get("WHEAT", 0)
+            if isinstance(v, (int, float)):
+                total += v
+    return total
+
+
+def _v15_wheat_peak_sell(obs, action):
+    prices = (obs.get("market") or {}).get("prices") or {}
+    wheat = prices.get("WHEAT")
+    if not isinstance(wheat, (int, float)) or wheat < _V15_PEAK_MIN_PRICE:
+        return action
+    m = action.get("market") or []
+    if len(m) >= _V15_HEDGE_ORDER_SLOTS_OR_10:
+        return action
+    herd = _v15_herd_size(obs)
+    feed_reserve = herd * _V15_PEAK_FEED_DAYS
+    shed = _v15_shed_wheat(obs)
+    excess = shed - feed_reserve
+    if excess <= 0:
+        return action
+    sell = min(_V15_PEAK_MAX, int(excess))
+    out = dict(action)
+    out["market"] = list(m) + [["SELL", "WHEAT", sell]]
+    return out
+
+
+_V15_HEDGE_ORDER_SLOTS_OR_10 = 10
+
+
+def _v15_agent(obs, configuration=None):
+    action = _V15_POLICY(obs, configuration)
+    step = _v15_step(obs)
+    if _V15_MARKET_MODE and 88 <= step <= 216 and _v15_strawberry_signal(obs):
+        route = _V15_POLICY.router_config
+        current = _v15_selected_route(obs, route)
+        if current == "yarn_second":
+            action = _V15_POLICY.children["yarn_first"](obs, configuration)
+    if _V15_MM is not None:
+        if _V15_MM_ADAPTIVE:
+            _v15_track_opp_wheat(obs, action, configuration)
+        action = _v15_mm_apply(obs, action, configuration)
+    if _V15_PEAK_ON:
+        action = _v15_wheat_peak_sell(obs, action)
     return action
 
 
-agent = _v14_agent
+def _v15_selected_route(obs, config):
+    from v43.sparse_router import selected_route as _sr
+    return _sr(obs, config)
+
+
+agent = _v15_agent
 
 
 def _kaggle_submission_entrypoint(obs, configuration=None):
-    return _v14_agent(obs, configuration)
+    return _v15_agent(obs, configuration)
