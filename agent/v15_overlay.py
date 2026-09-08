@@ -162,7 +162,7 @@ def _v15_mm_apply(obs, action, configuration):
 
 _V15_PEAK_ON = os.environ.get("V15_PEAK_ON", "1") != "0"
 _V15_PEAK_MIN_PRICE = float(os.environ.get("V15_PEAK_PRICE", "46.0"))
-_V15_PEAK_FEED_DAYS = 3.0
+_V15_PEAK_FEED_DAYS = float(os.environ.get("V15_FEED_DAYS", "3.0"))
 _V15_PEAK_MAX = int(os.environ.get("V15_PEAK_MAX", "15"))
 
 
@@ -212,6 +212,43 @@ def _v15_wheat_peak_sell(obs, action):
 
 
 _V15_HEDGE_ORDER_SLOTS_OR_10 = 10
+
+_V15_LIQ_DAY = int(os.environ.get("V15_LIQ_DAY", "27"))
+_V15_LIQ_MIN = float(os.environ.get("V15_LIQ_MIN", "2.0"))
+
+
+def _v15_liquidation(obs, action):
+    step = _v15_step(obs)
+    if step // 24 < _V15_LIQ_DAY:
+        return action
+    prices = (obs.get("market") or {}).get("prices") or {}
+    shed = (obs.get("private") or {}).get("shed") or {}
+    m = list(action.get("market") or [])
+    if len(m) >= 10:
+        return action
+    already = {}
+    for o in m:
+        if isinstance(o, list) and len(o) >= 3 and o[0] == "SELL":
+            already[o[1]] = already.get(o[1], 0) + int(o[2] or 0)
+    herd = _v15_herd_size(obs)
+    feed_reserve = herd * _V15_PEAK_FEED_DAYS
+    for item in ("MILK", "WOOL", "STRAWBERRY", "MELON", "CARROT", "TOMATO", "EGG"):
+        stock = int((shed.get(item) or 0) or 0)
+        sell = stock - already.get(item, 0)
+        if sell <= 0:
+            continue
+        p = prices.get(item)
+        if isinstance(p, (int, float)) and p >= _V15_LIQ_MIN:
+            m.append(["SELL", item, sell])
+            if len(m) >= 10:
+                break
+    wheat = int((shed.get("WHEAT") or 0) or 0)
+    extra_w = wheat - feed_reserve - already.get("WHEAT", 0)
+    if extra_w > 0:
+        m.append(["SELL", "WHEAT", int(extra_w)])
+    out = dict(action)
+    out["market"] = m[:10]
+    return out
 
 
 def _v15_agent(obs, configuration=None):
