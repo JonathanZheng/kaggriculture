@@ -367,3 +367,9 @@ agent = _v15_agent
 
 def _kaggle_submission_entrypoint(obs, configuration=None):
     return _v15_agent(obs, configuration)
+
+
+def _kaggle_entry_v15(obs, configuration=None):
+    """Last def in the module = what the kaggle loader executes
+    (get_last_callable takes the final namespace callable)."""
+    return _v15_agent(obs, configuration)
