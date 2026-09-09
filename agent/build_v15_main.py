@@ -30,6 +30,14 @@ body = body.replace(
     'os.environ.get("V15_PEAK_MAX", "15")',
     'os.environ.get("V15_PEAK_MAX", "25")',
 )
+body = body.replace(
+    'os.environ.get("V15_FLOOD_MIN", "450")',
+    f'os.environ.get("V15_FLOOD_MIN", "{os.environ.get("V15_FLOOD_MIN", "450")}")',
+)
+body = body.replace(
+    'os.environ.get("V15_FLOOD_WIN", "96")',
+    f'os.environ.get("V15_FLOOD_WIN", "{os.environ.get("V15_FLOOD_WIN", "96")}")',
+)
 
 out = base_src + "\n\n" + body
 OUT.write_text(out)

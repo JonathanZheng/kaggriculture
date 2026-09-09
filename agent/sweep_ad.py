@@ -1,11 +1,15 @@
-"""v15-v2b (peak 44/25 + liquidation) vs v43 + v14. 40 games each."""
 import multiprocessing as mp
 import sys
 import importlib.util
 
 SEEDS = [90288225, 90289073, 90286817, 90285497, 90285442,
          90283301, 90274697, 90273999, 90267571, 90265401]
-V15 = "agent/candidate_v15_v2b.py"
+OPPS = {
+    "v14": "agent/candidate_v14_C16.py",
+    "v43": "agent/opponents/notebooks/2026-08-24/kaitofukami_v43__main.py",
+    "HF": "agent/opponents/notebooks/2026-09-02/harvestforge_2900.py",
+}
+CAND = sys.argv[1] if len(sys.argv) > 1 else "agent/candidate_v15_AD.py"
 
 
 def load(p, n):
@@ -16,10 +20,10 @@ def load(p, n):
 
 
 def run_game(args):
-    label, seat, seed, a_path, b_path = args
+    cand, opp, seat, seed = args
     try:
-        a_mod = load(a_path, f"a_{label}_{seat}_{seed}")
-        b_mod = load(b_path, f"b_{label}_{seat}_{seed}")
+        a_mod = load(cand, f"c_{opp}_{seat}_{seed}")
+        b_mod = load(OPPS[opp], f"o_{opp}_{seat}_{seed}")
         import inspect
         a, b = a_mod.agent, b_mod.agent
         if len(inspect.signature(a).parameters) == 1:
@@ -34,21 +38,22 @@ def run_game(args):
         else:
             env.run([lambda o, c=None: b(o, c), lambda o, c=None: a(o, c)])
         banks = [s.reward or 0 for s in env.steps[-1]]
-        return banks[0] - banks[1] if seat == 0 else banks[1] - banks[0]
+        m = banks[0] - banks[1] if seat == 0 else banks[1] - banks[0]
+        return (opp, m)
     except Exception as e:  # noqa: BLE001
-        print("ERR", args[0], e, flush=True)
-        return -1_000_000
+        print("ERR", opp, seat, seed, e, flush=True)
+        return (opp, -1_000_000)
 
 
 def main():
     mp.freeze_support()
-    for opp, name in (("agent/opponents/notebooks/2026-08-24/kaitofukami_v43__main.py", "v43"),
-                      ("agent/candidate_v14_C16.py", "v14")):
-        jobs = [(name, seat, seed, V15, opp) for seat in (0, 1) for seed in SEEDS]
+    for opp in ("v14", "v43", "HF"):
+        jobs = [(CAND, opp, seat, seed) for seat in (0, 1) for seed in SEEDS]
         with mp.Pool(6) as pool:
-            margins = pool.map(run_game, jobs)
+            rows = pool.map(run_game, jobs)
+        margins = [r[1] for r in rows]
         wins = sum(1 for m in margins if m > 0)
-        print(f"v15-v2b vs {name}: {wins}-{len(margins)-wins} "
+        print(f"AD vs {opp}: {wins}-{len(margins)-wins} "
               f"mean {sum(margins)/len(margins):+,.0f}", flush=True)
     print("DONE", flush=True)
 
