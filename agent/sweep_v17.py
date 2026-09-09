@@ -24,6 +24,7 @@ OPPS = {
 CAND = sys.argv[1] if len(sys.argv) > 1 else "agent/main.py"
 want = [o for o in sys.argv[sys.argv.index("--opps") + 1].split(",")
         if o in OPPS] if "--opps" in sys.argv else list(OPPS)
+REBALANCE = "--rebalance" in sys.argv
 
 
 def load_file(path, name):
@@ -59,8 +60,10 @@ def run_game(args):
         if len(inspect.signature(b).parameters) == 1:
             b = lambda o, c=None, f=b: f(o)
         from kaggle_environments import make
-        env = make("kaggriculture",
-                   configuration={"episodeSteps": 720, "seed": seed}, debug=False)
+        cfg = {"episodeSteps": 720, "seed": seed}
+        if REBALANCE:
+            cfg["townCenterSellInterval"] = 12
+        env = make("kaggriculture", configuration=cfg, debug=False)
         if seat == 0:
             env.run([lambda o, c=None: a(o, c), lambda o, c=None: b(o, c)])
         else:

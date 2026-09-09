@@ -60,3 +60,27 @@ Base = Shop0909 (tracked). Overlays to test empirically vs the v16 mirror:
       (yarn-pair games only).
   E3: start E182's pickup planner earlier than 712 (day-29 harvests).
   E1: step-level sell placement around consumption ticks.
+
+## Phase 2 overlay experiments (all measured vs the v16 mirror, 10 seeds x 2)
+
+| experiment | idea | result |
+|---|---|---|
+| E3 | E182 planner START 712->700 | 0-20, mean -5 (worse) |
+| E2 | keep tape-1 tail past 648 | 0-20, mean +0 (inert: no plan-1 games in battery) |
+| E1a | shift routine sells off step%4==0 | collapse (~619 bank): orders pushed past the 10-slot cap are silently dropped; shed overflows. Also premise false: realized avg price has no fixed best %4 bucket (milk best at %4==0, melon at %4==2...) - timing is equilibrium-priced |
+| Plan-force | force plan k in {0,1,3..12} at 144 | v16's map near-optimal: alternatives lose 2.4k-23k; only 2 seeds have +100/+592 pockets = 1-sample seed-luck, ungeneralizable (same pairs elsewhere punish the same plans by -9k) |
+| Regime | re-run batteries with townCenterSellInterval=12 (server regime) | identical picture; v16 map regime-robust |
+
+Tapes 3-12 share the exact 0..143 prefix with tape 0, so all 13 are valid
+continuations from the day-6 state; tape 1 diverges at step 70 (farm
+incompatible); tapes 0,2..12 identical from step 648 (liquidation tail);
+tape 1's tail = the only endgame alternative.
+
+Clean-clone battery (v17 = pristine rescue core + force-plan hook):
+vs v16 0-20 +0 (deterministic ties), vs v15 20-0 +19,313, vs v43 20-0
++19,365, vs HF 20-0 +26,000.
+
+Conclusion: the Shop0909 core is near-optimal against itself on both
+regimes; mirrors tie by construction. Beating v16 in h2h requires
+out-searching its tape routes (new continuation plans optimized vs a
+mirror opponent) - an optimizer project, not an overlay.
