@@ -54,6 +54,9 @@ def test_v14_target_plays():
 
 
 def test_rebuild_matches_main():
+    env = dict(__import__("os").environ, V15_VARIANT="AD")
     subprocess.run([sys.executable, str(AGENT / "build_v15_main.py")],
-                   cwd=str(AGENT.parent), check=True, capture_output=True)
+                   cwd=str(AGENT.parent), check=True, capture_output=True, env=env)
     assert (AGENT / "main.py").exists()
+    built = (AGENT / "candidate_v15_AD.py").read_bytes()
+    assert (AGENT / "main.py").read_bytes() == built
