@@ -20,6 +20,8 @@ OPPS = {
     "v15": ("file", "agent/main.py"),
     "v43": ("file", "agent/opponents/notebooks/2026-08-24/kaitofukami_v43__main.py"),
     "HF": ("file", "agent/opponents/notebooks/2026-09-02/harvestforge_2900.py"),
+    "v49": ("file", "agent/opponents/notebooks/2026-09-09_debmalya_v49/main.py"),
+    "v17": ("dir", "agent/v17_ad"),
 }
 CAND = sys.argv[1] if len(sys.argv) > 1 else "agent/main.py"
 want = [o for o in sys.argv[sys.argv.index("--opps") + 1].split(",")
