@@ -10227,6 +10227,7 @@ _V20_PARENT = agent
 _V20_CASH_ITEMS = ('MILK', 'WOOL', 'STRAWBERRY', 'MELON', 'EGG', 'CARROT', 'TOMATO')
 _V20_SALE_REPORT = dict(changed=0, units=0, errors=0)
 _V20_SPLIT_REPORT = dict(changed=0, gain=0, errors=0)
+_V20_REORDER_REPORT = dict(changed=0, gain=0, errors=0)
 
 
 def _v20_sell_stock(observation, action):
@@ -10307,6 +10308,52 @@ def _v20_split_sale(observation, action):
     return dict(action, market=result)
 
 
+def _v20_final_reorder(observation, action):
+    """Improve cash-sale order while preserving funded purchases and inventory.
+
+    Score every swap against the same input-list mirror, for at most four
+    improving passes. Preserve fixed order slots. Abstain when buys need sale
+    proceeds, or when a swap would alter capacity-limited purchase fills.
+    """
+    if not _r97_budget(observation, action.get('market', [])):
+        return action
+    orders = [list(order) for order in action.get('market', [])]
+    positions = [index for index, order in enumerate(orders)
+                 if len(order) >= 3 and order[0] == 'SELL'
+                 and order[1] in _V20_CASH_ITEMS]
+    if len(positions) < 2:
+        return action
+    stock = {item: max(0, int(quantity)) for item, quantity
+             in projected_shed(action, FarmView(observation)).items()}
+    params = _v44y_params(observation)
+    inventory = {item: int(quantity) for item, quantity
+                 in observation['market']['inventory'].items()}
+    score = _v44y_factor_margin(orders, inventory, stock, params)
+    baseline = best = score(orders)
+    end_stock, filled_buys, _ = _r97_market_stock(stock, orders)
+    current = orders
+    for _ in range(4):
+        chosen = current
+        for offset, first in enumerate(positions):
+            for second in positions[offset + 1:]:
+                proposal = list(current)
+                proposal[first], proposal[second] = proposal[second], proposal[first]
+                value = score(proposal)
+                if value <= best + 0.5:
+                    continue
+                after, buys, _ = _r97_market_stock(stock, proposal)
+                if after == end_stock and buys == filled_buys:
+                    best, chosen = value, proposal
+        if chosen is current:
+            break
+        current = chosen
+    if current == orders:
+        return action
+    _V20_REORDER_REPORT['changed'] += 1
+    _V20_REORDER_REPORT['gain'] += best - baseline
+    return dict(action, market=current)
+
+
 # Reinsert the exported function after every helper: Kaggle selects the LAST
 # callable in namespace insertion order, not the value of module.agent.
 del agent
@@ -10316,6 +10363,7 @@ def agent(observation, configuration=None):
     if int(observation['step']) == 0:
         _V20_SALE_REPORT.update(changed=0, units=0, errors=0)
         _V20_SPLIT_REPORT.update(changed=0, gain=0, errors=0)
+        _V20_REORDER_REPORT.update(changed=0, gain=0, errors=0)
     action = _V20_PARENT(observation, configuration)
     if _v19_os.environ.get('V20_ENABLED', '1') == '0':
         return action
@@ -10327,6 +10375,10 @@ def agent(observation, configuration=None):
         action = _v20_split_sale(observation, action)
     except Exception:
         _V20_SPLIT_REPORT['errors'] += 1
+    try:
+        action = _v20_final_reorder(observation, action)
+    except Exception:
+        _V20_REORDER_REPORT['errors'] += 1
     state = _RACE_STATE.get(int(observation['player']))
     if state is not None and state.get('step') == int(observation['step']):
         state['prev_action'] = action

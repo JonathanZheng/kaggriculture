@@ -23,7 +23,7 @@ def policy():
 def observation(policy, shed):
     inventory = {item: 10000 for item in policy.PRODUCTS}
     inventory.update(MILK=10020, WOOL=10015, STRAWBERRY=10010)
-    farm = {"money": 5000, "farmer": [4, 4], "hands": [],
+    farm = {"money": 5000, "farmer": [4, 4], "hands": [], "hires_today": 0,
             "tiles": [[None] * 10 for _ in range(10)]}
     return {"step": 300, "player": 0, "farms": [farm, copy.deepcopy(farm)],
             "private": {"shed": shed, "seeds": {}, "inventories": [{"MILK": 3}]},
@@ -108,3 +108,25 @@ def test_full_queue_is_never_split(policy):
               "market": [["SELL", "MILK", 12], ["SELL", "WOOL", 8]]
                         + [["BUY_SEED", "CARROT", 1] for _ in range(8)]}
     assert policy._v20_split_sale(obs, action) == action
+
+
+def test_reorder_requires_independently_funded_purchases(policy):
+    obs = observation(policy, {"MILK": 12, "WOOL": 8})
+    action = {"farmer": ["PASS"], "hands": [], "market": [
+        ["SELL", "WOOL", 8], ["BUY_SEED", "CARROT", 1], ["SELL", "MILK", 12]]}
+    funded = policy._v20_final_reorder(obs, action)
+    assert funded != action
+    assert totals(funded["market"]) == totals(action["market"])
+    assert funded["market"][1] == action["market"][1]
+    obs["farms"][0]["money"] = 0
+    assert policy._v20_final_reorder(obs, action) == action
+
+
+def test_reorder_preserves_capacity_limited_buy_fills(policy):
+    obs = observation(policy, {"MILK": 60, "WOOL": 39})
+    obs["farms"][0]["money"] = 100000
+    action = {"farmer": ["PASS"], "hands": [], "market": [
+        ["SELL", "WOOL", 1], ["BUY_PRODUCT", "WHEAT", 10], ["SELL", "MILK", 20]]}
+    # Moving the large sale first would increase wheat fills from two to ten,
+    # changing production inputs. The reorder must keep the inherited fills.
+    assert policy._v20_final_reorder(obs, action) == action
