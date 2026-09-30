@@ -1,0 +1,22 @@
+{
+  "attempted_at_utc": "2026-09-30T03:05:33.613103+00:00",
+  "source_sha256": "9936179510d58f14f31160fb040f887affd4d3bb91060376985a653e10808991",
+  "branch": "v21",
+  "commit": "c1c099d9056a951bb521318dc7f186e493f8a4f0",
+  "source": "agent/v21/main.py",
+  "submission_attempts": 1,
+  "description": "v21: earlier cash deposits and consolidated sales; 92-4 fresh seeds vs v20",
+  "cli_exit_code": 0,
+  "cli_stdout": "4 submissions remaining today.\nSuccessfully submitted to Kaggriculture",
+  "submission": {
+    "ref": 56695570,
+    "fileName": "main.py",
+    "date": "2026-09-30T03:05:39.363000",
+    "description": "v21: earlier cash deposits and consolidated sales; 92-4 fresh seeds vs v20",
+    "status": "SubmissionStatus.PENDING",
+    "publicScore": "",
+    "privateScore": ""
+  },
+  "status_checked_at_utc": "2026-09-30T03:06:11.902828+00:00",
+  "new_submission_count": 1
+}
