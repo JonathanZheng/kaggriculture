@@ -1,0 +1,20 @@
+{
+  "attempted_at_utc": "2026-09-29T19:03:46.272325+00:00",
+  "source_sha256": "96b16a3d9554a2b4ba639857b080008d6e1624bdae580b3b879952d28ba5e0dc",
+  "branch": "v20",
+  "commit": "95df27029bd546d8e23e6e42e8fb50a2faa1e239",
+  "source": "agent/v20/main.py",
+  "submission_attempts": 1,
+  "cli_exit_code": 0,
+  "submission": {
+    "ref": "56685380",
+    "fileName": "main.py",
+    "date": "2026-09-29 19:03:51.577000",
+    "description": "v20: residual sales, bounded splits, funded order optimization; 63-1 fresh seeds vs v19",
+    "status": "SubmissionStatus.PENDING",
+    "publicScore": "",
+    "privateScore": ""
+  },
+  "status_checked_at_utc": "2026-09-29T19:07:19.068479+00:00",
+  "new_submission_count": 1
+}
