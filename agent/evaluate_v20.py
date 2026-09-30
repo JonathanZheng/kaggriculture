@@ -10,6 +10,7 @@ the adjacent .meta.json records source hashes and the exact experiment setup.
 
 import argparse
 import contextlib
+import copy
 import hashlib
 import importlib.metadata
 import importlib.util
@@ -41,18 +42,25 @@ def load_agent(path, name):
 
 
 def play(job):
-    candidate, opponent, seed, seat, interval, disabled, loader = job
+    candidate, opponent, seed, seat, interval, disabled, loader, feature_env, *options = job
+    action_reference = options[0] if options else None
     row = dict(seed=seed, seat=seat, interval=interval, disabled=disabled)
     started = time.monotonic()
     try:
         # A fresh process per game prevents imported modules, environment flags,
         # and the many inherited per-player caches leaking between episodes.
-        os.environ["V20_ENABLED"] = "0" if disabled else "1"
+        os.environ[feature_env] = "0" if disabled else "1"
         with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), contextlib.redirect_stderr(quiet):
             from kaggle_environments import make
             from kaggle_environments.agent import get_last_callable
 
             modules = [load_agent(candidate, "candidate"), load_agent(opponent, "opponent")]
+            reference = load_agent(action_reference, "reference") if action_reference else None
+            reference_function = reference.agent if reference else None
+            if reference and loader:
+                reference_path = Path(reference.__file__)
+                reference_function = get_last_callable(reference_path.read_text(), path=str(reference_path))
+            action_checks = 0
             errors = []
             totals = [0.0, 0.0]
             maxima = [0.0, 0.0]
@@ -68,9 +76,17 @@ def play(job):
                 two_args = len(inspect.signature(function).parameters) > 1
 
                 def act(obs, cfg):
+                    nonlocal action_checks
                     begin = time.monotonic()
                     try:
-                        return function(obs, cfg) if two_args else function(obs)
+                        reference_obs = copy.deepcopy(obs) if index == 0 and reference else None
+                        result = function(obs, cfg) if two_args else function(obs)
+                        if reference_obs is not None:
+                            expected = reference_function(reference_obs, cfg)
+                            if expected != result:
+                                raise AssertionError(f"action reference differs at step {obs.step}")
+                            action_checks += 1
+                        return result
                     except Exception:
                         errors.append(dict(agent=index, step=obs.step, traceback=traceback.format_exc()))
                         raise
@@ -93,12 +109,13 @@ def play(job):
             statuses = [state.status for state in final]
             namespace = modules[0] if isinstance(modules[0], dict) else vars(modules[0])
             telemetry = {key: value for key, value in namespace.items()
-                         if key.startswith("_V20") and key.endswith("REPORT")}
+                         if key.startswith(("_V20_", "_V21_")) and key.endswith("REPORT")}
             valid = (statuses == ["DONE", "DONE"] and len(env.steps) == 720
                      and not errors and all(bank is not None for bank in banks)
                      and not any(report.get("errors", 0) for report in telemetry.values()))
             row.update(valid=valid, banks=banks, statuses=statuses, steps=len(env.steps),
                        errors=errors, telemetry=telemetry, total_seconds=totals,
+                       action_reference_checks=action_checks,
                        max_call_seconds=maxima,
                        margin=banks[seat] - banks[1 - seat] if valid else None)
     except Exception:
@@ -125,7 +142,10 @@ def main():
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--all-combinations", action="store_true",
                         help="small symmetry checks only; default is one game per seed")
-    parser.add_argument("--disabled", action="store_true", help="v19-equivalent control")
+    parser.add_argument("--disabled", action="store_true", help="disable the selected feature for a control")
+    parser.add_argument("--feature-env", default="V20_ENABLED",
+                        help="feature switch used by --disabled (e.g. V21_ENABLED)")
+    parser.add_argument("--action-reference", help="verify candidate actions against this policy on identical observations")
     parser.add_argument("--loader", action="store_true", help="execute Kaggle's last-callable entry point")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
@@ -138,7 +158,8 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     metadata = dict(vars(args), engine_version=version,
                     candidate_sha256=source_hash(args.candidate),
-                    opponent_sha256=source_hash(args.opponent))
+                    opponent_sha256=source_hash(args.opponent),
+                    action_reference_sha256=source_hash(args.action_reference) if args.action_reference else None)
     output.with_suffix(".meta.json").write_text(json.dumps(metadata, indent=2) + "\n")
     assignments = ([(seed, seat, interval) for seed in args.seeds
                     for interval in args.intervals for seat in (0, 1)]
@@ -146,7 +167,8 @@ def main():
                    [(seed, (index // len(args.intervals)) % 2,
                      args.intervals[index % len(args.intervals)])
                     for index, seed in enumerate(args.seeds)])
-    jobs = [(args.candidate, args.opponent, seed, seat, interval, args.disabled, args.loader)
+    jobs = [(args.candidate, args.opponent, seed, seat, interval, args.disabled, args.loader,
+             args.feature_env, args.action_reference)
             for seed, seat, interval in assignments]
     rows = []
     with output.open("w") as stream, multiprocessing.get_context("spawn").Pool(
